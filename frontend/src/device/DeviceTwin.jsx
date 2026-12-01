@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DeviceInspection } from './DeviceInspection.jsx';
 import { deviceEvidence } from './deviceEvidence.js';
 import { deviceId, deviceStatus, intervals, modes, timestamp } from './deviceSimulation.js';
 
@@ -36,7 +37,7 @@ function ReadingHistory({ history }) {
   </section>;
 }
 
-export function DeviceTwin({ state, dispatch, mission }) {
+export function DeviceTwin({ state, dispatch, mission, part, onPart }) {
   const [playing, setPlaying] = useState(false);
   const status = deviceStatus(state);
   const evidence = deviceEvidence(state);
@@ -58,6 +59,7 @@ export function DeviceTwin({ state, dispatch, mission }) {
     <h3 id="ocean-title">OceanGuard 2046</h3>
     <a href="#maquette">Voir la bouée dans la maquette</a>
     <p>Une bouée à panneau solaire, batterie, capteur optique et liaison radio. Elle mesure la turbidité, une indication de la quantité de particules en suspension. Un relevé peut orienter un prélèvement, mais ne suffit pas à déterminer si l’eau est sûre.</p>
+    <DeviceInspection state={state} part={part} onPart={onPart} />
     <dl className="ocean-metrics">
       <div><dt>Horloge simulée</dt><dd><time dateTime={timestamp(state.minute)}>{clockLabel(state.minute)}</time></dd></div>
       <div><dt>Batterie</dt><dd>{(state.battery / 10).toLocaleString('fr')} %</dd></div>

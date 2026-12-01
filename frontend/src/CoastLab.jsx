@@ -23,7 +23,7 @@ const names = { baseline: 'Rivage actuel', habitat: 'Dunes restaurées', observe
 function Map({ settings }) {
   return <div className={settings.weather === 'storm' ? 'coast-map storm' : 'coast-map'} role="img"
     aria-label={'Vue de dessus : port, plage et océan. ' + Object.entries(actions).map(([id, action]) => action.label + ' : ' + (settings[id] ? 'actif.' : 'inactif.')).join(' ')}>
-    <span className="coast-map-port">Port</span><span className="coast-map-ocean">Océan</span>
+    <svg viewBox="0 0 560 260" aria-hidden="true" className="coast-contours"><path d="M0 70Q120 20 176 100T305 130V260H0Z" fill="#71988a" /><path d="M304 0Q240 50 305 130T305 260" fill="none" stroke="#c9d6ae" strokeWidth="14"/><path d="M334 110h114v17H334z" fill="#b8a17c"/><path d="M365 45h176m-159 35h129m-144 89h190m-192 32h112" stroke="#a7d8d8" strokeDasharray="10 8"/></svg><span className="coast-map-port">Port</span><span className="coast-map-ocean">Océan</span>
     {settings.dunes && <span className="coast-map-dunes">Dunes</span>}
     {settings.buoys && <span className="coast-map-buoys">Balises</span>}
     {settings.solar && <span className="coast-map-solar">Solaire</span>}
@@ -33,6 +33,7 @@ function Map({ settings }) {
 export function CoastLab({ mission }) {
   const [settings, setSettings] = useState(plans.baseline);
   const [device, dispatchDevice] = useReducer(deviceReducer, null, initialDevice);
+  const [part, setPart] = useState('antenna');
   const { weather, connected } = device;
   const lowBattery = device.battery <= 150;
   const [stage, setStage] = useState('waiting');
@@ -80,8 +81,8 @@ export function CoastLab({ mission }) {
   }, [mode]);
 
   useEffect(() => {
-    if (stage === 'ready') model.current?.update({ ...settings, weather, connected, lowBattery });
-  }, [settings, stage, weather, connected, lowBattery]);
+    if (stage === 'ready') model.current?.update({ ...settings, weather, connected, lowBattery, part });
+  }, [settings, stage, weather, connected, lowBattery, part]);
 
   const preset = Object.keys(plans).find(key => Object.keys(actions).every(id => plans[key][id] === settings[id]));
   const is3d = mode === '3d' && stage === 'ready';
@@ -116,6 +117,7 @@ export function CoastLab({ mission }) {
             {is3d && <>
               <button type="button" onClick={() => model.current.rotate(1)} aria-label="Tourner la vue à gauche">Gauche</button>
               <button type="button" onClick={() => model.current.rotate(-1)} aria-label="Tourner la vue à droite">Droite</button>
+              <button type="button" onClick={() => model.current.focusDevice()}>Gros plan sur la bouée</button>
               <button type="button" onClick={() => model.current.reset()}>Vue initiale</button>
             </>}
             <button type="button" onClick={inspectDevice}>Inspecter OceanGuard</button>
@@ -153,7 +155,7 @@ export function CoastLab({ mission }) {
           <a href="#enquete">Poursuivre avec l’enquête sur l’eau</a>
         </div>
       </div>
-      <DeviceTwin state={device} dispatch={dispatchDevice} mission={mission} />
+      <DeviceTwin state={device} dispatch={dispatchDevice} mission={mission} part={part} onPart={setPart} />
     </div>
   </section>;
 }

@@ -115,6 +115,8 @@ export function makeCoast(host, onUnavailable, onInspect) {
   box(sentinel, 0x87c9ec, 0, .48, 0, .61, .065, .35).rotation.z = -.2;
   box(sentinel, 0xe5edf2, .18, .57, 0, .045, .46, .045);
   const signal = ball(sentinel, 0xaef96c, .18, .82, 0, .10);
+  const parts = { antenna: signal, solar: sentinel.children[2], battery: box(sentinel, 0x879c56, -.22, .25, .12, .22, .18, .19), sensor: box(sentinel, 0x7dd9ed, 0, -.14, .23, .14, .22, .15), radio: box(sentinel, 0x789cad, .24, .31, .1, .12, .2, .17) };
+  const partMaterials = Object.fromEntries(Object.entries(parts).map(([id, object]) => [id, object.material]));
   const marker = mesh(sentinel, new THREE.RingGeometry(.50, .54, 32), 0xd7ff64, 0, -.12, 0);
   marker.rotation.x = -Math.PI / 2;
 
@@ -156,7 +158,7 @@ export function makeCoast(host, onUnavailable, onInspect) {
     }
   }
 
-  function draw() { renderer.render(scene, camera); }
+  function draw() { if (host.clientWidth && host.clientHeight) renderer.render(scene, camera); }
   function resize() {
     const { clientWidth: width, clientHeight: height } = host;
     if (!width || !height) return;
@@ -178,19 +180,21 @@ export function makeCoast(host, onUnavailable, onInspect) {
       buoys.visible = settings.buoys;
       solar.visible = settings.solar;
       storm.visible = settings.weather === 'storm';
-      signal.material = material(!settings.connected ? 0xff775c : settings.lowBattery ? 0xffd35e : 0xaef96c);
+      for (const [id, object] of Object.entries(parts)) object.material = id === settings.part ? material(0xf3ffad) : partMaterials[id];
+      if (!settings.connected || settings.lowBattery) signal.material = material(!settings.connected ? 0xff775c : 0xffd35e);
       ambient.intensity = storm.visible ? 1.55 : 2.2;
       sun.intensity = storm.visible ? 1.4 : 2.8;
       sea.material = material(storm.visible ? 0x235b77 : 0x178ca1);
       draw();
     },
     rotate(direction) {
-      const offset = camera.position.clone().sub(target);
+      const offset = camera.position.clone().sub(controls.target);
       offset.applyAxisAngle(camera.up, direction * Math.PI / 6);
-      camera.position.copy(target).add(offset);
+      camera.position.copy(controls.target).add(offset);
       controls.update();
     },
-    reset() { camera.position.copy(home); controls.update(); },
+    focusDevice() { controls.target.copy(sentinel.position).add(new THREE.Vector3(0,.28,0)); camera.position.copy(controls.target).add(new THREE.Vector3(1.3,1.05,1.9)); controls.update(); },
+    reset() { controls.target.copy(target); camera.position.copy(home); controls.update(); },
     dispose() {
       observer.disconnect();
       controls.dispose();
