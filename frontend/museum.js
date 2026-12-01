@@ -1,9 +1,3 @@
-export async function api(path, options) {
-  const response = await fetch('/api/' + path + '/', options);
-  if (!response.ok) throw new Error('API ' + response.status);
-  return response.json();
-}
-
 export function readStorage(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }

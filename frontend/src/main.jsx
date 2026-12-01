@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { api, readStorage, saveStorage } from '../museum.js';
+import { readStorage, saveStorage } from '../museum.js';
+import { museum } from './data/museum.js';
 import { Expedition, Surf } from './Workshops.jsx';
 import { Investigation } from './Investigation.jsx';
 import { CoastLab } from './CoastLab.jsx';
@@ -56,9 +57,11 @@ function Catalogue({ exhibits, visited, onOpen }) {
 }
 
 function Timeline({ exhibits, onOpen }) {
-  const [index, setIndex] = useState(0);
+  const [activeId, setActiveId] = useState(exhibits[0].id);
+  const index = Math.max(0, exhibits.findIndex(exhibit => exhibit.id === activeId));
   const current = exhibits[index];
   const last = exhibits.length - 1;
+  const setIndex = position => setActiveId(exhibits[position].id);
   return <section className="timeline section" id="chronologie">
     <div className="wrap"><p className="eyebrow">2006 — 2046</p><h2>Traverser le temps</h2>
       <p className="muted">Choisissez une escale pour explorer son histoire.</p>
@@ -121,8 +124,8 @@ function VisitDialog({ visit, exhibits, modalRef, onClose, onGo, onJump }) {
 }
 
 function App() {
-  const [exhibits, setExhibits] = useState(null);
-  const [error, setError] = useState(false);
+  const [catalogue, setCatalogue] = useState({ status: 'loading', items: [], source: null });
+  const exhibits = catalogue.items;
   const [attempt, setAttempt] = useState(0);
   const [visit, setVisit] = useState(null);
   const [passport, setPassport] = useState(() => {
@@ -134,17 +137,20 @@ function App() {
   const destination = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
-    api('exhibits', { signal: controller.signal }).then(setExhibits).catch(() => {
-      if (!controller.signal.aborted) setError(true);
+    museum.catalogue({ signal: controller.signal }).then(({ data, source }) => {
+      if (!controller.signal.aborted) setCatalogue({ status: 'ready', items: data, source });
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setCatalogue(previous => ({ ...previous, status: 'error' }));
     });
     return () => controller.abort();
   }, [attempt]);
   useEffect(() => { saveStorage(passportKey, passport); }, [passport]);
 
-  function go(index, guided) {
-    const id = exhibits[index].id;
+  function go(index, guided, items = exhibits) {
+    const id = items[index].id;
     setPassport(previous => previous.visited.includes(id) ? previous : { ...previous, visited: [...previous.visited, id] });
-    setVisit({ index, guided });
+    setVisit({ index, guided, items });
   }
   function open(exhibit, button) {
     opener.current = button;
@@ -163,7 +169,12 @@ function App() {
       opener.current?.focus({ preventScroll: true });
     }
   }
-  const visitedCount = exhibits?.filter(exhibit => passport.visited.includes(exhibit.id)).length ?? 0;
+  function retryCatalogue() {
+    setCatalogue(previous => ({ ...previous, status: 'loading' }));
+    setAttempt(previous => previous + 1);
+  }
+
+  const visitedCount = exhibits.filter(exhibit => passport.visited.includes(exhibit.id)).length;
   return <>
     <a className="skip" href="#main">Aller au contenu</a>
     <header className="bar">
@@ -181,7 +192,14 @@ function App() {
         </div>
         <p className="image-credit"><a href="https://esawebb.org/images/weic2205a/">Nébuleuse de la Carène</a> · NASA, ESA, CSA, STScI</p>
       </section>
-      {exhibits?.length ? <>
+      {catalogue.source === 'offline' && <aside className="wrap museum-notice">
+        <p role="status"><strong>Démonstration hors ligne.</strong> Les archives affichées proviennent du musée embarqué.</p>
+        <button type="button" onClick={retryCatalogue} disabled={catalogue.status === 'loading'}>
+          {catalogue.status === 'loading' ? 'Connexion en cours…' : 'Réessayer la connexion'}
+        </button>
+        {catalogue.status === 'error' && <p role="status">Les archives en ligne restent indisponibles.</p>}
+      </aside>}
+      {exhibits.length ? <>
         <section className="passport wrap" aria-labelledby="passport-title">
           <div><p className="eyebrow">Votre parcours</p><h2 id="passport-title">Passeport de visite</h2></div>
           <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} salles visitées</label><progress id="passport-progress" value={visitedCount} max={exhibits.length} /></div>
@@ -191,8 +209,14 @@ function App() {
         <Catalogue exhibits={exhibits} visited={passport.visited} onOpen={open} />
       </> : <section className="wrap section" id="chronologie">
         <span id="collections"></span>
-        <p role="status">{error ? 'Les archives ne répondent pas.' : 'Chargement des archives…'}</p>
-        {error && <button type="button" onClick={() => { setError(false); setAttempt(value => value + 1); }}>Réessayer</button>}
+        {catalogue.status === 'ready' ? <>
+          <h2>Collections</h2><p role="status">Aucune archive à afficher pour le moment.</p>
+          <button type="button" onClick={retryCatalogue}>Actualiser les archives</button>
+        </> : <>
+          <p role="status">{catalogue.status === 'error'
+            ? 'Les archives et la démonstration ne sont pas disponibles.' : 'Chargement des archives…'}</p>
+          {catalogue.status === 'error' && <button type="button" onClick={retryCatalogue}>Réessayer</button>}
+        </>}
       </section>}
       <section className="workshops" id="ateliers"><div className="wrap section">
         <p className="eyebrow">Défis historiques</p><h2>À vous d’expérimenter</h2>
@@ -202,8 +226,8 @@ function App() {
       <Investigation onComplete={() => setPassport(previous => ({ ...previous, investigation: true }))} />
     </main>
     <footer className="wrap bar footer"><span>Horizon 2046</span><span>La Nuit de l’Info · 20e édition</span></footer>
-    <VisitDialog visit={visit} exhibits={exhibits} modalRef={modalRef} onClose={close}
-      onGo={index => go(index, true)} onJump={hash => { destination.current = hash; modalRef.current.close(); }} />
+    <VisitDialog visit={visit} exhibits={visit?.items ?? exhibits} modalRef={modalRef} onClose={close}
+      onGo={index => go(index, true, visit.items)} onJump={hash => { destination.current = hash; modalRef.current.close(); }} />
   </>;
 }
 

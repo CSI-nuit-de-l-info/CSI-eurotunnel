@@ -343,3 +343,13 @@ button[aria-disabled="true"] { opacity: .55; cursor: default; }
   .collection-tools .search { flex-basis: 100%; }
   .case-actions > button, .investigation-evidence > button, .investigation-console form > .primary { width: 100%; }
 }
+
+/* Connection status */
+.museum-notice, .investigation-console > .case-mode {
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+.museum-notice { margin-block: 1rem; padding: .75rem 1rem; }
+.museum-notice p, .investigation-console > .case-mode { margin: 0 0 .5rem; }
+.investigation-console > .case-mode { background: var(--bg); padding: .7rem; }

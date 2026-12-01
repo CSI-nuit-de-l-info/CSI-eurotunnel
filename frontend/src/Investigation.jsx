@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { api } from '../museum.js';
+import { museum } from './data/museum.js';
 
 function Evidence({ items, headingRef, onDecide }) {
   const [opened, setOpened] = useState([]);
@@ -25,6 +25,7 @@ export function Investigation({ onComplete }) {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [source, setSource] = useState(null);
   const focus = useRef(null);
   const evidenceHeading = useRef(null);
   const journal = useRef(null);
@@ -44,9 +45,10 @@ export function Investigation({ onComplete }) {
     setBusy(true);
     setError('');
     try {
-      const first = await api('investigation');
+      const { data, source } = await museum.investigation();
       setHistory([]);
-      setStage(first);
+      setStage(data);
+      setSource(source);
       setSelected('');
       setResult(null);
     } catch { setError('Le dossier n’a pas pu être chargé. Réessayez.'); }
@@ -59,15 +61,19 @@ export function Investigation({ onComplete }) {
     setBusy(true);
     setError('');
     try {
-      const outcome = await api('investigation/resolve', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: stage.id, choice: choice.id }),
-      });
+      const { data: outcome, source: resultSource } = await museum.resolve(
+        { stage: stage.id, choice: choice.id },
+        { mode: source === 'offline' ? 'offline' : 'auto' },
+      );
+      setSource(resultSource);
       setHistory(previous => [...previous, { stage: stage.title, choice: choice.label, feedback: outcome.feedback }]);
       setResult(outcome);
       if (!outcome.next) onComplete();
-    } catch { setError('Le dossier n’a pas répondu. Votre choix est conservé.'); }
+    } catch (error) {
+      setError(error.code === 'rejected'
+        ? 'Ce choix a été refusé. Vérifiez votre sélection ou rouvrez le dossier.'
+        : 'Le dossier et la démonstration ne répondent pas. Votre choix est conservé.');
+    }
     finally { setBusy(false); }
   }
 
@@ -91,6 +97,9 @@ export function Investigation({ onComplete }) {
         </div>
         <div className="panel investigation-console">
           <p className="eyebrow">Atlas du littoral · Dossier interactif</p>
+          {source === 'offline' && <p className="case-mode" role="status">
+            <strong>Démonstration hors ligne.</strong> Les décisions de ce dossier sont traitées sur cet appareil.
+          </p>}
           {stage && <div className="case-progress">
             <p className="case-step">{history.length === 2 ? 'Bilan' : 'Étape ' + (result ? history.length : history.length + 1) + ' sur 2'}</p>
             <label htmlFor="case-progress">{history.length} / 2 décisions publiées</label>
