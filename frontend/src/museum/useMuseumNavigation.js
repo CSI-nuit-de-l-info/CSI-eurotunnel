@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { readStorage, saveStorage } from '../../museum.js';
 import { readRoute, routeHref } from './navigation.js';
 
@@ -52,7 +52,7 @@ export function useMuseumNavigation() {
     return () => cancelAnimationFrame(frame);
   }, [entry]);
 
-  function navigate(href, options = {}) {
+  const navigate = useCallback((href, options = {}) => {
     const target = new URL(href, location.href);
     const previous = currentHref();
     const next = target.pathname + target.search + target.hash;
@@ -62,7 +62,7 @@ export function useMuseumNavigation() {
     }
     current.current = next;
     setEntry({ route: readRoute(target.search, target.hash), keepPosition: options.keepPosition });
-  }
+  }, []);
 
   return { route: entry.route, navigate, lastVisit };
 }

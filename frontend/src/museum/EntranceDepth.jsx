@@ -24,7 +24,7 @@ export function EntranceDepth({ navigate }) {
   }
 
   return <>
-    <div className="hero-sky" aria-hidden="true" />
+    <div className="entrance-backdrop" aria-hidden="true"><div className="hero-sky" /></div>
     <div className="entrance-pointer" aria-hidden="true" onPointerMove={drift} />
     <div className="entrance-portal" aria-hidden="true">
       <svg viewBox="0 0 660 470" fill="none">

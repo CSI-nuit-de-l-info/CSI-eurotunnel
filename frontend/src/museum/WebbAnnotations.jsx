@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import carinaDetail from '../../assets/carina.jpg';
 import { art } from './art.js';
 import { Credit } from './Artwork.jsx';
@@ -15,11 +15,19 @@ const points = [
 export function WebbAnnotations({ annotation, onSelect }) {
   const selected = points.find(point => point.id === annotation) ?? points[0];
   const asset = art.carina;
+  const [imageState, setImageState] = useState('loading');
   return <section className="webb-lab" aria-labelledby="webb-lab-title">
     <figure className="webb-image">
       <div className="webb-surface">
-        <img src={carinaDetail} alt={asset.alt} width="1280" height="741" />
-        {points.map((point, index) => <button key={point.id} type="button" className="webb-point"
+        <picture>
+          <source media="(max-width: 850px)" srcSet={asset.src} />
+          <img src={carinaDetail} alt={asset.alt} width="1280" height="741"
+            onLoad={() => setImageState('ready')} onError={() => setImageState('error')} />
+        </picture>
+        {imageState !== 'ready' && <p className="webb-availability" role="status">
+          {imageState === 'error' ? 'Image indisponible. Les descriptions restent accessibles.' : 'Chargement de l’image…'}
+        </p>}
+        {imageState === 'ready' && points.map((point, index) => <button key={point.id} type="button" className="webb-point"
           style={{ '--x': point.position[0] + '%', '--y': point.position[1] + '%' }}
           aria-label={point.title} aria-pressed={selected.id === point.id} aria-controls="webb-reading"
           onClick={() => onSelect(point.id)}>{index + 1}</button>)}

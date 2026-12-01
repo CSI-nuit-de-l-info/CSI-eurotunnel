@@ -136,9 +136,168 @@ async function run() {
       assert.equal(entries.some(entry => entry.path.includes('coastScene')), false);
     }
 
+    async function correctiveReview(baseline) {
+      const widths = [320, 360, 390, 768, 1366, 1440, 1920];
+      const measurements = [];
+      const media = (motion) => command('Emulation.setEmulatedMedia', { features: [
+        { name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: motion },
+      ] });
+      await media('reduce');
+      await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 960, mobile: true, deviceScaleFactor: 1 });
+      const request = new Promise(resolve => {
+        function receive(event) {
+          const message = JSON.parse(event.data);
+          if (message.method !== 'Fetch.requestPaused') return;
+          socket.removeEventListener('message', receive);
+          resolve(message.params.requestId);
+        }
+        socket.addEventListener('message', receive);
+      });
+      await command('Fetch.enable', { patterns: [{ urlPattern: baseline ? '*/assets/carina-*.jpg' : '*/assets/carina-gallery-*.webp' }] });
+      const browsing = command('Page.navigate', { url: origin + '/?exhibit=webb' });
+      const requestId = await request;
+      await waitFor('Boolean(document.querySelector(".webb-surface img"))');
+      const pending = await evaluate(`({
+        markers: document.querySelectorAll('.webb-point').length,
+        textChoices: document.querySelectorAll('.webb-choices button').length,
+        height: document.querySelector('.webb-surface').getBoundingClientRect().height,
+        status: document.querySelector('.webb-availability')?.textContent ?? null,
+      })`);
+      await shotAt('webb-360-image-pending', '.webb-image');
+      await command('Fetch.continueRequest', { requestId });
+      await command('Fetch.disable', {});
+      await browsing;
+      if (!baseline) {
+        assert.equal(pending.markers, 0);
+        assert.equal(pending.textChoices, 3);
+        assert.ok(pending.height > 180 && pending.status);
+      }
+      console.log('Webb pending:', JSON.stringify(pending));
+      if (process.env.HORIZON_CORRECTIVE_PENDING_ONLY) return;
+      for (const width of widths) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 960, mobile: width < 768, deviceScaleFactor: 1 });
+        await command('Page.navigate', { url: origin + '/?exhibit=webb' });
+        await waitFor('Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
+        await evaluate('document.querySelector(".webb-surface img").decode()');
+        const webb = await evaluate(`(() => {
+          const box = selector => document.querySelector(selector).getBoundingClientRect();
+          const image = box('.webb-surface img');
+          const surface = box('.webb-surface');
+          const sample = document.elementFromPoint(surface.x + 8, surface.y + 8);
+          return { width: image.width, height: image.height, surfaceHeight: surface.height,
+            natural: document.querySelector('.webb-surface img').naturalWidth,
+            naturalHeight: document.querySelector('.webb-surface img').naturalHeight,
+            sample: sample?.tagName, ratio: image.width / image.height };
+        })()`);
+        await shotAt('webb-' + width, '.webb-image');
+        await command('Page.navigate', { url: origin + '/' });
+        await waitFor('document.querySelector(".museum-entrance")?.checkVisibility() && location.search === ""');
+        await waitFor('performance.getEntriesByType("resource").some(item => item.name.includes("carina-gallery"))');
+        const home = await evaluate(`(() => {
+          const box = selector => document.querySelector(selector).getBoundingClientRect();
+          const portal = box('.entrance-portal');
+          const actions = [...document.querySelectorAll('.hero-actions > *')].map(node => node.getBoundingClientRect());
+          const overlap = actions.some(action => portal.left < action.right && portal.right > action.left &&
+            portal.top < action.bottom && portal.bottom > action.top);
+          const portalLink = box('.portal-entry');
+          const actionOverlap = actions.some(action => portalLink.left < action.right && portalLink.right > action.left &&
+            portalLink.top < action.bottom && portalLink.bottom > action.top);
+          const hero = box('.museum-entrance');
+          const sky = box('.hero-sky');
+          const below = document.elementFromPoint(innerWidth / 2, hero.bottom + 1);
+          return { overlap, actionOverlap, border: getComputedStyle(document.querySelector('.museum-entrance')).borderBottomWidth,
+            backdropBottom: document.querySelector('.entrance-backdrop')?.getBoundingClientRect().bottom ?? null,
+            heroBottom: hero.bottom, skyExtends: +(sky.bottom - hero.bottom).toFixed(1),
+            below: below?.closest('.museum-entrance')?.className ?? null,
+            overflow: document.documentElement.scrollWidth > innerWidth };
+        })()`);
+        await shot('home-light-' + width);
+        if (width === 360 || width === 1440) {
+          await evaluate('window.scrollTo({ top: document.querySelector(".museum-entrance").getBoundingClientRect().bottom + scrollY - 470, behavior:"instant" })');
+          await shot('home-light-seam-' + width);
+        }
+        measurements.push({ width, webb, home });
+        if (!baseline) {
+          assert.equal(webb.sample, 'IMG', 'Webb paint hit at ' + width);
+          assert.ok(Math.abs(webb.ratio - webb.natural / webb.naturalHeight) < .025);
+          assert.ok(Math.abs(webb.height - webb.surfaceHeight) < 1);
+          if (width <= 900) assert.equal(home.overlap, false, 'Portal/action overlap at ' + width);
+          assert.equal(home.actionOverlap, false);
+          assert.equal(home.border, '0px');
+          assert.ok(Math.abs(home.backdropBottom - home.heroBottom) < 1);
+          assert.equal(home.below, null);
+          assert.equal(home.overflow, false);
+        }
+      }
+      console.log('Corrective layouts:', JSON.stringify(measurements));
+      await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, mobile: false, deviceScaleFactor: 1 });
+      await command('Performance.enable', {});
+      await command('Page.navigate', { url: origin + '/?view=timeline&stop=webb' });
+      await waitFor('Boolean(document.querySelector(".era-visual img")?.naturalWidth)');
+      const timings = [];
+      for (const motion of ['no-preference', 'reduce']) {
+        await media(motion);
+        for (let trial = 0; trial < 3; trial++) {
+          const initial = await command('Performance.getMetrics', {});
+          const sample = await evaluate(`(async () => {
+            const scene = document.querySelector('.era-scene');
+            const id = location.search.includes('stop=webb') ? 'pluton' : 'webb';
+            const link = [...document.querySelectorAll('.era-stops a')].find(a => a.href.includes('stop=' + id));
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const ticks = [];
+            let start, commit, decode;
+            const frames = new Promise(resolve => {
+              function frame(now) {
+                ticks.push(now);
+                if (ticks.length < 19) requestAnimationFrame(frame);
+                else resolve(ticks.slice(1).map((time, i) => time - ticks[i]));
+              }
+              requestAnimationFrame(frame);
+            });
+            const committed = new Promise(resolve => {
+              const observer = new MutationObserver(() => {
+                const current = document.querySelector('.era-scene');
+                if (!current || current === scene) return;
+                commit = performance.now() - start;
+                observer.disconnect();
+                current.querySelector('img').decode().catch(() => {}).then(() => {
+                  decode = performance.now() - start - commit;
+                  resolve();
+                });
+              });
+              observer.observe(scene.parentElement, { childList:true });
+            });
+            start = performance.now();
+            link.click();
+            const dispatch = performance.now() - start;
+            const [gaps] = await Promise.all([frames, committed]);
+            const round = value => +value.toFixed(1);
+            return { dispatch: round(dispatch), commit: round(commit), decode: round(decode),
+              frameMean: round(gaps.reduce((sum,gap) => sum + gap,0) / gaps.length),
+              frameMax: round(Math.max(...gaps)), over25: gaps.filter(gap => gap > 25).length };
+          })()`);
+          const final = await command('Performance.getMetrics', {});
+          const delta = {};
+          for (const name of ['ScriptDuration','LayoutDuration','RecalcStyleDuration','TaskDuration','LayoutCount']) {
+            const amount = final.result.metrics.find(metric => metric.name === name).value -
+              initial.result.metrics.find(metric => metric.name === name).value;
+            delta[name] = name === 'LayoutCount' ? amount : +(amount * 1000).toFixed(1);
+          }
+          timings.push({ motion, ...sample, ...delta });
+        }
+      }
+      writeFileSync(join(screenshots, 'corrective-measurements.json'), JSON.stringify({ measurements, timings }, null, 2));
+      console.log('Corrective profile:', JSON.stringify(timings));
+    }
+
     await command('Page.enable', {});
     await command('Network.enable', {});
     await command('Network.setCacheDisabled', { cacheDisabled: true });
+    if (process.env.HORIZON_CORRECTIVE) {
+      await correctiveReview(process.env.HORIZON_CORRECTIVE === 'baseline');
+      return;
+    }
+
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
     await command('Page.reload', {});
@@ -433,7 +592,7 @@ async function run() {
       }
       assert.ok(available);
       await command('Page.navigate',{url:'http://127.0.0.1:8896/?exhibit=webb'});
-      await waitFor('location.port==="8896" && Boolean(document.querySelector(".museum-notice")) && Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
+      await waitFor('location.port==="8896" && Boolean(document.querySelector(".museum-notice")) && document.querySelectorAll(".webb-point").length === 3');
       await evaluate('document.querySelectorAll(".webb-point")[1].click()');
       assert.equal(await content('#webb-reading h3'), 'Le bord de la cavité');
       await shot('14-webb-offline');

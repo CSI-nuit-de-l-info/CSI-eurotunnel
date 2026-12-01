@@ -6,9 +6,7 @@
   --px:0px;
   --py:0px;
   grid-template-rows:1fr auto;
-  border-block-end:3px solid var(--entrance-edge, #293d43);
 }
-[data-theme=light] .museum-entrance { --entrance-edge:#83a39d; }
 .museum-entrance .wrap {
   padding-block:clamp(2.5rem,6vw,5rem);
   justify-self:start;
@@ -16,6 +14,7 @@
   width:min(42rem,calc(100% - 2rem));
 }
 .museum-entrance h1 { font-size:clamp(3.5rem,8.6vw,8.7rem); }
+.entrance-backdrop { position:absolute; inset:0; z-index:-2; overflow:hidden; contain:paint; }
 .museum-entrance .hero-sky { inset:-3%; transform:translate(calc(var(--px)*-.45),calc(var(--py)*-.45)); animation:none; }
 .museum-entrance::before {
   background:linear-gradient(90deg,#10131afd 4%,#10131ae8 31%,#10131a4a 64%,#10131a16),
@@ -127,14 +126,16 @@
   100% { opacity:0; transform:translateX(calc(var(--era-direction)*8)); }
 }
 
-@media(max-width:760px) {
+@media(max-width:900px) {
   .museum-entrance { min-height:0; grid-template-rows:auto auto auto; }
   .museum-entrance h1 { font-size:clamp(3.2rem,13vw,6rem); }
   .museum-entrance::before { background:linear-gradient(0deg,#10131a,transparent 66%),linear-gradient(90deg,#10131aeb,#10131a46); }
   .museum-entrance .wrap { grid-row:1; padding-block:2.25rem .5rem; }
-  .entrance-portal { width:min(100%, 37rem); inset-inline-end:-9%; top:auto; bottom:1.2rem; opacity:.78; transform:translate(var(--px),var(--py)); }
-  .portal-entry { position:relative; inset:auto; grid-row:2; justify-self:end; align-self:end; margin:.5rem 1rem .4rem; transform:translate(var(--px),var(--py)); }
+  .entrance-portal { position:relative; inset:auto; grid-area:2 / 1; justify-self:center; width:min(100%, 28rem); transform:none; }
+  .portal-entry { position:relative; inset:auto; grid-area:2 / 1; justify-self:center; align-self:end; margin-block-end:.75rem; transform:none; }
   .museum-entrance > .image-credit { grid-row:3; margin-top:.55rem; }
+}
+@media(max-width:760px) {
   .era-scene { min-height:0; }
   .era-visual { position:relative; min-height:clamp(14rem,61vw,23rem); }
   .era-visual .museum-art::after { background:linear-gradient(90deg,#111d32aa,transparent 68%),linear-gradient(0deg,#111d32a0,transparent 52%); }

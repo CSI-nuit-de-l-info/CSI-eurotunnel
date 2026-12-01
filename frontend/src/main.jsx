@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { readStorage, saveStorage } from '../museum.js';
 import { museum } from './data/museum.js';
@@ -27,7 +27,7 @@ const filters = [['all', 'Toutes les salles'], ['archive', 'Archives'], ['challe
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
 const passportKey = 'horizon2046-passport';
 
-function Catalogue({ exhibits, visited, navigate }) {
+const Catalogue = memo(function Catalogue({ exhibits, visited, navigate }) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const searchRef = useRef(null);
@@ -69,7 +69,7 @@ function Catalogue({ exhibits, visited, navigate }) {
       <button type="button" onClick={() => { setFilter('all'); clearSearch(); }}>Voir toutes les fiches</button>
     </div>}
   </section>;
-}
+});
 
 function VisitDialog({ visit, exhibits, modalRef, onClose, onGo, onJump }) {
   const titleRef = useRef(null);
