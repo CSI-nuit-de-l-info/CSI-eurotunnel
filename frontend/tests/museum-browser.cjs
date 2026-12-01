@@ -81,6 +81,10 @@ async function run() {
       const response = await command('Page.captureScreenshot', { format: 'png' });
       writeFileSync(join(screenshots, name + '.png'), Buffer.from(response.result.data, 'base64'));
     }
+    async function shotAt(name, selector) {
+      await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'start',behavior:'instant'})`);
+      await shot(name);
+    }
     async function press(key) {
       const keys = { Enter: 13, ' ': 32 };
       const code = key === ' ' ? 'Space' : key;
@@ -105,6 +109,12 @@ async function run() {
     await waitFor('document.querySelectorAll(".card").length === 14 && performance.getEntriesByType("resource").some(item=>item.name.includes("carina-gallery"))');
     await transfers('Cold homepage');
     await shot('01-homepage-dark');
+    await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
+    await waitFor('matchMedia("(prefers-reduced-motion: no-preference)").matches');
+    await evaluate(`document.querySelector('.entrance-pointer').dispatchEvent(new PointerEvent('pointermove', {bubbles:true,pointerType:'mouse',clientX:1200,clientY:300}))`);
+    assert.notEqual(await evaluate('document.querySelector(".museum-entrance").style.getPropertyValue("--px")'), '');
+    await shot('15-homepage-depth');
+    await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
 
     await click('.hero-actions a', 'Explorer le musée');
     await waitFor('Boolean(document.querySelector(".museum-floor"))');
@@ -154,6 +164,30 @@ async function run() {
     await evaluate('document.querySelector(".era-stops li:last-child a").click()');
     await waitFor('Boolean(document.querySelector(".era-fiction"))');
     await shot('10-timeline-2046');
+    await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
+    await evaluate('document.querySelector(".era-controls button:first-child").click()');
+    await waitFor('document.querySelector(".era-year")?.textContent !== "2046"');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".era-year")).animationName'), 'year-reveal');
+    const frameMs = await evaluate(`new Promise(resolve => {
+      const frames = [];
+      function sample(time) {
+        frames.push(time);
+        if (frames.length < 16) requestAnimationFrame(sample);
+        else resolve(Math.round((frames.at(-1) - frames[0]) / (frames.length - 1) * 10) / 10);
+      }
+      requestAnimationFrame(sample);
+    })`);
+    console.log('Headless timeline frame interval (mean, ms): ' + frameMs);
+    await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
+    for (const room of ['health','computing','sustainability','future']) {
+      await command('Page.navigate', {url:origin+'/?room='+room});
+      await waitFor(`location.search === '?room=${room}' && Boolean(document.querySelector('.room-interaction'))`);
+      await waitFor('Boolean(document.querySelector(".room-feature .primary"))');
+      const explanation = await content('.room-interaction [aria-live]');
+      await evaluate('document.querySelector(".room-interaction button:last-child").click()');
+      assert.notEqual(await content('.room-interaction [aria-live]'), explanation);
+      await shot('room-'+room);
+    }
 
     if (await evaluate('document.documentElement.dataset.theme !== "light"')) {
       await evaluate('document.querySelector(".theme-toggle").click()');
@@ -222,11 +256,19 @@ async function run() {
       return (await blob.text()).includes('"Biarritz"');
     })()`), true);
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
+    await shotAt('16-namib-workshop','#namib');
+    await shotAt('17-surf-notebook','#surf');
     await click('.museum-entry-links a','Maquette 3D');
     await waitFor('location.hash === "#maquette"');
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     await evaluate('document.querySelector(".coast-stage").scrollIntoView({block:"center",behavior:"instant"})');
     await waitFor('Boolean(document.querySelector("[aria-label*=Tourner]"))');
+    await shotAt('18-coastal-scene','.coast-stage');
+    await click('.coast-camera button','Gros plan sur la bouée');
+    await shotAt('19-oceanguard-3d','.coast-stage');
+    await evaluate('document.querySelector(".device-hotspot[aria-label=Batterie]").click()');
+    assert.match(await content('.device-readout'), /% de charge/);
+    await shotAt('20-oceanguard-inspection','.device-inspection');
     await evaluate('document.querySelector("[aria-label*=gauche]").click()');
     assert.equal(await evaluate(`(() => {
       const extension = document.querySelector('.coast-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
@@ -235,6 +277,7 @@ async function run() {
       return true;
     })()`), true);
     await waitFor('Boolean(document.querySelector(".ocean-map-marker"))');
+    await shotAt('21-coast-fallback','.coast-stage');
     await evaluate('document.querySelector(".investigation-console button").click()');
     await waitFor('Boolean(document.querySelector("[value=observation]"))');
     await evaluate('document.querySelector("[value=observation]").click()');
@@ -245,6 +288,7 @@ async function run() {
     await evaluate('document.querySelector("[value=contexte]").click()');
     await evaluate('document.querySelector(".investigation-console form").requestSubmit()');
     await waitFor('document.querySelector(".investigation-console h3")?.textContent === "Un atlas documenté"');
+    await shotAt('22-investigation-dossier', '#enquete');
     console.log('PASS: standalone tour, catalogue, Namib, surf CSV, Three.js and WebGL fallback, standalone atlas.');
 
     const server = spawn(python, ['-B','-m','http.server','8896','--bind','127.0.0.1','--directory',join('frontend','dist')], { windowsHide:true,stdio:'ignore' });
@@ -268,5 +312,5 @@ async function run() {
     backend.kill();
   }
 }
-const watchdog = setTimeout(() => process.exit(1), 65000);
+const watchdog = setTimeout(() => process.exit(1), 110000);
 run().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

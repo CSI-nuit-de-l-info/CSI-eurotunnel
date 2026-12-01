@@ -76,13 +76,13 @@ Un passage de vérification dans Chrome a couvert la frise, la visite guidée, l
 ## Visite immersive · Incréments 1 et 2
 
 - **Traversée du temps** (`/?view=timeline`) : choisir une escale par son nom, ou utiliser Précédent/Suivant. L’URL conserve l’escale (par exemple `/?view=timeline&stop=webb`).
-- **Plan du musée** (`/?view=map`) : six salles sont représentées. Au-delà des étoiles et Les gardiens de l’océan sont ouvertes. Sur mobile, les commandes sous le dessin ouvrent un aperçu accessible.
+- **Plan du musée** (`/?view=map`) : les six salles sont ouvertes et proposent chacune une interaction. Sur mobile, les commandes sous le dessin ouvrent un aperçu accessible.
 - **Expositions** : `/?exhibit=webb` ouvre directement les Falaises cosmiques. Les trois repères de l’image et leurs commandes textuelles sont utilisables au clavier. Le lien peut conserver la salle d’origine et le repère sélectionné.
 - **Catalogue et mission** : la recherche, le passeport et la visite guidée restent disponibles. Les activités restent montées pendant la navigation. L’URL décrit la vue, tandis que le stockage local conserve le dernier lien de visite et les données de mission séparément.
 
 Utiliser les commandes du navigateur Précédent/Suivant et recharger une URL pour vérifier l’orientation. Pour le test Chrome reproductible, construire le frontend puis exécuter `npm.cmd --prefix frontend run test:browser` à la racine. Il lance Django sur le port 8895 et le serveur statique sur 8896 avec un profil Chrome temporaire. Le dossier des captures et les transferts mesurés sont affichés dans la console. Au besoin, définir `CHROME_PATH` et `HORIZON_PYTHON` avec les chemins des exécutables locaux.
 
-Mesures Chrome, cache désactivé avec le serveur Django local : 473 802 octets transférés sur la page d’accueil et 664 056 pour le lien direct Webb. La maquette Three.js ne se charge sur aucune de ces deux entrées.
+Le test mesure les transferts Chrome sans cache pour les deux entrées et vérifie le chargement différé de Three.js.
 
 ### Inventaire des images
 
@@ -105,7 +105,7 @@ Les images NASA sont utilisées à des fins pédagogiques selon les [directives 
 
 Le parcours reste local au navigateur. L’observation sélectionnée est présentée avec son origine et ses limites. Le texte d’une observation réelle et les mesures de la bouée ne sont pas envoyés à Django. Les deux branches existantes restent disponibles. La mission ajoute une suite de publication adaptée à la pièce OceanGuard. Le parcours fonctionne aussi sur le serveur statique documenté ci-dessus.
 
-Les domaines des futures salles sont déclarés dans `frontend/src/museumRooms.js`. Les salles sans fiche restent en préparation. Le rapport d’impact final reste hors de la Phase 3.
+Les six salles et leurs activités sont déclarées dans `frontend/src/museumRooms.js` et `frontend/src/museum/RoomInteraction.jsx`.
 
 ## OceanGuard 2046
 

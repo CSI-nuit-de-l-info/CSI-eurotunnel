@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { museumRooms } from '../museumRooms.js';
 import { exhibitsGuide, labels } from './art.js';
 import { Artwork } from './Artwork.jsx';
@@ -22,6 +22,9 @@ function CuratorialConnection({ exhibit, exhibits, back, navigate }) {
 export function TimeJourney({ route, navigate, exhibits }) {
   const { current, before, after } = adjacent(exhibits, route.id);
   const step = id => ({ page: 'timeline', id });
+  const previous = useRef(current.year);
+  const direction = current.year < previous.current ? "-14px" : "14px";
+  useEffect(() => { previous.current = current.year; }, [current.year]);
   const guide = exhibitsGuide[current.id];
   return <section className="wrap museum-section" id="chronologie">
     <header className="museum-heading"><p className="eyebrow">2006 — 2046</p><h1>Traverser le temps</h1></header>
@@ -31,7 +34,7 @@ export function TimeJourney({ route, navigate, exhibits }) {
       <button type="button" aria-disabled={!after} onClick={() => after && navigate(routeHref(step(after.id)), { keepPosition: true })}>Suivant</button>
     </div>
     <p className="sr" role="status">{current.year} · {labels[current.kind]} · {current.title}</p>
-    <article key={current.id} className={'era-scene era-' + current.kind}>
+    <article key={current.id} className={'era-scene era-' + current.kind} style={{ '--era-direction': direction }}>
       <Artwork name={guide?.art} />
       <div className="era-copy">
         <p className="era-year">{current.year}</p>

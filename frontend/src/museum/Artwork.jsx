@@ -23,10 +23,10 @@ function Illustration({ kind }) {
   </svg>;
 }
 
-export function Artwork({ name, className = '' }) {
+export function Artwork({ name, className = '', loading }) {
   const asset = art[name];
   return <figure className={'museum-art museum-art-' + (name ?? 'orbit') + ' ' + className}>
-    {asset ? <><img src={asset.src} alt={asset.alt} decoding="async" /><Credit asset={asset} /></> :
+    {asset ? <><img src={asset.src} alt={asset.alt} decoding="async" loading={loading} /><Credit asset={asset} /></> :
       <><Illustration kind={name} /><figcaption className="museum-credit">Illustration conceptuelle · Horizon 2046</figcaption></>}
   </figure>;
 }

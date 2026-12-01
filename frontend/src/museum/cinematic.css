@@ -73,3 +73,14 @@
 .coast-map > span { position:relative; }
 @media(max-width:650px) { .device-inspection { grid-template-columns:minmax(0,1fr); } }
 .device-plate { position:relative; } .device-hotspot { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:#182833; color:#e2fa9d; border-color:#e2fa9d; }
+.dossier-cover { display:grid; grid-template-columns:minmax(0,1fr) minmax(8rem,30%); gap:1rem; align-items:center; background:#192e36; color:#f7f4ec; padding:clamp(1rem,4vw,3rem); border-inline-start:4px solid #b2e0ca; }
+.dossier-cover svg { width:100%; color:#afe3cb; }
+.dossier-cover .eyebrow { color:#dafa9d; }
+.dossier-trail { list-style:none; padding-inline-start:1rem; border-inline-start:1px dashed var(--line); }
+.dossier-trail li { position:relative; margin-block:1rem; }
+.dossier-trail li::before { content:""; position:absolute; inset-inline-start:-1.35rem; top:1rem; width:.65rem; height:.65rem; background:var(--accent); border-radius:50%; }
+.dossier-trail [data-piece=reporting-gap] .mission-evidence { border-inline-start-style:dashed; }
+.dossier-trail [data-piece=measurement] .mission-evidence { border-inline-start-color:#64baa8; }
+.dossier-evidence [data-piece=lab] { border-inline-start:3px solid #68bfb1; padding-inline-start:.6rem; }
+.dossier-console { border-block-start:3px solid var(--accent); }
+@media(max-width:580px) { .dossier-cover { grid-template-columns:1fr; } .dossier-cover svg { display:none; } }

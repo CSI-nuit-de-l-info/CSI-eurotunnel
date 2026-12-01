@@ -97,7 +97,7 @@ export function Surf({ children, onSelectObservation, selectedObservation }) {
   const minutes = shown.reduce((sum, entry) => sum + entry.duration, 0);
   const spots = [...new Set(entries.map(entry => entry.spot))];
   return <article className="panel surf-workshop" id="surf" tabIndex="-1">
-    <div className="field-cover"><Artwork name="coast" /><div className="field-cover-copy">
+    <div className="field-cover"><Artwork name="coast" loading="lazy" /><div className="field-cover-copy">
     <p className="eyebrow">2020 · Océans</p><h3>Carnet de surf</h3>
     <p>Consignez le temps passé dans l’eau et vos observations. Le carnet reste dans ce navigateur.</p>
     </div></div>

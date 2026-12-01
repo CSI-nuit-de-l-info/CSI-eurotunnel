@@ -6,9 +6,9 @@ import { MissionEvidence } from './mission/Mission.jsx';
 
 function Evidence({ items, headingRef, onDecide }) {
   const [opened, setOpened] = useState([]);
-  return <div className="investigation-evidence">
+  return <div className="investigation-evidence dossier-evidence">
     <div className="evidence-header"><h4 tabIndex="-1" ref={headingRef}>Pièces du dossier</h4><span aria-live="polite">{opened.length} / {items.length} consultées</span></div>
-    {items.map(item => <details key={item.id} onToggle={event => {
+    {items.map(item => <details key={item.id} data-piece={item.id.includes("lab") ? "lab" : "archive"} onToggle={event => {
       if (event.currentTarget.open) setOpened(previous => previous.includes(item.id) ? previous : [...previous, item.id]);
     }}>
       <summary>
@@ -110,15 +110,21 @@ export function Investigation({ onComplete, mission }) {
 
   return <section className="investigation section" id="enquete" tabIndex="-1">
     <div className="wrap">
-      <p className="eyebrow">Enquête · Fiction prospective · 2046</p><h2>Une plage sous surveillance</h2>
+      <header className="dossier-cover">
+        <div><p className="eyebrow">Atlas du littoral · Dossier fictif · 2046</p><h2>Une plage sous surveillance</h2>
+          <p>Reconstituez ce qui s’est passé à la jetée avant de publier.</p></div>
+        <svg viewBox="0 0 300 140" aria-hidden="true" fill="none" stroke="currentColor"><path d="M0 105Q57 48 118 91T300 37M0 119Q61 66 124 103T300 52M0 135Q88 90 143 120T300 71" opacity=".55"/><circle cx="178" cy="73" r="25"/><path d="M178 33v15m0 50v15m-40-40h16m49 0h16"/><circle cx="178" cy="73" r="5" fill="currentColor"/></svg>
+      </header>
       <div className="investigation-grid mt-7 grid items-start gap-[clamp(1rem,5vw,4rem)] min-[651px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div>
           <p>Vous tenez le registre public d’un atlas du littoral. Ouvrez les pièces du dossier pour comprendre ce qui s’est passé, puis choisissez la publication que les habitants verront.</p>
           {mission && <div className="mission-activity">
             <p className="eyebrow">Pièce associée au voyage</p>
             <p>Comme au Namib, vérifiez quand et où l’information a été recueillie avant de l’utiliser. Le dossier du scénario garde ses propres pièces.</p>
-            <MissionEvidence evidence={mission.observation} />
-            <MissionEvidence evidence={mission.device.evidence} />
+            <ol className="dossier-trail" aria-label="Chronologie des pièces sélectionnées">
+              {[mission.observation, mission.device.evidence].sort((a,b) => a.timestamp.localeCompare(b.timestamp)).map(item =>
+                <li key={item.id} data-piece={item.type}><MissionEvidence evidence={item} /></li>)}
+            </ol>
             <h4>Ce que le dossier permet de dire</h4>
             <ul className="atlas-assessment">{context.notes.map(note => <li key={note}>{note}</li>)}</ul>
             <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
@@ -142,7 +148,7 @@ export function Investigation({ onComplete, mission }) {
             </li>)}</ol>
           </details>}
         </div>
-        <div className="panel investigation-console">
+        <div className="panel investigation-console dossier-console">
           <p className="eyebrow">Atlas du littoral · Dossier interactif</p>
           {source === 'offline' && <p className="case-mode" role="status">
             <strong>Démonstration hors ligne.</strong> Les décisions de ce dossier sont traitées sur cet appareil.
