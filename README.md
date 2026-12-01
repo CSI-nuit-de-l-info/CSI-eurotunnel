@@ -82,7 +82,7 @@ Un passage de vérification dans Chrome a couvert la frise, la visite guidée, l
 
 Utiliser les commandes du navigateur Précédent/Suivant et recharger une URL pour vérifier l’orientation. Pour le test Chrome reproductible, construire le frontend puis exécuter `npm.cmd --prefix frontend run test:browser` à la racine. Il lance Django sur le port 8895 et le serveur statique sur 8896 avec un profil Chrome temporaire. Le dossier des captures et les transferts mesurés sont affichés dans la console. Au besoin, définir `CHROME_PATH` et `HORIZON_PYTHON` avec les chemins des exécutables locaux.
 
-Le test mesure les transferts Chrome sans cache pour les deux entrées et vérifie le chargement différé de Three.js.
+Le test mesure les transferts Chrome sans cache pour les deux entrées et vérifie le chargement différé de Three.js. Les mesures de la frise sont réalisées dans Chrome sans interface avec rendu logiciel. Les écarts occasionnels entre images persistent lors des changements d’escale, y compris avec la réduction des animations. La fluidité sur des ordinateurs portables représentatifs reste à mesurer.
 
 Le portail lumineux et le lien **Traverser le temps** ouvrent la même frise. Les flèches de la frise restent utilisables pendant le changement de scène. La préférence système de réduction des animations désactive le déplacement du portail et les transitions. Pour capturer les animations dans Chrome, définir `$env:HORIZON_MOTION_PREVIEW = '1'` avant la commande de test.
 
@@ -97,6 +97,14 @@ Le portail lumineux et le lien **Traverser le temps** ouvrent la même frise. Le
 | Plan, schémas, icônes des salles et icône d’onglet | SVG originaux du projet. Les schémas sont identifiés comme illustrations conceptuelles. |
 
 Les images NASA sont utilisées à des fins pédagogiques selon les [directives de réutilisation NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/), avec les crédits indiqués et sans affiliation ni approbation suggérée. Toutes les images affichées dans le parcours sont servies localement.
+
+## Passeport des héritages
+
+Ouvrir **Passeport** dans l’en-tête ou visiter `/?view=passport`. Le registre distingue les expositions ouvertes, l’enquête autonome et la mission guidée. La liste des visites suit l’ordre de première ouverture et le journal de mission suit l’ordre des étapes et des décisions. Les anciennes sauvegardes sans indication du mode restent visibles comme résultats indéterminés.
+
+Choisir **Imprimer mon rapport / PDF**, puis **Enregistrer au format PDF** dans le navigateur. Le rapport inclut les pièces et leurs limites, même lorsque la mission est en cours. Les notes personnelles restent dans ce navigateur tant que vous ne partagez pas une impression ou le PDF. La démonstration statique possède son propre stockage, car son port constitue une origine différente.
+
+Pour vérifier la reprise, publier une décision guidée, recharger le passeport, puis reprendre la mission. Après un résultat final, **Rejouer l’enquête** ouvre une nouvelle enquête guidée et efface le résultat guidé précédent. Le résultat de la dernière enquête autonome terminée reste visible jusqu’à son remplacement. Une réinitialisation de mission conserve les visites et le carnet de surf.
 
 ## Mission guidée
 

@@ -12,10 +12,11 @@ export function readRoute(search, hash = '') {
   if (exhibit) {
     const back = room ? { page: 'room', id: room } :
       view === 'timeline' ? { page: view, id: stop ?? exhibit } :
-        view === 'catalogue' ? { page: view } : mapRoom ? { page: 'map', id: mapRoom } : { page: 'map' };
+        ['catalogue', 'passport'].includes(view) ? { page: view } : mapRoom ? { page: 'map', id: mapRoom } : { page: 'map' };
     const annotation = exhibit === 'webb' ? slug(query.get('annotation')) : null;
     return { page: 'exhibit', id: exhibit, back, ...(annotation ? { annotation } : {}) };
   }
+  if (view === 'passport' && ['#legacy-mission', '#legacy-next'].includes(hash)) return { page: view, anchor: hash.slice(1) };
   if (hubs.has(view)) return { page: view, id: view === 'map' ? room : view === 'timeline' ? stop : null };
   if (room) return { page: 'room', id: room };
   if (legacy[hash]) return { page: legacy[hash] };
@@ -31,7 +32,7 @@ export function routeHref(route) {
     const back = route.back;
     if (back?.page === 'map' && back.id) params.set('mapRoom', back.id);
     if (back?.page === 'room') params.set('room', back.id);
-    if (back?.page === 'timeline' || back?.page === 'catalogue') params.set('view', back.page);
+    if (['timeline', 'catalogue', 'passport'].includes(back?.page)) params.set('view', back.page);
     if (back?.page === 'timeline' && back.id) params.set('stop', back.id);
   } else if (route.page === 'room') {
     params.set('room', route.id);

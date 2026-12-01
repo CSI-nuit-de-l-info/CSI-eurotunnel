@@ -11,7 +11,7 @@ const chambers = [
   '538,301 671,301 718,343 718,424 705,458 522,458 490,423 490,346',
 ];
 
-function RoomIcon({ name }) {
+export function RoomIcon({ name }) {
   const icons = {
     orbit: <><ellipse cx="16" cy="16" rx="13" ry="6" transform="rotate(-28 16 16)"/><circle cx="16" cy="16" r="4"/><circle cx="25" cy="9" r="2" fill="currentColor"/></>,
     health: <><path d="M7 4c0 16 18 8 18 24M25 4c0 16-18 8-18 24M10 7h12M12 13h8m-8 6h8m-10 6h12"/></>,

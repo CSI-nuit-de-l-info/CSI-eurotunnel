@@ -18,6 +18,9 @@ import { useMuseumNavigation } from './museum/useMuseumNavigation.js';
 import '../styles.css';
 import './museum/museum.css';
 import './museum/cinematic.css';
+import './passport/passport.css';
+import { LegacyPassport } from './passport/LegacyPassport.jsx';
+import { restorePassport } from './passport/summary.js';
 import { EntranceDepth } from './museum/EntranceDepth.jsx';
 
 const filters = [['all', 'Toutes les salles'], ['archive', 'Archives'], ['challenge', 'Défis'], ['fiction', 'Fictions']];
@@ -109,10 +112,7 @@ function App() {
   const exhibits = catalogue.items;
   const [attempt, setAttempt] = useState(0);
   const [visit, setVisit] = useState(null);
-  const [passport, setPassport] = useState(() => {
-    const saved = readStorage(passportKey, {});
-    return { visited: Array.isArray(saved?.visited) ? saved.visited : [], investigation: saved?.investigation === true };
-  });
+  const [passport, setPassport] = useState(() => restorePassport(readStorage(passportKey, {})));
   const modalRef = useRef(null);
   const opener = useRef(null);
   const destination = useRef(null);
@@ -160,7 +160,7 @@ function App() {
     <div><p className="eyebrow">Votre parcours</p><h2 id="passport-title">Passeport de visite</h2></div>
     <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} expositions visitées</label>
       <progress id="passport-progress" value={visitedCount} max={exhibits.length || 1} /></div>
-    <MuseumLink href="/#enquete" navigate={navigate}>{passport.investigation ? 'Enquête terminée' : 'Enquête à découvrir'}</MuseumLink>
+    <MuseumLink route={{ page: 'passport' }} navigate={navigate}>Ouvrir mon passeport</MuseumLink>
     <div className="passport-mission">
       <p><strong>{mission.progress.completed.length} / {stages.length}</strong> activités de mission accomplies</p>
       <p><strong>{mission.progress.decisions.length}</strong> décision(s) enregistrée(s)</p>
@@ -206,7 +206,13 @@ function App() {
         {exhibits.length > 0 && <div hidden={route.page !== 'catalogue'}><Catalogue exhibits={exhibits} visited={passport.visited} navigate={navigate} /></div>}
         {route.page === 'catalogue' && !exhibits.length && archiveStatus}
         {route.page === 'exhibit' && (catalogue.status === 'ready' || exhibits.length ? <ExhibitView route={route} navigate={navigate} exhibits={exhibits} /> : archiveStatus)}
-        {route.page === 'passport' && <div className="museum-passport">{passportView}</div>}
+        {route.page === 'passport' && <LegacyPassport exhibits={exhibits} passport={passport} mission={mission.state} catalogueReady={catalogue.status === 'ready'} navigate={navigate} onMission={() => {
+          navigate('/#' + mission.state.stage);
+          mission.visit(mission.state.stage);
+        }} onStandalone={() => {
+          mission.exit('enquete');
+          navigate('/#enquete');
+        }} />}
         <div hidden={!atHome}>
           <section className="hero museum-entrance" aria-labelledby="hero-title">
             <EntranceDepth navigate={navigate} />
@@ -250,7 +256,7 @@ function App() {
           onCheckpoint: checkpoint => mission.dispatch({ type: 'save-case', checkpoint }),
           onRestart: () => mission.dispatch({ type: 'restart-case' }),
         } : undefined}
-        onComplete={() => setPassport(previous => ({ ...previous, investigation: true }))} />
+        onComplete={standalone => setPassport(previous => ({ ...previous, standalone }))} />
         </div>
       </div>
     </main>

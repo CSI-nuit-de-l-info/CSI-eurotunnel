@@ -91,7 +91,7 @@ export function Investigation({ onComplete, mission }) {
       setHistory(nextHistory);
       mission?.onCheckpoint({ stage, result: outcome, source: resultSource, history: nextHistory });
       setResult(outcome);
-      if (!outcome.next) onComplete();
+      if (!outcome.next && !mission) onComplete({ history: nextHistory, source: resultSource });
     } catch (error) {
       if (controller.signal.aborted) return;
       setError(error.code === 'rejected'

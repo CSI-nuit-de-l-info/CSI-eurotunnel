@@ -7,7 +7,7 @@ import { adjacent, routeHref } from './navigation.js';
 import { RoomInteraction } from './RoomInteraction.jsx';
 import { WebbAnnotations } from './WebbAnnotations.jsx';
 
-const displayBack = { map: 'Plan du musée', room: 'Retour à la salle', timeline: 'Retour à la traversée', catalogue: 'Retour au catalogue' };
+const displayBack = { passport: 'Retour au passeport', map: 'Plan du musée', room: 'Retour à la salle', timeline: 'Retour à la traversée', catalogue: 'Retour au catalogue' };
 
 function CuratorialConnection({ exhibit, exhibits, back, navigate }) {
   const guide = exhibitsGuide[exhibit.id];

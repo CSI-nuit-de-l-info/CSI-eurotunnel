@@ -316,6 +316,16 @@ async function run() {
     assert.equal(await evaluate('document.querySelector("#mission-progress").value'), 3);
     assert.match(await content('.museum-entry-links'), /Reprendre ma visite/);
 
+    await click('.museum-bar nav a', 'Passeport');
+    await waitFor('document.querySelector(".legacy-index").textContent.includes("3 / 4")');
+    await shotAt('27-passport-incomplete-mobile', '.legacy-cover');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+    await evaluate('document.querySelector(".legacy-actions a").click()');
+    await waitFor('document.activeElement.id === "legacy-mission"');
+    await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
+    await shotAt('28-passport-incomplete', '.legacy-cover');
+    await evaluate('document.querySelector(".brand").click()');
+    await waitFor('document.querySelector(".mission-navigation").checkVisibility()');
     await click('.mission-navigation button', 'Quitter le parcours guidé');
     await waitFor('!document.querySelector(".mission-navigation")');
     await click('.museum-bar nav a', 'Catalogue');
@@ -371,6 +381,9 @@ async function run() {
     await shotAt('21-coast-fallback','.coast-stage');
     await evaluate('document.querySelector(".investigation-console button").click()');
     await waitFor('Boolean(document.querySelector("[value=observation]"))');
+    assert.match(await content('.evidence-header'), /0 \/ /);
+    await evaluate('document.querySelector(".investigation-evidence summary").click()');
+    await waitFor('document.querySelector(".evidence-header span").textContent.startsWith("1 /")');
     await evaluate('document.querySelector("[value=observation]").click()');
     await evaluate('document.querySelector(".investigation-console form").requestSubmit()');
     await waitFor('Boolean(document.querySelector(".investigation-console .decision-feedback"))');
@@ -380,6 +393,35 @@ async function run() {
     await evaluate('document.querySelector(".investigation-console form").requestSubmit()');
     await waitFor('document.querySelector(".investigation-console h3")?.textContent === "Un atlas documenté"');
     await shotAt('22-investigation-dossier', '#enquete');
+    assert.match(await content('.evidence-header'), /0 \/ /);
+    await click('.museum-bar nav a', 'Passeport');
+    await waitFor('document.querySelector(".legacy-index").textContent.includes("Terminée")');
+    assert.match(await content('.legacy-index'), /3 \/ 4/);
+    await evaluate('document.querySelector("#legacy-mission > button").click()');
+    await waitFor('location.hash === "#oceanguard" && document.querySelector(".mission-navigation").checkVisibility()');
+    await click('#oceanguard button', 'Continuer vers l’enquête');
+    await waitFor('document.activeElement.id === "enquete"');
+    await evaluate('document.querySelector(".investigation-console button").click()');
+    await waitFor('Boolean(document.querySelector("[value=observation]"))');
+    await evaluate('document.querySelector("[value=observation]").click(); document.querySelector(".investigation-console form").requestSubmit()');
+    await waitFor('Boolean(document.querySelector(".investigation-console .decision-feedback"))');
+    await click('.investigation-console button', 'Poursuivre le dossier');
+    await waitFor('Boolean(document.querySelector("[value=contexte]"))');
+    await evaluate('document.querySelector("[value=contexte]").click(); document.querySelector(".investigation-console form").requestSubmit()');
+    await waitFor('document.querySelector("#mission-progress")?.value === 4');
+    await click('.museum-bar nav a', 'Passeport');
+    await waitFor('document.querySelector(".legacy-index").textContent.includes("4 / 4")');
+    await command('Page.reload', {});
+    await waitFor('document.querySelector(".legacy-index")?.textContent.includes("4 / 4") && document.querySelector(".legacy-seal strong")?.textContent.includes(" / 14")');
+    await shotAt('29-passport-completed-light', '.legacy-cover');
+    await evaluate('document.querySelector(".theme-toggle").click()');
+    await shotAt('30-passport-completed-dark', '.legacy-cover');
+    await shotAt('31-passport-completed-mission', '#legacy-mission');
+    const pdf = await command('Page.printToPDF', { preferCSSPageSize: true, printBackground: false });
+    assert.ok(pdf.result?.data);
+    writeFileSync(join(screenshots, 'passport-sample.pdf'), Buffer.from(pdf.result.data, 'base64'));
+    console.log('PASS: incomplete and completed passport, separate investigation results, evidence consultation and printable report.');
+
     console.log('PASS: standalone tour, catalogue, Namib, surf CSV, Three.js and WebGL fallback, standalone atlas.');
 
     const server = spawn(python, ['-B','-m','http.server','8896','--bind','127.0.0.1','--directory',join('frontend','dist')], { windowsHide:true,stdio:'ignore' });
@@ -395,6 +437,10 @@ async function run() {
       await evaluate('document.querySelectorAll(".webb-point")[1].click()');
       assert.equal(await content('#webb-reading h3'), 'Le bord de la cavité');
       await shot('14-webb-offline');
+      await click('.museum-bar nav a', 'Passeport');
+      await waitFor('document.querySelector(".legacy-seal strong")?.textContent === "1 / 14"');
+      assert.match(await content('.legacy-index'), /0 \/ 4/);
+
     } finally { server.kill(); }
     console.log('PASS: Chrome museum navigation, keyboard, reduced motion, direct links, refresh, Back/Forward, mission preservation, mobile and offline.');
   } finally {
@@ -403,5 +449,5 @@ async function run() {
     backend.kill();
   }
 }
-const watchdog = setTimeout(() => process.exit(1), 210000);
+const watchdog = setTimeout(() => process.exit(1), 260000);
 run().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

@@ -9,6 +9,8 @@ import { createOfflineDemo } from '../src/data/offlineDemo.js';
 import { isEvidence, sampleObservation, sameEvidence, surfEvidence } from '../src/mission/evidence.js';
 import { canVisit, initialMission, missionProgress, missionReducer, restoreMission } from '../src/mission/missionState.js';
 
+import { restorePassport, summarizePassport } from '../src/passport/summary.js';
+
 const raw = JSON.parse(readFileSync(new URL('../../backend/museum_api/mission.json', import.meta.url), 'utf8'));
 const demo = createOfflineDemo({ mission: raw, exhibits: [] });
 const personal = surfEvidence({ date: '2026-11-08', spot: 'Biarritz', observation: 'Eau trouble', notes: 'Après la pluie' }, 'visitor-1');
@@ -121,4 +123,54 @@ test('retains Phase 3 device evidence but invalidates old journals and mismatche
   });
   mutable.lastValue = 99;
   assert.equal(committed.device.evidence.lastValue, 4);
+});
+
+test('passport counts unique discoveries, handles overlapping rooms, and retains visit order', () => {
+  const catalogue = [{ id: 'rivage', year: 2046 }, { id: 'webb', year: 2022 }, { id: 'mrna', year: 2023 }];
+  const saved = restorePassport({ visited: ['webb', 'rivage', 'webb', 'removed', null], investigation: true });
+  const summary = summarizePassport(catalogue, saved, initialMission());
+  assert.deepEqual(summary.discoveries.map(item => item.id), ['webb', 'rivage']);
+  assert.deepEqual(summary.suggestions.map(item => item.id), ['mrna']);
+  assert.equal(summary.rooms.length, 6);
+  assert.equal(summary.rooms.find(room => room.id === 'oceans').count, 1);
+  assert.equal(summary.rooms.find(room => room.id === 'future').count, 1);
+  assert.equal(summary.standalone, null);
+  assert.equal(summary.legacy, true);
+  assert.equal(summary.completed, 0);
+});
+
+test('passport separates a partial publication from completion and reflects replay and reset', () => {
+  const saved = restorePassport({ visited: ['webb'] });
+  const first = checkpoint(demo.investigation(), 'observation');
+  const last = checkpoint(first.result.next, 'contexte', first.history);
+  const partial = missionReducer(readyForAtlas(), { type: 'save-case', checkpoint: first });
+  const completed = missionReducer(partial, { type: 'save-case', checkpoint: last });
+  const summarize = (mission) => summarizePassport([{ id: 'webb' }], saved, mission);
+  assert.equal(summarize(partial).activities.at(-1).status, 'started');
+  assert.equal(summarize(partial).journal.length, 1);
+  const restored = summarize(restoreMission(JSON.parse(JSON.stringify(completed))));
+  assert.equal(restored.completed, 4);
+  assert.equal(restored.guidedComplete, true);
+  assert.equal(restored.standalone, null);
+  assert.deepEqual(restored.device.evidence, completed.device.evidence);
+  assert.deepEqual(restored.journal, last.history);
+  assert.equal(summarize(missionReducer(completed, { type: 'restart-case' })).completed, 3);
+  assert.equal(summarize(missionReducer(completed, { type: 'reset' })).discoveries.length, 1);
+  assert.equal(summarize(restoreMission({ ...completed, version: 2 })).journal.length, 0);
+});
+
+test('passport restores only a completed standalone journal without marking the guided mission complete', () => {
+  const history = [];
+  let stage = demo.investigation();
+  for (const id of ['observation', 'contexte']) {
+    const result = demo.resolve({ stage: stage.id, choice: id });
+    history.push(decisionRecord(stage, stage.choices.find(choice => choice.id === id), result, null, history));
+    stage = result.next;
+  }
+  const snapshot = restorePassport({ standalone: { source: 'offline', history } });
+  const summary = summarizePassport([], snapshot, initialMission());
+  assert.deepEqual(summary.standalone.history, history);
+  assert.equal(summary.guidedComplete, false);
+  assert.equal(restorePassport({ standalone: { source: 'offline', history: history.slice(0, 1) } }).standalone, null);
+  assert.equal(restorePassport({ standalone: { source: 'offline', history: [null, null] } }).standalone, null);
 });
