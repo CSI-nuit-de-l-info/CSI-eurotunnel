@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test tests/museumClient.test.js tests/mission.test.js"
+    "test": "node --test tests/museumClient.test.js tests/mission.test.js tests/device.test.js"
   },
   "dependencies": {
     "react": "^19.2.0",

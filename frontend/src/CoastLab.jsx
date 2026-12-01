@@ -1,4 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
+import { DeviceTwin } from './device/DeviceTwin.jsx';
+import { deviceReducer, initialDevice } from './device/deviceSimulation.js';
+
+function inspectDevice() {
+  const dashboard = document.getElementById('oceanguard');
+  dashboard.focus({ preventScroll: true });
+  dashboard.scrollIntoView({ block: 'start' });
+}
 
 const actions = {
   dunes: { label: 'Restaurer les dunes', detail: 'Les plantes retiennent le sable et la dune laisse plus de place au recul du rivage.' },
@@ -22,8 +30,11 @@ function Map({ settings }) {
   </div>;
 }
 
-export function CoastLab() {
-  const [settings, setSettings] = useState({ ...plans.baseline, weather: 'calm' });
+export function CoastLab({ mission }) {
+  const [settings, setSettings] = useState(plans.baseline);
+  const [device, dispatchDevice] = useReducer(deviceReducer, null, initialDevice);
+  const { weather, connected } = device;
+  const lowBattery = device.battery <= 150;
   const [stage, setStage] = useState('waiting');
   const [mode, setMode] = useState('3d');
   const host = useRef(null);
@@ -41,7 +52,7 @@ export function CoastLab() {
       try {
         const { makeCoast } = await import('./coastScene.js');
         if (!active) return;
-        instance = makeCoast(host.current, fallback);
+        instance = makeCoast(host.current, fallback, inspectDevice);
         model.current = instance;
         setStage('ready');
       } catch {
@@ -68,7 +79,9 @@ export function CoastLab() {
     };
   }, [mode]);
 
-  useEffect(() => { if (stage === 'ready') model.current?.update(settings); }, [settings, stage]);
+  useEffect(() => {
+    if (stage === 'ready') model.current?.update({ ...settings, weather, connected, lowBattery });
+  }, [settings, stage, weather, connected, lowBattery]);
 
   const preset = Object.keys(plans).find(key => Object.keys(actions).every(id => plans[key][id] === settings[id]));
   const is3d = mode === '3d' && stage === 'ready';
@@ -77,8 +90,8 @@ export function CoastLab() {
     setStage('waiting');
     setMode(mode === '3d' ? 'map' : '3d');
   }
-  const summary = settings.weather === 'storm'
-    ? settings.buoys ? 'Après l’averse, les balises donnent des repères pour organiser un contrôle.' : 'Après l’averse, le port manque de repères sur l’endroit où prélever.'
+  const summary = weather === 'storm'
+    ? settings.buoys ? 'Après l’averse, les balises donnent des repères pour organiser un contrôle.' : 'Après l’averse, OceanGuard offre un point de suivi. Sans les autres balises, le port dispose de moins de points de comparaison.'
     : settings.dunes ? 'Les dunes forment une zone tampon entre la plage et le port.' : 'Entre le port et la plage, le rivage a peu de place pour reculer.';
   return <section className="coast-section section" id="maquette" aria-labelledby="coast-title">
     <div className="wrap">
@@ -90,10 +103,14 @@ export function CoastLab() {
           <figure className="m-0">
             <div className="coast-stage">
               {mode === '3d' && <div className="coast-canvas" ref={host} hidden={showMap} />}
-              {showMap && <Map settings={settings} />}
+              {showMap && <>
+                <Map settings={{ ...settings, weather }} />
+                <button type="button" className="ocean-map-marker" onClick={inspectDevice}>OceanGuard</button>
+              </>}
               {mode === '3d' && stage === 'waiting' && <p className="coast-loading" role="status">Préparation de la maquette…</p>}
-              <figcaption className="coast-caption">{settings.weather === 'storm' ? 'Après une forte pluie' : 'Temps calme'} · {preset ? names[preset] : 'Aménagement personnalisé'}</figcaption>
+              <span className="coast-caption" aria-hidden="true">{weather === 'storm' ? 'Après une forte pluie' : 'Temps calme'} · {preset ? names[preset] : 'Aménagement personnalisé'}</span>
             </div>
+            <figcaption className="sr">Maquette fictive : {weather === 'storm' ? 'forte pluie' : 'temps calme'}. La bouée OceanGuard peut être inspectée avec le bouton ci-dessous.</figcaption>
           </figure>
           <div className="coast-camera flex flex-wrap items-center gap-2" role="group" aria-label="Vue du rivage">
             {is3d && <>
@@ -101,6 +118,7 @@ export function CoastLab() {
               <button type="button" onClick={() => model.current.rotate(-1)} aria-label="Tourner la vue à droite">Droite</button>
               <button type="button" onClick={() => model.current.reset()}>Vue initiale</button>
             </>}
+            <button type="button" onClick={inspectDevice}>Inspecter OceanGuard</button>
             {stage !== 'fallback' && <button type="button" onClick={changeMode}>{mode === '3d' ? 'Vue de dessus' : 'Revenir en 3D'}</button>}
           </div>
           {is3d && <p className="coast-tip">Faites glisser la maquette ou utilisez les boutons pour la faire pivoter.</p>}
@@ -128,13 +146,14 @@ export function CoastLab() {
             <legend>Météo</legend>
             <div className="flex flex-wrap gap-2">
               {[['calm', 'Temps calme'], ['storm', 'Forte pluie']].map(([id, label]) => <button key={id} type="button"
-                aria-pressed={settings.weather === id} onClick={() => setSettings(previous => ({ ...previous, weather: id }))}>{label}</button>)}
+                aria-pressed={weather === id} onClick={() => dispatchDevice({ type: 'weather', value: id })}>{label}</button>)}
             </div>
           </fieldset>
           <p className="coast-summary" role="status">{summary}</p>
           <a href="#enquete">Poursuivre avec l’enquête sur l’eau</a>
         </div>
       </div>
+      <DeviceTwin state={device} dispatch={dispatchDevice} mission={mission} />
     </div>
   </section>;
 }

@@ -2,7 +2,7 @@
 
 Musée interactif en français pour la Nuit de l’Info 2026. La frise relie dix archives, défis et récits prospectifs. La visite guidée et la consultation libre alimentent un passeport local. L’enquête de 2046 a deux branches et quatre fins. Les choix du public changent les informations et les décisions auxquelles il accède.
 
-**Statut : prototype d’entraînement.** L’éligibilité et les règles relatives au développement avant la compétition restent à confirmer. La Phase 1 consolide la fiabilité du musée. La Phase 2 relie les activités existantes dans un parcours guidé.
+**Statut : prototype d’entraînement.** L’éligibilité et les règles relatives au développement avant la compétition restent à confirmer. La Phase 1 consolide la fiabilité du musée. La Phase 2 relie les activités existantes dans un parcours guidé. La Phase 3 ajoute le jumeau numérique OceanGuard 2046.
 
 ## Structure
 
@@ -57,9 +57,9 @@ node frontend/tests/check-parity.mjs .venv/Scripts/python.exe
 npm.cmd --prefix frontend run build
 ```
 
-Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP, ainsi que les transitions de mission, la restauration, la réinitialisation et la validation des pièces. Le contrôle de parité compare le catalogue, l’ouverture du dossier et chacune des six décisions au vrai client HTTP de test Django.
+Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP, ainsi que les transitions de mission, la migration, la validation des pièces et la simulation déterministe de la bouée. Le contrôle de parité compare le catalogue, l’ouverture du dossier et chacune des six décisions au vrai client HTTP de test Django.
 
-Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 2, les **3 tests Django et les 10 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
+Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 3, les **3 tests Django et les 17 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
 
 Un passage de vérification dans Chrome a couvert la frise, la visite guidée, la recherche, le cockpit, le carnet et son CSV, le thème, les vues 3D/2D, les deux branches en ligne, la reprise après une coupure et une enquête complète sur le serveur statique. Ces contrôles navigateur ont utilisé un profil temporaire.
 
@@ -78,12 +78,25 @@ Un passage de vérification dans Chrome a couvert la frise, la visite guidée, l
 1. Sur l’accueil, choisir **Commencer la mission** ou **Explorer librement**. La visite guidée des salles reste accessible depuis l’en-tête.
 2. Dans le cockpit du Namib, choisir comment réagir à une mesure ancienne après une perte de liaison. Le choix et son explication apparaissent dans le parcours.
 3. Dans le carnet de surf, enregistrer ou sélectionner explicitement une observation, ou utiliser l’exemple fictif. Enregistrer une session et l’ajouter au dossier sont deux actions distinctes.
-4. Ouvrir l’enquête et publier une première décision. Recharger la page, puis choisir **Reprendre la mission**. Le dernier résultat publié peut être repris. Les choix encore en cours de saisie ne sont pas restaurés.
+4. Configurer OceanGuard, puis ajouter explicitement une mesure récente ou une lacune simulée. Ouvrir l’enquête et publier une première décision. Recharger la page, puis choisir **Reprendre la mission**. Le dernier résultat publié peut être repris. Les choix encore en cours de saisie ne sont pas restaurés.
 5. Terminer l’enquête et vérifier le passeport. Quitter le parcours préserve la progression. Réinitialiser efface le parcours de mission et conserve les sessions de surf et les salles visitées.
 
-Le parcours reste local au navigateur. L’observation sélectionnée est présentée avec son origine et ses limites. Le texte d’une observation réelle n’est pas envoyé à Django. Les deux branches de l’enquête dépendent des choix existants dans le dossier fictif. Le parcours fonctionne aussi sur le serveur statique documenté ci-dessus.
+Le parcours reste local au navigateur. L’observation sélectionnée est présentée avec son origine et ses limites. Le texte d’une observation réelle et les mesures de la bouée ne sont pas envoyés à Django. Les deux branches existantes restent disponibles. La mission ajoute une suite de publication adaptée à la pièce OceanGuard. Le parcours fonctionne aussi sur le serveur statique documenté ci-dessus.
 
-Les domaines des futures salles sont déclarés dans `frontend/src/museumRooms.js`. Les salles sans fiche restent en préparation. La Phase 2 ne comporte ni jumeau numérique ni rapport d’impact final.
+Les domaines des futures salles sont déclarés dans `frontend/src/museumRooms.js`. Les salles sans fiche restent en préparation. Le rapport d’impact final reste hors de la Phase 3.
+
+## OceanGuard 2046
+
+Dans **Maquette 3D**, sélectionner la bouée verte ou choisir **Inspecter OceanGuard**. Le marqueur est aussi accessible dans **Vue de dessus**. Le tableau de bord fonctionne avec le serveur statique de la démonstration.
+
+- L’horloge démarre à 08 h 12 UTC. **Avancer de 1 min** applique une transition. En lecture automatique, la même transition est appelée toutes les 850 ms.
+- Le mode Performance prélève toutes les 2 minutes et propose une transmission toutes les 2 minutes. Le mode Économie propose 5 minutes pour les deux. L’intervalle de transmission peut être changé indépendamment (2, 5 ou 10 min).
+- Sur 1 000 unités, la batterie consomme par minute / prélèvement / envoi respectivement 2 / 5 / 8 en Performance et 1 / 3 / 5 en Économie. Le soleil fournit 2 unités par minute en temps calme. Une opération est sautée si ses unités ne sont pas disponibles.
+- La turbidité fictive vaut 4 NTU par temps calme et `4 + min(24, 6 + 3 × minutes depuis le début de l’averse)` lors d’un prélèvement sous la pluie. Ces nombres n’ont aucune valeur prédictive. Ils servent uniquement à montrer le déroulement.
+- Sans liaison, la bouée peut continuer à prélever. À la prochaine transmission possible, seul son dernier échantillon inédit arrive. La lecture est inadéquate dès le changement de météo, pendant la coupure ou lorsqu’elle a au moins 6 minutes. L’historique conserve jusqu’à 24 lectures reçues, avec les deux horaires.
+- Dans la mission, l’ajout enregistre un instantané de la pièce et de la configuration. La simulation en cours et son historique redémarrent après rechargement. La migration depuis la Phase 2 conserve le Namib et l’observation. Un dossier déjà publié doit être rouvert avec la nouvelle pièce, et un message explique ce changement.
+
+Pour comparer les suites, lancez une averse et ajoutez une lacune **avant** d’avancer le temps. Ensuite, rejouez l’étape et avancez deux minutes en mode Performance : le relevé récent permet de demander un prélèvement ciblé. En cas de lacune, le dossier demande un contrôle sur place. La turbidité seule ne permet aucune conclusion sur la sécurité de l’eau.
 
 ## Parcours de démonstration
 

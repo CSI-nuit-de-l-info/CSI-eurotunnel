@@ -20,6 +20,10 @@ export function MissionNavigation({ mission }) {
         if (window.confirm('Réinitialiser le parcours ? Le carnet de surf et les salles visitées seront conservés.')) reset();
       }}>Réinitialiser la mission</button>
     </div>
+    {state.migrationNotice && <div className="case-mode" role="status">
+      <p>La mission inclut désormais OceanGuard. Votre choix du Namib et votre observation sont conservés. Le dossier de l’atlas doit être rouvert avec la nouvelle pièce.</p>
+      <button type="button" onClick={() => mission.dispatch({ type: 'dismiss-migration' })}>Compris</button>
+    </div>}
     {saveError && <p className="notice" role="status">Le navigateur ne peut pas enregistrer cette mission. Gardez cette page ouverte pour continuer.</p>}
   </section>;
 }
@@ -46,6 +50,10 @@ export function MissionEvidence({ evidence }) {
     <p className="muted">{evidence.source} · {evidence.location} · <time dateTime={evidence.timestamp}>
       {new Intl.DateTimeFormat('fr', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(evidence.timestamp))}
     </time></p>
+    {evidence.deviceId && <p>{evidence.deviceId} · {evidence.scenario} · {evidence.connected ? 'liaison active' : 'liaison coupée'}<br />
+      {evidence.type === 'measurement' ? evidence.value + ' ' + evidence.unit : 'Aucune valeur actuelle retenue'}<br />
+      Dernière lecture prélevée à {evidence.takenAt.slice(11, 16)} UTC, reçue à {evidence.receivedAt.slice(11, 16)} UTC · âge à la sélection {evidence.age} min
+    </p>}
     <p>{evidence.limitations}</p>
   </section>;
 }
@@ -57,7 +65,7 @@ export function SurfMission({ selected, onSelect, onContinue, hasCase }) {
     {hasCase && <p className="muted">Changer d’observation rouvrira le dossier de l’enquête.</p>}
     <button type="button" aria-pressed={selected?.id === sampleObservation.id} onClick={() => onSelect(sampleObservation)}>Utiliser l’observation fictive</button>
     {selected && <><MissionEvidence evidence={selected} />
-      <button type="button" className="primary mission-next" onClick={onContinue}>Continuer vers l’enquête</button></>}
+      <button type="button" className="primary mission-next" onClick={onContinue}>Continuer vers OceanGuard</button></>}
     <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
   </section>;
 }

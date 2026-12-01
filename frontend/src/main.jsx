@@ -7,6 +7,7 @@ import { Investigation } from './Investigation.jsx';
 import { CoastLab } from './CoastLab.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 import { useMission } from './mission/useMission.js';
+import { stages } from './mission/missionState.js';
 import { MissionNavigation, NamibMission, SurfMission } from './mission/Mission.jsx';
 import { roomKeywords } from './museumRooms.js';
 import '../styles.css';
@@ -128,7 +129,7 @@ function VisitDialog({ visit, exhibits, modalRef, onClose, onGo, onJump }) {
 
 function App() {
   const mission = useMission();
-  const guidedCase = mission.active && mission.state.observation;
+  const guidedCase = mission.active && mission.state.device;
   const selectObservation = evidence => mission.dispatch({ type: 'observe', evidence });
   const [catalogue, setCatalogue] = useState({ status: 'loading', items: [], source: null });
   const exhibits = catalogue.items;
@@ -193,9 +194,9 @@ function App() {
         <div className="hero-sky" aria-hidden="true"></div>
         <div className="wrap"><p className="eyebrow">Nuit de l’Info 2026 · Musée numérique</p>
           <h1 id="hero-title" tabIndex="-1">Les réussites<br />de l’<em>humanité.</em></h1>
-          <p className="lede">De retour de 2046, vous avez rapporté des fragments de mémoire. Explorez les réussites de l’humanité ou suivez trois étapes pour décider ce que votre futur atlas publiera.</p>
+          <p className="lede">De retour de 2046, vous avez rapporté des fragments de mémoire. Explorez les réussites de l’humanité ou suivez quatre étapes pour décider ce que votre futur atlas publiera.</p>
           <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5"><button type="button" className="primary" onClick={() => mission.visit(mission.state.stage)}>
-            {mission.progress.completed.length === 3 ? 'Revoir la mission' : mission.progress.completed.length ? 'Reprendre la mission' : 'Commencer la mission'}
+            {mission.progress.completed.length === stages.length ? 'Revoir la mission' : mission.progress.completed.length ? 'Reprendre la mission' : 'Commencer la mission'}
           </button><a href="#chronologie" className="outline-link" onClick={event => {
             if (mission.active) { event.preventDefault(); mission.exit('chronologie'); }
           }}>Explorer librement</a></div>
@@ -214,7 +215,7 @@ function App() {
           <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} salles visitées</label><progress id="passport-progress" value={visitedCount} max={exhibits.length || 1} /></div>
           <a href="#enquete">{passport.investigation ? 'Enquête terminée' : 'Enquête à découvrir'}</a>
           <div className="passport-mission">
-            <p><strong>{mission.progress.completed.length} / 3</strong> activités de mission accomplies</p>
+            <p><strong>{mission.progress.completed.length} / {stages.length}</strong> activités de mission accomplies</p>
             <p><strong>{mission.progress.decisions.length}</strong> décision(s) enregistrée(s)</p>
           </div>
         </section>
@@ -240,13 +241,17 @@ function App() {
           <Surf onSelectObservation={mission.active && mission.state.namibDecision ? selectObservation : undefined}
             selectedObservation={mission.state.observation}>
             {mission.active && mission.state.namibDecision && <SurfMission selected={mission.state.observation} hasCase={Boolean(mission.state.checkpoint)}
-              onSelect={selectObservation} onContinue={() => mission.visit('enquete')} />}
+              onSelect={selectObservation} onContinue={() => mission.visit('oceanguard')} />}
           </Surf></div>
       </div></section>
-      <CoastLab />
-      <Investigation key={guidedCase ? mission.state.namibDecision + ':' + guidedCase.id : 'free'}
+      <CoastLab mission={mission.active && mission.state.observation ? {
+        selected: mission.state.device,
+        onSelect: (evidence, config) => mission.dispatch({ type: 'record-device', evidence, config }),
+        onContinue: () => mission.visit('enquete'),
+      } : undefined} />
+      <Investigation key={guidedCase ? mission.state.namibDecision + ':' + mission.state.observation.id + ':' + JSON.stringify(guidedCase) : 'free'}
         mission={guidedCase ? {
-          observation: guidedCase, checkpoint: mission.state.checkpoint,
+          observation: mission.state.observation, deviceEvidence: guidedCase.evidence, checkpoint: mission.state.checkpoint,
           onCheckpoint: checkpoint => mission.dispatch({ type: 'save-case', checkpoint }),
           onRestart: () => mission.dispatch({ type: 'restart-case' }),
         } : undefined}

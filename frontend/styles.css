@@ -372,3 +372,25 @@ button[aria-disabled="true"] { opacity: .55; cursor: default; }
 @media (max-width: 550px) {
   .mission-steps > li, .mission-steps > li > button, .mission-next { width: 100%; }
 }
+/* OceanGuard digital twin */
+.ocean-twin { margin-top: 1.5rem; }
+.ocean-twin h4 { margin: 0 0 .55rem; font-size: 1.13rem; }
+.ocean-twin a { color: var(--accent); }
+.ocean-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.ocean-metrics div { background: var(--bg); border-radius: .4rem; padding: .65rem; }
+.ocean-metrics dd { margin: 0; font-weight: 750; }
+.ocean-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1.25rem; }
+.ocean-grid label { margin-top: .75rem; }
+.ocean-latest, .ocean-history { padding: .85rem; background: var(--bg); border: 1px solid var(--line); border-radius: .4rem; }
+.ocean-history { margin-top: .65rem; }
+.ocean-history svg { display: block; width: min(100%, 34rem); height: auto; }
+.ocean-history summary { cursor: pointer; font-weight: 700; }
+.ocean-table-scroll { overflow-x: auto; }
+.ocean-history table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+.ocean-history caption { text-align: start; margin-bottom: .45rem; }
+.ocean-history :is(th, td) { text-align: start; padding: .3rem; border-bottom: 1px solid var(--line); }
+.ocean-map-marker { position: absolute; z-index: 1; inset-inline-end: 13%; inset-block-start: 19%; background: var(--accent); color: var(--ink); border-color: var(--accent); }
+@media (max-width: 670px) {
+  .ocean-grid { grid-template-columns: 1fr; }
+  .ocean-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

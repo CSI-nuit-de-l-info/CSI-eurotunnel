@@ -1,11 +1,13 @@
 import { isResolution, isStage } from '../data/contracts.js';
-import { isEvidence, sameEvidence } from './evidence.js';
+import { intervals, modes } from '../device/deviceSimulation.js';
+import { isDeviceEvidence, isEvidence, sameEvidence } from './evidence.js';
 
 export const missionKey = 'horizon2046-mission';
-const version = 1;
+const version = 2;
 export const stages = [
   { id: 'namib', title: 'Vérifier le signal' },
   { id: 'surf', title: 'Choisir une observation' },
+  { id: 'oceanguard', title: 'Interpréter OceanGuard' },
   { id: 'enquete', title: 'Publier dans l’atlas' },
 ];
 
@@ -21,7 +23,7 @@ export const namibChoices = {
 };
 
 export function initialMission() {
-  return { version, stage: 'namib', namibDecision: null, observation: null, checkpoint: null };
+  return { version, stage: 'namib', namibDecision: null, observation: null, device: null, checkpoint: null, migrationNotice: false };
 }
 
 function validCheckpoint(value) {
@@ -36,26 +38,38 @@ function validCheckpoint(value) {
     && value.history.at(-1).feedback === value.result.feedback;
 }
 
+function validDevice(value) {
+  const config = value?.config;
+  return isDeviceEvidence(value?.evidence) && config && Object.hasOwn(modes, config.mode)
+    && intervals.includes(config.reportEvery) && ['calm', 'storm'].includes(config.weather)
+    && config.connected === value.evidence.connected;
+}
+
 export function restoreMission(value) {
-  if (value?.version !== version) return initialMission();
+  if (value?.version !== 1 && value?.version !== version) return initialMission();
   const namibDecision = Object.hasOwn(namibChoices, value.namibDecision) ? value.namibDecision : null;
   const observation = namibDecision && isEvidence(value.observation) && value.observation.type === 'observation'
     ? value.observation : null;
-  const checkpoint = observation && validCheckpoint(value.checkpoint) ? value.checkpoint : null;
-  const restored = { version, stage: 'namib', namibDecision, observation, checkpoint };
-  if (canVisit(restored, value.stage)) restored.stage = value.stage;
+  const device = value.version === version && observation && validDevice(value.device) ? value.device : null;
+  const checkpoint = device && validCheckpoint(value.checkpoint) ? value.checkpoint : null;
+  const migrationNotice = value.version === 1 ? Boolean(value.checkpoint) : value.migrationNotice === true;
+  const restored = { version, stage: 'namib', namibDecision, observation, device, checkpoint, migrationNotice };
+  const savedStage = value.version === 1 && value.stage === 'enquete' ? 'oceanguard' : value.stage;
+  if (canVisit(restored, savedStage)) restored.stage = savedStage;
   return restored;
 }
 
 export function canVisit(state, stage) {
   return stage === 'namib' || (stage === 'surf' && Boolean(state.namibDecision))
-    || (stage === 'enquete' && Boolean(state.namibDecision && state.observation));
+    || (stage === 'oceanguard' && Boolean(state.observation))
+    || (stage === 'enquete' && Boolean(state.device));
 }
 
 export function missionProgress(state) {
   const completed = [];
   if (state.namibDecision) completed.push('namib');
   if (state.observation) completed.push('surf');
+  if (state.device) completed.push('oceanguard');
   if (state.checkpoint?.result.next === null) completed.push('enquete');
   return {
     completed,
@@ -77,8 +91,15 @@ export function missionReducer(state, action) {
       if (!state.namibDecision || !isEvidence(action.evidence) || action.evidence.type !== 'observation'
           || sameEvidence(state.observation, action.evidence)) return state;
       return { ...state, observation: action.evidence, checkpoint: null };
+    case 'record-device': {
+      const device = { evidence: action.evidence, config: action.config };
+      if (!state.observation || !validDevice(device) || JSON.stringify(device) === JSON.stringify(state.device)) return state;
+      return { ...state, device, checkpoint: null };
+    }
+    case 'dismiss-migration':
+      return { ...state, migrationNotice: false };
     case 'save-case':
-      return state.observation && validCheckpoint(action.checkpoint) ? { ...state, checkpoint: action.checkpoint } : state;
+      return state.device && validCheckpoint(action.checkpoint) ? { ...state, checkpoint: action.checkpoint } : state;
     case 'restart-case':
       return { ...state, checkpoint: null };
     case 'reset':

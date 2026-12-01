@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { museum } from './data/museum.js';
+import { deviceCaseGuidance } from './device/deviceEvidence.js';
 import { MissionEvidence } from './mission/Mission.jsx';
 
 function Evidence({ items, headingRef, onDecide }) {
@@ -34,6 +35,9 @@ export function Investigation({ onComplete, mission }) {
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
   const choice = stage?.choices.find(item => item.id === selected);
+  const deviceGuidance = mission ? deviceCaseGuidance(mission.deviceEvidence) : null;
+  const adjustedPreview = deviceGuidance && stage?.id === 'signalement' && choice?.id === 'observation'
+    ? choice.preview + ' ' + deviceGuidance.publication : choice?.preview;
 
   function show(element) {
     element?.focus({ preventScroll: true });
@@ -112,6 +116,8 @@ export function Investigation({ onComplete, mission }) {
             <p className="eyebrow">Pièce associée au voyage</p>
             <p>Comme au Namib, vérifiez quand et où l’information a été recueillie avant de l’utiliser. Le dossier du scénario garde ses propres pièces.</p>
             <MissionEvidence evidence={mission.observation} />
+            <MissionEvidence evidence={mission.deviceEvidence} />
+            <p className="decision-feedback">{deviceGuidance.instruction}</p>
             <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
           </div>}
           {stage && <Evidence key={stage.id} items={stage.evidence} headingRef={evidenceHeading}
@@ -136,6 +142,8 @@ export function Investigation({ onComplete, mission }) {
               {result.outcome && <p className="eyebrow">Enquête terminée</p>}
               <h3 ref={focus} tabIndex="-1">{result.outcome || 'Conséquence de votre choix'}</h3>
               <p className="decision-feedback">{result.feedback}</p>
+              {deviceGuidance && stage.id === 'signalement' && history.at(-1)?.choiceId === 'observation'
+                && <p><strong>Suite publiée dans l’atlas</strong><br />{deviceGuidance.publication}</p>}
               {result.next
                 ? <button type="button" className="primary" onClick={continueVisit}>Poursuivre le dossier</button>
                 : <div className="case-actions">
@@ -154,7 +162,7 @@ export function Investigation({ onComplete, mission }) {
                   <span>{item.label}</span></label>)}
               </fieldset>
               <div className="case-preview" aria-live="polite" aria-atomic="true">
-                {choice ? <><strong>Aperçu dans l’atlas</strong><p>{choice.preview}</p></> : <p className="muted">Choisissez une option pour prévisualiser la publication.</p>}
+                {choice ? <><strong>Aperçu dans l’atlas</strong><p>{adjustedPreview}</p></> : <p className="muted">Choisissez une option pour prévisualiser la publication.</p>}
               </div>
               <button className="primary" type="submit" disabled={busy || !choice}>{busy ? 'Publication…' : 'Publier dans l’atlas'}</button>
             </form>}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-export function makeCoast(host, onUnavailable) {
+export function makeCoast(host, onUnavailable, onInspect) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -107,6 +107,35 @@ export function makeCoast(host, onUnavailable) {
     const ring = mesh(buoys, new THREE.RingGeometry(.32, .36, 24), 0x94f1ea, x, -.123, z);
     ring.rotation.x = -Math.PI / 2;
   }
+  const sentinel = new THREE.Group();
+  sentinel.position.set(2.45, 0, -.85);
+  scene.add(sentinel);
+  mesh(sentinel, new THREE.CylinderGeometry(.36, .28, .26, 8), 0xd7ff64, 0, .03, 0);
+  box(sentinel, 0x253850, 0, .27, 0, .42, .34, .34);
+  box(sentinel, 0x87c9ec, 0, .48, 0, .61, .065, .35).rotation.z = -.2;
+  box(sentinel, 0xe5edf2, .18, .57, 0, .045, .46, .045);
+  const signal = ball(sentinel, 0xaef96c, .18, .82, 0, .10);
+  const marker = mesh(sentinel, new THREE.RingGeometry(.50, .54, 32), 0xd7ff64, 0, -.12, 0);
+  marker.rotation.x = -Math.PI / 2;
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let start;
+  function beginPick(event) {
+    if (event.isPrimary && event.button === 0) start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+  function pick(event) {
+    const origin = start;
+    start = null;
+    if (!origin || origin.id !== event.pointerId || Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > 5) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+    raycaster.setFromCamera(pointer, camera);
+    if (raycaster.intersectObject(sentinel, true).length) onInspect();
+  }
+  renderer.domElement.addEventListener('pointerdown', beginPick);
+  renderer.domElement.addEventListener('pointerup', pick);
+
   for (const [x, z] of [[-4.98, .08], [-4.98, -.75], [-2.15, 2.96]]) {
     box(solar, 0x425565, x, .17, z, .08, .53, .08);
     const panel = new THREE.Group();
@@ -149,6 +178,7 @@ export function makeCoast(host, onUnavailable) {
       buoys.visible = settings.buoys;
       solar.visible = settings.solar;
       storm.visible = settings.weather === 'storm';
+      signal.material = material(!settings.connected ? 0xff775c : settings.lowBattery ? 0xffd35e : 0xaef96c);
       ambient.intensity = storm.visible ? 1.55 : 2.2;
       sun.intensity = storm.visible ? 1.4 : 2.8;
       sea.material = material(storm.visible ? 0x235b77 : 0x178ca1);
@@ -165,6 +195,8 @@ export function makeCoast(host, onUnavailable) {
       observer.disconnect();
       controls.dispose();
       renderer.domElement.removeEventListener('webglcontextlost', onUnavailable);
+      renderer.domElement.removeEventListener('pointerdown', beginPick);
+      renderer.domElement.removeEventListener('pointerup', pick);
       scene.traverse(object => object.geometry?.dispose());
       materials.forEach(item => item.dispose());
       renderer.dispose();

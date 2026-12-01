@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { deviceEvidence } from '../src/device/deviceEvidence.js';
+import { initialDevice } from '../src/device/deviceSimulation.js';
 import { createOfflineDemo } from '../src/data/offlineDemo.js';
 import { isEvidence, sampleObservation, sameEvidence, surfEvidence } from '../src/mission/evidence.js';
 import { canVisit, initialMission, missionProgress, missionReducer, restoreMission } from '../src/mission/missionState.js';
@@ -10,6 +12,12 @@ const demo = createOfflineDemo({ mission: raw, exhibits: [] });
 const personal = surfEvidence({ date: '2026-11-08', spot: 'Biarritz', observation: 'Eau trouble', notes: 'Après la pluie' }, 'visitor-1');
 const start = () => missionReducer(initialMission(), { type: 'decide', choice: 'wait' });
 const withEvidence = () => missionReducer(start(), { type: 'observe', evidence: sampleObservation });
+
+const recordDevice = state => missionReducer(state, {
+  type: 'record-device', evidence: deviceEvidence(initialDevice()),
+  config: { mode: 'performance', reportEvery: 2, weather: 'calm', connected: true },
+});
+const readyForAtlas = () => recordDevice(withEvidence());
 
 function checkpoint(stage, choiceId, history = []) {
   const result = demo.resolve({ stage: stage.id, choice: choiceId });
@@ -37,7 +45,9 @@ test('requires recorded actions before advancing and supports revisits', () => {
   assert.equal(missionReducer(first, { type: 'visit', stage: 'enquete' }), first);
   assert.equal(missionReducer(first, { type: 'decide', choice: 'constructor' }), first);
   assert.equal(canVisit(start(), 'surf'), true);
-  assert.equal(canVisit(withEvidence(), 'enquete'), true);
+  assert.equal(canVisit(withEvidence(), 'oceanguard'), true);
+  assert.equal(canVisit(withEvidence(), 'enquete'), false);
+  assert.equal(canVisit(readyForAtlas(), 'enquete'), true);
   const revisited = missionReducer(withEvidence(), { type: 'visit', stage: 'namib' });
   assert.equal(revisited.stage, 'namib');
   assert.deepEqual(missionProgress(revisited).completed, ['namib', 'surf']);
@@ -46,10 +56,10 @@ test('requires recorded actions before advancing and supports revisits', () => {
 test('derives one completion per actual activity and records decisions from the case', () => {
   const first = checkpoint(demo.investigation(), 'observation');
   const last = checkpoint(first.result.next, 'contexte', first.history);
-  const partial = missionReducer(withEvidence(), { type: 'save-case', checkpoint: first });
-  assert.deepEqual(missionProgress(partial).completed, ['namib', 'surf']);
+  const partial = missionReducer(readyForAtlas(), { type: 'save-case', checkpoint: first });
+  assert.deepEqual(missionProgress(partial).completed, ['namib', 'surf', 'oceanguard']);
   const completed = missionReducer(partial, { type: 'save-case', checkpoint: last });
-  assert.deepEqual(missionProgress(completed).completed, ['namib', 'surf', 'enquete']);
+  assert.deepEqual(missionProgress(completed).completed, ['namib', 'surf', 'oceanguard', 'enquete']);
   assert.equal(missionProgress(completed).decisions.length, 3);
   assert.deepEqual(missionProgress(missionReducer(completed, { type: 'save-case', checkpoint: last })), missionProgress(completed));
   assert.equal(missionReducer(completed, { type: 'observe', evidence: sampleObservation }), completed);
@@ -60,7 +70,7 @@ test('derives one completion per actual activity and records decisions from the 
 
 test('hydrates a versioned checkpoint and safely handles malformed and old records', () => {
   const partial = checkpoint(demo.investigation(), 'confirmation');
-  const visited = missionReducer(withEvidence(), { type: 'visit', stage: 'enquete' });
+  const visited = missionReducer(readyForAtlas(), { type: 'visit', stage: 'enquete' });
   const saved = missionReducer(visited, { type: 'save-case', checkpoint: partial });
   assert.deepEqual(restoreMission(JSON.parse(JSON.stringify(saved))), saved);
   assert.deepEqual(restoreMission(null), initialMission());
@@ -69,4 +79,22 @@ test('hydrates a versioned checkpoint and safely handles malformed and old recor
   assert.equal(restoreMission({ ...saved, observation: { id: 'invalid' } }).stage, 'namib');
   assert.equal(restoreMission({ ...saved, checkpoint: { ...partial, history: [] } }).checkpoint, null);
   assert.deepEqual(missionReducer(saved, { type: 'reset' }), initialMission());
+});
+
+test('migrates Phase 2 decisions and observations and explains reopening a published case', () => {
+  const old = { version: 1, stage: 'enquete', namibDecision: 'wait', observation: personal,
+    checkpoint: checkpoint(demo.investigation(), 'observation') };
+  const migrated = restoreMission(old);
+  assert.equal(migrated.version, 2);
+  assert.equal(migrated.stage, 'oceanguard');
+  assert.equal(migrated.namibDecision, old.namibDecision);
+  assert.deepEqual(migrated.observation, personal);
+  assert.equal(migrated.checkpoint, null);
+  assert.equal(migrated.migrationNotice, true);
+  assert.equal(restoreMission({ ...old, checkpoint: null }).migrationNotice, false);
+  assert.equal(missionReducer(migrated, { type: 'dismiss-migration' }).migrationNotice, false);
+  assert.deepEqual(missionProgress(migrated).completed, ['namib', 'surf']);
+  assert.equal(recordDevice(migrated).device.config.reportEvery, 2);
+  const completeDevice = recordDevice(migrated);
+  assert.equal(recordDevice(completeDevice), completeDevice);
 });
