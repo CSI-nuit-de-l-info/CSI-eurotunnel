@@ -1,0 +1,110 @@
+{
+  "signalement": {
+    "title": "Le signalement",
+    "prompt": "Après une forte pluie, une surfeuse photographie un film à la surface de l’eau. Le dernier prélèvement date d’avant l’averse. Que publiez-vous dans l’atlas ?",
+    "choices": [
+      {
+        "id": "observation",
+        "label": "Une observation datée, en cours de vérification",
+        "feedback": "L’atlas rend l’incertitude visible. Le laboratoire peut maintenant organiser un contrôle.",
+        "next": "verification",
+        "preview": "Un film a été signalé à 08 h 12 près de la jetée. L’origine est en cours de vérification."
+      },
+      {
+        "id": "confirmation",
+        "label": "Une alerte annonçant une pollution confirmée",
+        "feedback": "La photo a été présentée comme une preuve. Des habitants partagent l’alerte. Il faut corriger le message sans faire disparaître le signalement.",
+        "next": "correction",
+        "preview": "Pollution confirmée près de la jetée après la pluie."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "signal",
+        "time": "08 h 12",
+        "title": "Signalement de la surfeuse",
+        "detail": "Photo prise près de la jetée après la pluie. La légende décrit un film brillant. L’image seule ne permet pas d’en identifier la cause."
+      },
+      {
+        "id": "registre",
+        "time": "Veille · 16 h 40",
+        "title": "Registre des prélèvements",
+        "detail": "Le dernier échantillon a été prélevé avant l’averse. Il décrit les conditions de la veille, pas celles du signalement."
+      },
+      {
+        "id": "pluie",
+        "time": "06 h 50",
+        "title": "Bulletin météo",
+        "detail": "Une averse a traversé le secteur. Son horaire permet de placer le prélèvement et la photo dans le bon ordre."
+      }
+    ]
+  },
+  "verification": {
+    "title": "Le prélèvement",
+    "prompt": "Le laboratoire effectue un nouveau prélèvement. Quelles informations relier au résultat dans l’atlas ?",
+    "choices": [
+      {
+        "id": "contexte",
+        "label": "Le lieu, l’heure, la méthode et le signalement",
+        "feedback": "Le public peut situer le résultat et comprendre ce qu’il mesure. L’observation initiale reste accessible avec son propre statut.",
+        "preview": "Nouveau prélèvement à 10 h 05 près de la jetée. Consulter la méthode et le signalement associé.",
+        "outcome": "Un atlas documenté"
+      },
+      {
+        "id": "couleur",
+        "label": "Un indicateur de couleur seul",
+        "feedback": "La couleur facilite le repérage. Une date, une méthode et un libellé permettent aussi de comprendre ce que l’indicateur représente.",
+        "preview": "État de la zone : indicateur mis à jour.",
+        "outcome": "Un indicateur à compléter"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "fiche",
+        "time": "10 h 05",
+        "title": "Fiche du laboratoire",
+        "detail": "Le laboratoire a prélevé à hauteur de la jetée et consigné la méthode. Un résultat s’interprète dans le contexte de ce point et de cette heure."
+      },
+      {
+        "id": "carte",
+        "time": "10 h 18",
+        "title": "Carte des points observés",
+        "detail": "La photo et le prélèvement concernent la même zone. Les autres zones de la plage disposent de points de suivi distincts."
+      }
+    ]
+  },
+  "correction": {
+    "title": "Le rectificatif",
+    "prompt": "La page circule déjà. Comment publiez-vous une correction que les habitants pourront retrouver ?",
+    "choices": [
+      {
+        "id": "historique",
+        "label": "Un rectificatif daté sur la page d’origine",
+        "feedback": "Les liens partagés mènent au rectificatif. L’atlas explique ce qui a changé et garde l’observation accessible pendant les vérifications.",
+        "preview": "Rectificatif : le film observé ne confirme pas à lui seul une pollution. La vérification se poursuit.",
+        "outcome": "Une correction visible"
+      },
+      {
+        "id": "effacer",
+        "label": "Supprimer la page et repartir de zéro",
+        "feedback": "La page disparaît, mais les captures continuent de circuler. Un rectificatif à l’adresse d’origine donne aux lecteurs un moyen de vérifier.",
+        "preview": "La page du signalement a été retirée.",
+        "outcome": "Une trace difficile à retrouver"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "capture",
+        "time": "08 h 26",
+        "title": "Capture de l’alerte",
+        "detail": "L’alerte a déjà été copiée dans une discussion de quartier. Une modification de l’atlas ne change pas le texte de la capture."
+      },
+      {
+        "id": "lien",
+        "time": "08 h 34",
+        "title": "Lien partagé",
+        "detail": "Les habitants continuent d’ouvrir l’adresse d’origine. C’est à cette adresse qu’un rectificatif peut leur parvenir."
+      }
+    ]
+  }
+}

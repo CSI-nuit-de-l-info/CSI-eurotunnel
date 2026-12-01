@@ -1,0 +1,139 @@
+[
+  {
+    "id": "pluton",
+    "year": 2006,
+    "kind": "archive",
+    "topic": "Espace",
+    "title": "Cap sur Pluton",
+    "tone": "#5c4678",
+    "summary": "New Horizons entame un voyage de neuf ans vers Pluton.",
+    "body": "Lancée en janvier 2006, New Horizons a survolé Pluton le 14 juillet 2015. Ses images ont révélé un monde aux paysages variés, des plaines glacées aux montagnes. En 2019, la sonde a poursuivi son exploration avec le survol d’Arrokoth dans la ceinture de Kuiper.",
+    "impact": "Les mesures de la sonde ont donné aux scientifiques un premier terrain de comparaison entre Pluton et d’autres corps glacés du système solaire.",
+    "link": [
+      "Consulter les archives de la NASA",
+      "https://science.nasa.gov/mission/new-horizons/"
+    ]
+  },
+  {
+    "id": "ligo",
+    "year": 2015,
+    "kind": "archive",
+    "topic": "Physique",
+    "title": "Le signal de deux trous noirs",
+    "tone": "#514a83",
+    "summary": "Deux détecteurs LIGO enregistrent une onde gravitationnelle pour la première fois.",
+    "body": "Le 14 septembre 2015, les détecteurs de Hanford et de Livingston ont enregistré le même signal. Les équipes LIGO et Virgo ont annoncé en février 2016 qu’il provenait de la fusion de deux trous noirs.",
+    "impact": "Cette mesure a ouvert une autre manière d’observer l’Univers. Les détecteurs enregistrent des déformations de l’espace-temps produites par des événements que la lumière seule peut laisser invisibles.",
+    "link": [
+      "Lire l’annonce de LIGO et Virgo",
+      "https://www.ligo.caltech.edu/system/media_files/binaries/302/original/detection-press-release.pdf"
+    ]
+  },
+  {
+    "id": "kigali",
+    "year": 2016,
+    "kind": "archive",
+    "topic": "Climat",
+    "title": "Un accord mondial sur les fluides frigorigènes",
+    "tone": "#326958",
+    "summary": "À Kigali, les parties au protocole de Montréal adoptent une réduction progressive des HFC.",
+    "body": "Le 15 octobre 2016, les parties au protocole de Montréal ont adopté l’amendement de Kigali. Les hydrofluorocarbures, ou HFC, sont notamment utilisés pour la réfrigération et la climatisation. Plusieurs d’entre eux ont un fort pouvoir de réchauffement.",
+    "impact": "L’accord étend la coopération internationale sur les réfrigérants au climat. Les calendriers diffèrent selon les pays et organisent une réduction progressive de la production et de la consommation de HFC.",
+    "link": [
+      "Consulter le Secrétariat de l’ozone",
+      "https://ozone.unep.org/treaties/montreal-protocol/amendments/kigali-amendment-2016-amendment-montreal-protocol-agreed"
+    ]
+  },
+  {
+    "id": "namib",
+    "year": 2018,
+    "kind": "challenge",
+    "topic": "Exploration",
+    "title": "Seul dans le Namib",
+    "tone": "#815431",
+    "summary": "Un cockpit numérique pour préparer une sortie en milieu extrême.",
+    "body": "Le sujet de 2018 invitait les équipes à concevoir une assistance pour l’explorateur Stéphane Lévin. Une liste de préparation, des alertes simulées et un pointage local montrent comment regrouper les informations utiles avant une sortie.",
+    "link": [
+      "Tester le cockpit",
+      "#namib"
+    ]
+  },
+  {
+    "id": "surf",
+    "year": 2020,
+    "kind": "challenge",
+    "topic": "Océans",
+    "title": "Le littoral en partage",
+    "tone": "#256561",
+    "summary": "Un carnet de terrain pour étudier l’exposition des surfeurs.",
+    "body": "En 2020, Surfrider a proposé de documenter les pratiques nautiques et les signes de pollution visibles. Cet atelier permet de consigner chaque session, de suivre le temps passé dans l’eau et d’exporter ses observations.",
+    "link": [
+      "Ouvrir le carnet de surf",
+      "#surf"
+    ]
+  },
+  {
+    "id": "webb",
+    "year": 2022,
+    "kind": "archive",
+    "topic": "Espace",
+    "title": "Les premières images de Webb",
+    "tone": "#384e87",
+    "summary": "Le télescope dévoile des régions de formation d’étoiles dans l’infrarouge.",
+    "body": "En juillet 2022, les premières images scientifiques de Webb ont été rendues publiques. Parmi elles, les falaises cosmiques de la nébuleuse de la Carène dévoilent des zones de formation d’étoiles jusque-là masquées par la poussière.",
+    "impact": "L’observation infrarouge permet d’étudier des étoiles jeunes dans des régions où la poussière absorbe une partie de la lumière visible.",
+    "link": [
+      "Voir les images et leurs crédits",
+      "https://science.nasa.gov/mission/webb/webbs-first-images/"
+    ]
+  },
+  {
+    "id": "dart",
+    "year": 2022,
+    "kind": "archive",
+    "topic": "Défense planétaire",
+    "title": "DART modifie une orbite",
+    "tone": "#734738",
+    "summary": "La NASA mesure l’effet d’un impact contrôlé sur l’orbite de Dimorphos.",
+    "body": "En septembre 2022, la sonde DART a percuté Dimorphos, un petit astéroïde en orbite autour de Didymos. L’observation depuis la Terre a confirmé que la durée de cette orbite avait diminué.",
+    "impact": "Les mesures ont démontré qu’un impacteur pouvait modifier la trajectoire d’un astéroïde. Une étude ultérieure de la NASA a estimé que la période orbitale s’était finalement raccourcie de 33 minutes et 15 secondes.",
+    "link": [
+      "Lire les résultats de la NASA",
+      "https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/"
+    ]
+  },
+  {
+    "id": "refuges",
+    "year": 2034,
+    "kind": "fiction",
+    "topic": "Exploration",
+    "title": "La balise des refuges",
+    "tone": "#766431",
+    "summary": "Des refuges partagent des bulletins de terrain même sans Internet.",
+    "body": "Dans ce récit, des gardiens de refuge et des associations de randonneurs conçoivent des balises solaires. Les voyageurs y déposent des bulletins horodatés sur l’état des itinéraires. Les balises les transmettent au prochain relais dès qu’une liaison est possible.\n\nQuelles informations devriez-vous pouvoir vérifier avant de reprendre la route ?"
+  },
+  {
+    "id": "froid",
+    "year": 2041,
+    "kind": "fiction",
+    "topic": "Climat",
+    "title": "L’atelier du froid partagé",
+    "tone": "#426675",
+    "summary": "Un réseau de quartiers mutualise des équipements de refroidissement réparables.",
+    "body": "Dans ce récit, des techniciens, des habitants et des collectivités tiennent un inventaire commun des équipements de froid. Une bibliothèque de pièces et des cahiers d’entretien ouverts aident les équipes à prolonger la durée de vie des appareils. Les lieux collectifs restent accessibles pendant les épisodes de chaleur.\n\nQui devrait décider des horaires d’ouverture et des priorités quand les ressources sont limitées ?"
+  },
+  {
+    "id": "rivage",
+    "year": 2046,
+    "kind": "fiction",
+    "topic": "Océans",
+    "title": "Les sentinelles du rivage",
+    "tone": "#3b624c",
+    "summary": "Surfeurs, communes et laboratoires partagent un atlas du littoral.",
+    "link": [
+      "Mener l’enquête sur la plage",
+      "#enquete"
+    ],
+    "body": "Dans ce récit, chaque commune riveraine enrichit un atlas ouvert. Les observations du public aident à choisir les sites à examiner. Les laboratoires publient leurs résultats avec la date et la méthode du prélèvement.\n\nComment rendre ces résultats compréhensibles tout en montrant leurs limites ?"
+  }
+]

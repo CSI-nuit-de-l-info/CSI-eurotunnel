@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131a">
+<meta name="description" content="Horizon 2046, musée interactif de la Nuit de l’Info.">
+<title>Horizon 2046 · Musée des réussites humaines</title>
+<script>
+  (() => {
+    let theme;
+    try { theme = JSON.parse(localStorage.getItem('horizon2046-theme')); } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Activez JavaScript pour visiter Horizon 2046.</noscript>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
