@@ -3,6 +3,9 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { caseStageView, decisionRecord } from '../src/investigation/atlasDecisions.js';
+import { evaluateEvidence } from '../src/investigation/evaluateEvidence.js';
+import { contexts } from './atlasFixtures.mjs';
 import { createOfflineDemo } from '../src/data/offlineDemo.js';
 
 const backend = new URL('../../backend/', import.meta.url);
@@ -45,7 +48,27 @@ const run = spawnSync(python, ['-B', '-c', program], {
 });
 if (run.error) throw run.error;
 assert.equal(run.status, 0, run.stderr);
-assert.deepEqual(JSON.parse(run.stdout), {
+const online = JSON.parse(run.stdout);
+assert.deepEqual(online, {
   exhibits: demo.catalogue(), start: demo.investigation(), decisions: cases.map(item => demo.resolve(item)),
 });
 console.log('Online/offline parity: catalogue, first stage, and ' + cases.length + ' decisions match.');
+
+const onlineDecisions = new Map(cases.map((item, index) => [item.stage + ':' + item.choice, online.decisions[index]]));
+function play(context, opening, resolveChoice) {
+  return opening.choices.flatMap(firstChoice => {
+    const resolve = (stage, id, history) => {
+      const choice = caseStageView(stage, context, history).choices.find(choice => choice.id === id);
+      const result = resolveChoice({ stage: stage.id, choice: id });
+      return { result, record: decisionRecord(stage, choice, result, context, history) };
+    };
+    const first = resolve(opening, firstChoice.id, []);
+    return first.result.next.choices.map(choice => [first.record, resolve(first.result.next, choice.id, [first.record]).record]);
+  });
+}
+for (const input of Object.values(contexts)) {
+  const context = evaluateEvidence(input);
+  assert.deepEqual(play(context, online.start, item => onlineDecisions.get(item.stage + ':' + item.choice)),
+    play(context, demo.investigation(), item => demo.resolve(item)));
+}
+console.log('Dynamic parity: ' + Object.keys(contexts).length + ' evidence contexts, 4 complete paths each, including journal records.');

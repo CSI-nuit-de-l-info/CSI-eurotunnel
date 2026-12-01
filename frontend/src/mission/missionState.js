@@ -1,9 +1,11 @@
+import { evaluateEvidence } from '../investigation/evaluateEvidence.js';
+import { ruleVersion } from '../investigation/atlasRules.js';
 import { isResolution, isStage } from '../data/contracts.js';
 import { intervals, modes } from '../device/deviceSimulation.js';
 import { isDeviceEvidence, isEvidence, sameEvidence } from './evidence.js';
 
 export const missionKey = 'horizon2046-mission';
-const version = 2;
+const version = 3;
 export const stages = [
   { id: 'namib', title: 'Vérifier le signal' },
   { id: 'surf', title: 'Choisir une observation' },
@@ -26,12 +28,18 @@ export function initialMission() {
   return { version, stage: 'namib', namibDecision: null, observation: null, device: null, checkpoint: null, migrationNotice: false };
 }
 
-function validCheckpoint(value) {
-  return value && isStage(value.stage) && isResolution(value.result)
+function validCheckpoint(value, state) {
+  if (!value) return false;
+  const contextKey = evaluateEvidence(state).key;
+  return isStage(value.stage) && isResolution(value.result)
     && ['online', 'offline'].includes(value.source) && Array.isArray(value.history)
     && value.history.length === (value.result.next ? 1 : 2)
     && value.history.every(item => item && ['stageId', 'choiceId', 'stage', 'choice', 'feedback'].every(key =>
       typeof item[key] === 'string' && item[key].trim().length > 0))
+    && value.history.every((item, index) => item.sequence === index + 1 && item.ruleVersion === ruleVersion
+      && item.contextKey === contextKey && Array.isArray(item.evidence) && item.evidence.length > 0
+      && item.evidence.every(record => record && ['source', 'description', 'limitations'].every(key => typeof record[key] === 'string'))
+      && ['wording', 'consequence', 'reasoning', 'alternative'].every(key => typeof item[key] === 'string' && item[key].length > 0))
     && value.history[0].stageId === 'signalement'
     && value.history.at(-1).stageId === value.stage.id
     && value.stage.choices.some(choice => choice.id === value.history.at(-1).choiceId)
@@ -46,15 +54,15 @@ function validDevice(value) {
 }
 
 export function restoreMission(value) {
-  if (value?.version !== 1 && value?.version !== version) return initialMission();
+  if (![1, 2, version].includes(value?.version)) return initialMission();
   const namibDecision = Object.hasOwn(namibChoices, value.namibDecision) ? value.namibDecision : null;
   const observation = namibDecision && isEvidence(value.observation) && value.observation.type === 'observation'
     ? value.observation : null;
-  const device = value.version === version && observation && validDevice(value.device) ? value.device : null;
-  const checkpoint = device && validCheckpoint(value.checkpoint) ? value.checkpoint : null;
-  const migrationNotice = value.version === 1 ? Boolean(value.checkpoint) : value.migrationNotice === true;
-  const restored = { version, stage: 'namib', namibDecision, observation, device, checkpoint, migrationNotice };
-  const savedStage = value.version === 1 && value.stage === 'enquete' ? 'oceanguard' : value.stage;
+  const device = value.version !== 1 && observation && validDevice(value.device) ? value.device : null;
+  const restored = { version, stage: 'namib', namibDecision, observation, device, checkpoint: null,
+    migrationNotice: value.migrationNotice === true || (value.version !== version && Boolean(value.checkpoint)) };
+  if (value.version === version && device && validCheckpoint(value.checkpoint, restored)) restored.checkpoint = value.checkpoint;
+  const savedStage = value.version !== version && value.stage === 'enquete' ? 'oceanguard' : value.stage;
   if (canVisit(restored, savedStage)) restored.stage = savedStage;
   return restored;
 }
@@ -92,14 +100,14 @@ export function missionReducer(state, action) {
           || sameEvidence(state.observation, action.evidence)) return state;
       return { ...state, observation: action.evidence, checkpoint: null };
     case 'record-device': {
-      const device = { evidence: action.evidence, config: action.config };
+      const device = { evidence: { ...action.evidence }, config: { ...action.config } };
       if (!state.observation || !validDevice(device) || JSON.stringify(device) === JSON.stringify(state.device)) return state;
       return { ...state, device, checkpoint: null };
     }
     case 'dismiss-migration':
       return { ...state, migrationNotice: false };
     case 'save-case':
-      return state.device && validCheckpoint(action.checkpoint) ? { ...state, checkpoint: action.checkpoint } : state;
+      return state.device && validCheckpoint(action.checkpoint, state) ? { ...state, checkpoint: action.checkpoint } : state;
     case 'restart-case':
       return { ...state, checkpoint: null };
     case 'reset':

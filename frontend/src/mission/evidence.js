@@ -25,8 +25,15 @@ export function isDeviceEvidence(value) {
     && Date.parse(value.receivedAt) <= Date.parse(value.timestamp)
     && Date.parse(value.timestamp) - Date.parse(value.takenAt) === value.age * 60000
     && (value.type === 'measurement'
-      ? value.connected && Number.isFinite(value.value) && value.value >= 0 && value.unit === 'NTU'
-      : value.type === 'reporting-gap' && value.value === null && value.unit === null);
+      ? Number.isFinite(value.value) && value.value >= 0 && value.unit === 'NTU'
+      : value.type === 'reporting-gap' && value.value === null && value.unit === null)
+    && (value.snapshotVersion === undefined || (value.snapshotVersion === 2
+      && ['calm', 'storm'].includes(value.weather) && ['calm', 'storm'].includes(value.weatherAtSample)
+      && isoTimestamp(value.eventAt) && isoTimestamp(value.sampleWeatherSince)
+      && Date.parse(value.eventAt) <= Date.parse(value.timestamp)
+      && Date.parse(value.sampleWeatherSince) <= Date.parse(value.takenAt)
+      && Number.isFinite(value.lastValue) && value.lastValue >= 0
+      && (value.type !== 'measurement' || value.lastValue === value.value)));
 }
 
 export const sampleObservation = Object.freeze({

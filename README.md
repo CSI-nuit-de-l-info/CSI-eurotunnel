@@ -2,7 +2,7 @@
 
 Musée interactif en français pour la Nuit de l’Info 2026. La frise relie dix archives, défis et récits prospectifs. La visite guidée et la consultation libre alimentent un passeport local. L’enquête de 2046 a deux branches et quatre fins. Les choix du public changent les informations et les décisions auxquelles il accède.
 
-**Statut : prototype d’entraînement.** L’éligibilité et les règles relatives au développement avant la compétition restent à confirmer. La Phase 1 consolide la fiabilité du musée. La Phase 2 relie les activités existantes dans un parcours guidé. La Phase 3 ajoute le jumeau numérique OceanGuard 2046.
+**Statut : prototype d’entraînement.** L’éligibilité et les règles relatives au développement avant la compétition restent à confirmer. La Phase 1 consolide la fiabilité du musée. La Phase 2 relie les activités existantes dans un parcours guidé. La Phase 3 ajoute le jumeau numérique OceanGuard 2046. La Phase 4 fait dépendre les publications de l’état des preuves.
 
 ## Structure
 
@@ -57,9 +57,9 @@ node frontend/tests/check-parity.mjs .venv/Scripts/python.exe
 npm.cmd --prefix frontend run build
 ```
 
-Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP, ainsi que les transitions de mission, la migration, la validation des pièces et la simulation déterministe de la bouée. Le contrôle de parité compare le catalogue, l’ouverture du dossier et chacune des six décisions au vrai client HTTP de test Django.
+Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP, ainsi que les transitions de mission, la migration, la validation des pièces et la simulation déterministe de la bouée. Le contrôle de parité compare le catalogue, l’ouverture du dossier et les six réponses de base du client HTTP de test Django. Il rejoue aussi les quatre parcours complets pour sept contextes de preuve et compare le texte publié, les conséquences et journal.
 
-Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 3, les **3 tests Django et les 17 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
+Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 4, les **3 tests Django et les 22 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
 
 Un passage de vérification dans Chrome a couvert la frise, la visite guidée, la recherche, le cockpit, le carnet et son CSV, le thème, les vues 3D/2D, les deux branches en ligne, la reprise après une coupure et une enquête complète sur le serveur statique. Ces contrôles navigateur ont utilisé un profil temporaire.
 
@@ -93,10 +93,20 @@ Dans **Maquette 3D**, sélectionner la bouée verte ou choisir **Inspecter Ocean
 - Le mode Performance prélève toutes les 2 minutes et propose une transmission toutes les 2 minutes. Le mode Économie propose 5 minutes pour les deux. L’intervalle de transmission peut être changé indépendamment (2, 5 ou 10 min).
 - Sur 1 000 unités, la batterie consomme par minute / prélèvement / envoi respectivement 2 / 5 / 8 en Performance et 1 / 3 / 5 en Économie. Le soleil fournit 2 unités par minute en temps calme. Une opération est sautée si ses unités ne sont pas disponibles.
 - La turbidité fictive vaut 4 NTU par temps calme et `4 + min(24, 6 + 3 × minutes depuis le début de l’averse)` lors d’un prélèvement sous la pluie. Ces nombres n’ont aucune valeur prédictive. Ils servent uniquement à montrer le déroulement.
-- Sans liaison, la bouée peut continuer à prélever. À la prochaine transmission possible, seul son dernier échantillon inédit arrive. La lecture est inadéquate dès le changement de météo, pendant la coupure ou lorsqu’elle a au moins 6 minutes. L’historique conserve jusqu’à 24 lectures reçues, avec les deux horaires.
+- Sans liaison, la bouée peut continuer à prélever. À la prochaine transmission possible, seul son dernier échantillon inédit arrive. La lecture est inadéquate si elle précède le changement de conditions ou atteint la limite d’âge : 6 min sous la pluie, 10 min par temps calme. Une coupure radio empêche les relevés suivants d’arriver. Elle ne modifie ni l’âge ni la provenance de la dernière lecture. L’historique conserve jusqu’à 24 lectures reçues, avec les deux horaires.
 - Dans la mission, l’ajout enregistre un instantané de la pièce et de la configuration. La simulation en cours et son historique redémarrent après rechargement. La migration depuis la Phase 2 conserve le Namib et l’observation. Un dossier déjà publié doit être rouvert avec la nouvelle pièce, et un message explique ce changement.
 
-Pour comparer les suites, lancez une averse et ajoutez une lacune **avant** d’avancer le temps. Ensuite, rejouez l’étape et avancez deux minutes en mode Performance : le relevé récent permet de demander un prélèvement ciblé. En cas de lacune, le dossier demande un contrôle sur place. La turbidité seule ne permet aucune conclusion sur la sécurité de l’eau.
+## Enquête fondée sur les pièces
+
+- **Cas récent élevé** : activez la pluie, avancez deux minutes en mode Performance et enregistrez le relevé de 16 NTU. Après une publication prudente, le laboratoire fictif répond au prélèvement ciblé. Le relevé n’établit aucune contamination.
+- **Cas avant l’averse** : réinitialisez la bouée, activez la pluie et enregistrez la lacune sans avancer le temps. Avec les mêmes décisions, le dossier se conclut en attente d’une mesure après le changement de conditions.
+- **Cas récent bas** : conservez le scénario calme et enregistrez le relevé initial. Le suivi se poursuit sans prélèvement déclenché par la seule valeur basse.
+
+Le seuil pédagogique de « signal élevé » est 12 NTU. Les fenêtres de fraîcheur sont liées au scénario plutôt qu’à la cadence de la bouée. Une fréquence de 10 min peut laisser un intervalle sans relevé actuel, surtout sous l’averse. La coupure et la pertinence d’un relevé sont évaluées séparément. Une observation dont le secteur, l’heure ou le contexte ne concordent pas reste dans le journal comme pièce séparée. Une observation réelle datée uniquement au jour ne permet pas d’établir cette correspondance.
+
+Le journal conserve, à chaque décision, les pièces et leurs limites, l’action, le texte publié, la conséquence, le raisonnement et une autre action possible. Les décisions d’une enquête associée à d’autres pièces ne sont pas réutilisées. La version 3 du stockage conserve les choix du Namib, l’observation et la pièce OceanGuard valide des versions antérieures. Elle invite à rouvrir les anciens dossiers. Les anciens instantanés dépourvus de provenance météo restent conservés, mais l’atlas ne les traite pas comme des relevés actuels confirmés.
+
+Django sélectionne les étapes et branches historiques. Le moteur JavaScript versionné applique les règles de preuve au même résultat en ligne et hors ligne. Aucun texte personnel du carnet n’est envoyé au serveur.
 
 ## Parcours de démonstration
 

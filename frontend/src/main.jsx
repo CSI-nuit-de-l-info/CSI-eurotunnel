@@ -251,7 +251,7 @@ function App() {
       } : undefined} />
       <Investigation key={guidedCase ? mission.state.namibDecision + ':' + mission.state.observation.id + ':' + JSON.stringify(guidedCase) : 'free'}
         mission={guidedCase ? {
-          observation: mission.state.observation, deviceEvidence: guidedCase.evidence, checkpoint: mission.state.checkpoint,
+          observation: mission.state.observation, device: guidedCase, namibDecision: mission.state.namibDecision, checkpoint: mission.state.checkpoint,
           onCheckpoint: checkpoint => mission.dispatch({ type: 'save-case', checkpoint }),
           onRestart: () => mission.dispatch({ type: 'restart-case' }),
         } : undefined}

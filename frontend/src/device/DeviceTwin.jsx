@@ -94,7 +94,7 @@ export function DeviceTwin({ state, dispatch, mission }) {
           <h4 id="ocean-read-title">Dernière lecture reçue</h4>
           <strong>{status.reading.turbidity} NTU</strong> · {status.recent ? 'Récente pour le scénario actuel' : 'À ne pas utiliser comme lecture actuelle'}
           <p>Prélevée à {clockLabel(status.reading.taken)} · reçue à {clockLabel(status.reading.received)} · âge {status.age} min</p>
-          <p className="muted">Conditions au prélèvement : {status.reading.weather === 'storm' ? 'averse' : 'temps calme'}.</p>
+          <p className="muted">Fenêtre du scénario : {status.freshFor} min · conditions au prélèvement : {status.reading.weather === 'storm' ? 'averse' : 'temps calme'}.</p>
           <div className="ocean-alerts" role="status">
             {status.alerts.length ? <ul>{status.alerts.map(alert => <li key={alert}>{alert}</li>)}</ul> : <p>Aucune alerte.</p>}
           </div>
@@ -109,7 +109,7 @@ export function DeviceTwin({ state, dispatch, mission }) {
         <button type="button" onClick={recordEvidence}>{status.recent ? 'Ajouter la mesure récente' : 'Ajouter la lacune de transmission'}</button>
         {mission.selected && <button type="button" className="primary" onClick={() => { setPlaying(false); mission.onContinue(); }}>Continuer vers l’enquête</button>}
       </div>
-      {mission.selected && <p role="status">Pièce enregistrée · {mission.selected.evidence.type === 'measurement' ? 'mesure simulée' : 'lacune simulée'} · {mission.selected.evidence.scenario} · {modes[mission.selected.config.mode].label}, transmission toutes les {mission.selected.config.reportEvery} min.</p>}
+      {mission.selected && <p role="status">Instantané enregistré (indépendant de la simulation en cours) · {mission.selected.evidence.type === 'measurement' ? 'mesure simulée' : 'lacune simulée'} · {mission.selected.evidence.scenario} · {modes[mission.selected.config.mode].label}, transmission toutes les {mission.selected.config.reportEvery} min.</p>}
       <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
     </section>}
   </article>;

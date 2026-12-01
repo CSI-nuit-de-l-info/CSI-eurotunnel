@@ -394,3 +394,7 @@ button[aria-disabled="true"] { opacity: .55; cursor: default; }
   .ocean-grid { grid-template-columns: 1fr; }
   .ocean-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.atlas-assessment { padding-inline-start: 1.2rem; }
+.atlas-assessment li + li { margin-block-start: .45rem; }
+.investigation-log ol > li + li { border-block-start: 1px solid var(--line); padding-block-start: .8rem; }
+.investigation-log details > ul { overflow-wrap: anywhere; }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { museum } from './data/museum.js';
-import { deviceCaseGuidance } from './device/deviceEvidence.js';
+import { caseStageView, decisionRecord, publicationPlan } from './investigation/atlasDecisions.js';
+import { evaluateEvidence } from './investigation/evaluateEvidence.js';
 import { MissionEvidence } from './mission/Mission.jsx';
 
 function Evidence({ items, headingRef, onDecide }) {
@@ -34,10 +35,11 @@ export function Investigation({ onComplete, mission }) {
   const journal = useRef(null);
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
-  const choice = stage?.choices.find(item => item.id === selected);
-  const deviceGuidance = mission ? deviceCaseGuidance(mission.deviceEvidence) : null;
-  const adjustedPreview = deviceGuidance && stage?.id === 'signalement' && choice?.id === 'observation'
-    ? choice.preview + ' ' + deviceGuidance.publication : choice?.preview;
+  const context = mission ? evaluateEvidence(mission) : null;
+  const view = stage ? caseStageView(stage, context, history) : null;
+  const choice = view?.choices.find(item => item.id === selected);
+  const plan = choice ? publicationPlan(stage.id, choice, context, history) : null;
+  const lastDecision = history.at(-1);
 
   function show(element) {
     element?.focus({ preventScroll: true });
@@ -85,7 +87,7 @@ export function Investigation({ onComplete, mission }) {
       );
       if (controller.signal.aborted) return;
       setSource(resultSource);
-      const nextHistory = [...history, { stageId: stage.id, choiceId: choice.id, stage: stage.title, choice: choice.label, feedback: outcome.feedback }];
+      const nextHistory = [...history, decisionRecord(stage, choice, outcome, context, history)];
       setHistory(nextHistory);
       mission?.onCheckpoint({ stage, result: outcome, source: resultSource, history: nextHistory });
       setResult(outcome);
@@ -116,14 +118,28 @@ export function Investigation({ onComplete, mission }) {
             <p className="eyebrow">Pièce associée au voyage</p>
             <p>Comme au Namib, vérifiez quand et où l’information a été recueillie avant de l’utiliser. Le dossier du scénario garde ses propres pièces.</p>
             <MissionEvidence evidence={mission.observation} />
-            <MissionEvidence evidence={mission.deviceEvidence} />
-            <p className="decision-feedback">{deviceGuidance.instruction}</p>
+            <MissionEvidence evidence={mission.device.evidence} />
+            <h4>Ce que le dossier permet de dire</h4>
+            <ul className="atlas-assessment">{context.notes.map(note => <li key={note}>{note}</li>)}</ul>
             <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
           </div>}
-          {stage && <Evidence key={stage.id} items={stage.evidence} headingRef={evidenceHeading}
+          {stage && <Evidence key={stage.id} items={view.evidence} headingRef={evidenceHeading}
             onDecide={result ? undefined : () => show(focus.current)} />}
           {history.length > 0 && <details className="investigation-log" ref={journal}><summary>Journal des décisions ({history.length})</summary>
-            <ol>{history.map(item => <li key={item.stage}><strong>{item.stage}</strong><p>{item.choice}</p><p className="muted">{item.feedback}</p></li>)}</ol>
+            <ol>{history.map(item => <li key={item.sequence}>
+              <strong>{item.stage} · {item.choice}</strong>
+              <p><strong>Publication</strong> {item.wording}</p>
+              <p><strong>Conséquence</strong> {item.consequence}</p>
+              <p><strong>Pourquoi</strong> {item.reasoning}</p>
+              <p><strong>Autre action possible</strong> {item.alternative}</p>
+              <details><summary>Pièces disponibles à cette décision</summary>
+                <ul>{item.evidence.map(record => <li key={record.id}>
+                  <strong>{record.source}</strong>{record.timestamp && ' · ' + record.timestamp}
+                  {record.assessment && ' · ' + record.assessment}
+                  <p>{record.description}</p><p className="muted">{record.limitations}</p>
+                </li>)}</ul>
+              </details>
+            </li>)}</ol>
           </details>}
         </div>
         <div className="panel investigation-console">
@@ -140,10 +156,10 @@ export function Investigation({ onComplete, mission }) {
             <button type="button" className="primary" disabled={busy} onClick={start}>{busy ? 'Chargement…' : 'Commencer l’enquête'}</button></> :
             result ? <div className="scene" key={stage.id + '-result'}>
               {result.outcome && <p className="eyebrow">Enquête terminée</p>}
-              <h3 ref={focus} tabIndex="-1">{result.outcome || 'Conséquence de votre choix'}</h3>
-              <p className="decision-feedback">{result.feedback}</p>
-              {deviceGuidance && stage.id === 'signalement' && history.at(-1)?.choiceId === 'observation'
-                && <p><strong>Suite publiée dans l’atlas</strong><br />{deviceGuidance.publication}</p>}
+              <h3 ref={focus} tabIndex="-1">{lastDecision.ending || 'Conséquence de votre choix'}</h3>
+              <p className="decision-feedback">{lastDecision.consequence}</p>
+              {context && <><p><strong>Publié dans l’atlas</strong><br />{lastDecision.wording}</p>
+                <p>{lastDecision.reasoning}</p><p className="muted">Autre action possible : {lastDecision.alternative}</p></>}
               {result.next
                 ? <button type="button" className="primary" onClick={continueVisit}>Poursuivre le dossier</button>
                 : <div className="case-actions">
@@ -154,15 +170,15 @@ export function Investigation({ onComplete, mission }) {
                   <button type="button" disabled={busy} onClick={start}>Rejouer l’enquête</button>
                 </div>}
             </div> : <form className="scene" key={stage.id} onSubmit={submit}>
-              <h3 ref={focus} tabIndex="-1">{stage.title}</h3><p>{stage.prompt}</p>
+              <h3 ref={focus} tabIndex="-1">{view.title}</h3><p>{view.prompt}</p>
               <button type="button" className="case-back" onClick={() => show(evidenceHeading.current)}>Revenir aux pièces</button>
               <fieldset disabled={busy}><legend>Choisissez une publication</legend>
-                {stage.choices.map(item => <label className="choice" key={item.id}>
+                {view.choices.map(item => <label className="choice" key={item.id}>
                   <input type="radio" name="decision" value={item.id} checked={selected === item.id} onChange={() => setSelected(item.id)} required />
                   <span>{item.label}</span></label>)}
               </fieldset>
               <div className="case-preview" aria-live="polite" aria-atomic="true">
-                {choice ? <><strong>Aperçu dans l’atlas</strong><p>{adjustedPreview}</p></> : <p className="muted">Choisissez une option pour prévisualiser la publication.</p>}
+                {choice ? <><strong>Aperçu dans l’atlas</strong><p>{plan?.wording ?? choice.preview}</p></> : <p className="muted">Choisissez une option pour prévisualiser la publication.</p>}
               </div>
               <button className="primary" type="submit" disabled={busy || !choice}>{busy ? 'Publication…' : 'Publier dans l’atlas'}</button>
             </form>}

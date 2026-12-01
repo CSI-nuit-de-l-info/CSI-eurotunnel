@@ -21,7 +21,7 @@ export function MissionNavigation({ mission }) {
       }}>Réinitialiser la mission</button>
     </div>
     {state.migrationNotice && <div className="case-mode" role="status">
-      <p>La mission inclut désormais OceanGuard. Votre choix du Namib et votre observation sont conservés. Le dossier de l’atlas doit être rouvert avec la nouvelle pièce.</p>
+      <p>Les règles de l’atlas ont évolué. Votre choix du Namib et votre observation sont conservés. Rouvrez l’enquête pour appliquer les nouvelles règles aux pièces.</p>
       <button type="button" onClick={() => mission.dispatch({ type: 'dismiss-migration' })}>Compris</button>
     </div>}
     {saveError && <p className="notice" role="status">Le navigateur ne peut pas enregistrer cette mission. Gardez cette page ouverte pour continuer.</p>}
@@ -44,14 +44,14 @@ export function NamibMission({ decision, onDecide, onContinue, hasCase }) {
 }
 
 export function MissionEvidence({ evidence }) {
-  return <section className="mission-evidence" aria-label="Observation ajoutée à la mission">
+  return <section className="mission-evidence" aria-label={evidence.deviceId ? "Pièce OceanGuard sauvegardée" : "Observation ajoutée à la mission"}>
     <strong>{evidenceLabels[evidence.status]}</strong>
     <p>{evidence.description}</p>
     <p className="muted">{evidence.source} · {evidence.location} · <time dateTime={evidence.timestamp}>
       {new Intl.DateTimeFormat('fr', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(evidence.timestamp))}
     </time></p>
     {evidence.deviceId && <p>{evidence.deviceId} · {evidence.scenario} · {evidence.connected ? 'liaison active' : 'liaison coupée'}<br />
-      {evidence.type === 'measurement' ? evidence.value + ' ' + evidence.unit : 'Aucune valeur actuelle retenue'}<br />
+      {evidence.type === 'measurement' ? evidence.value + ' ' + evidence.unit : (evidence.snapshotVersion === 2 ? evidence.lastValue + ' NTU · lecture historique' : 'Aucune valeur actuelle retenue')}<br />
       Dernière lecture prélevée à {evidence.takenAt.slice(11, 16)} UTC, reçue à {evidence.receivedAt.slice(11, 16)} UTC · âge à la sélection {evidence.age} min
     </p>}
     <p>{evidence.limitations}</p>

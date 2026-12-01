@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { deviceReducer, deviceStatus, historyLimit, initialDevice, timestamp } from '../src/device/deviceSimulation.js';
-import { deviceCaseGuidance, deviceEvidence } from '../src/device/deviceEvidence.js';
+import { deviceEvidence } from '../src/device/deviceEvidence.js';
 import { isDeviceEvidence } from '../src/mission/evidence.js';
 
 const set = (state, type, value) => deviceReducer(state, { type, value });
@@ -34,13 +34,13 @@ test('sampling, reporting and battery reflect the active mode and frequency', ()
 });
 
 test('connection loss stops reception while sampling, then restoration waits for a report', () => {
-  const disconnected = advance(set(initialDevice(), 'connection', false), 7);
-  assert.equal(disconnected.onboard.taken, 6);
+  const disconnected = advance(set(initialDevice(), 'connection', false), 11);
+  assert.equal(disconnected.onboard.taken, 10);
   assert.equal(deviceStatus(disconnected).reading.received, 0);
   assert.ok(deviceStatus(disconnected).alerts.some(alert => alert.includes('ancienne')));
   const restored = set(disconnected, 'connection', true);
   assert.equal(restored.history.length, 1);
-  assert.equal(advance(restored, 1).history.at(-1).received, 8);
+  assert.equal(advance(restored, 1).history.at(-1).received, 12);
   assert.equal(deviceStatus(advance(restored, 1)).recent, true);
 });
 
@@ -71,7 +71,6 @@ test('device evidence validates and distinguishes a fresh reading from a reporti
   assert.equal(reading.value, 16);
   assert.equal(gap.value, null);
   assert.equal(gap.type, 'reporting-gap');
-  assert.notEqual(deviceCaseGuidance(reading).publication, deviceCaseGuidance(gap).publication);
   assert.equal(isDeviceEvidence({ ...reading, age: 10 }), false);
   const fast = advance(set(initialDevice(), 'weather', 'storm'), 6);
   const slow = advance(set(set(initialDevice(), 'weather', 'storm'), 'interval', 10), 6);

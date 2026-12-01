@@ -1,6 +1,6 @@
 export const deviceId = 'OG-2046-01';
 export const historyLimit = 24;
-export const staleAfter = 6;
+export const freshnessWindow = weather => weather === 'storm' ? 6 : 10;
 export const intervals = [2, 5, 10];
 export const modes = {
   performance: { label: 'Performance', sampleEvery: 2, idleCost: 2, sampleCost: 5, reportCost: 8, reportEvery: 2 },
@@ -73,11 +73,12 @@ export function deviceStatus(state) {
   const age = state.minute - reading.taken;
   const alerts = [];
   if (!state.connected) alerts.push('Liaison coupée : aucune nouvelle lecture reçue.');
-  if (age >= staleAfter) alerts.push('Mesure ancienne : six minutes ou davantage depuis le prélèvement.');
-  if (reading.weather !== state.weather || reading.weatherSince !== state.weatherSince) {
+  const freshFor = freshnessWindow(state.weather);
+  const sameWeather = reading.weather === state.weather && reading.weatherSince === state.weatherSince;
+  if (age >= freshFor) alerts.push('Mesure ancienne : seuil de ' + freshFor + ' min atteint.');
+  if (!sameWeather) {
     alerts.push('La dernière lecture date d’avant le changement de météo.');
   }
   if (state.battery <= 150) alerts.push('Batterie faible : les opérations peuvent être suspendues.');
-  return { reading, age, alerts, recent: state.connected && age < staleAfter
-    && reading.weather === state.weather && reading.weatherSince === state.weatherSince };
+  return { reading, age, alerts, recent: age < freshFor && sameWeather, freshFor };
 }
