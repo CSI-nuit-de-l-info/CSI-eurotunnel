@@ -19,12 +19,14 @@ export function ThemeToggle() {
     document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f7f6f0' : '#10131a';
   }, [theme]);
 
-  return <button className="theme-toggle" type="button" aria-pressed={theme === 'dark'}
+  const next = theme === 'dark' ? 'light' : 'dark';
+  const action = next === 'light' ? 'Activer le thème clair' : 'Activer le thème sombre';
+
+  return <button className="theme-toggle" type="button" aria-label={action} title={action}
     onClick={() => {
-      const next = theme === 'dark' ? 'light' : 'dark';
       saveStorage('horizon2046-theme', next);
       setTheme(next);
     }}>
-    <span aria-hidden="true">{theme === 'dark' ? '☾' : '☀'}</span> Mode sombre
+    <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span> {theme === 'dark' ? 'Thème clair' : 'Thème sombre'}
   </button>;
 }

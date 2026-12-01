@@ -1,0 +1,27 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171a35"/><stop offset="1" stop-color="#694c72"/></linearGradient>
+    <linearGradient id="stone" x2=".53" y2="1"><stop stop-color="#b2a7bd"/><stop offset="1" stop-color="#344968"/></linearGradient>
+    <linearGradient id="hills" x2="0" y2="1"><stop stop-color="#6a7792"/><stop offset="1" stop-color="#27374d"/></linearGradient>
+    <g id="beacon">
+      <path d="m-4 0 1-45h6L4 0Z" fill="#bad3d2"/><circle cy="-46" r="4" fill="#f7e5a5"/>
+      <path d="M-9-55q-9 9 0 17m18-17q9 9 0 17m-24-25q-16 16 0 32m30-32q16 16 0 32" fill="none" stroke="#b5eed7" stroke-opacity=".78"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v680H0Z"/>
+  <path d="M672 81h2v2h-2zm76 44h2v2h-2zm154-57h2v2h-2zm148 59h3v3h-3zm86 26h2v2h-2zm-90 106h2v2h-2z" fill="#f1dce2"/>
+  <path d="m0 449 216-118 134-77 68 30 167-136 159 112 119-169 164 180 173-113v522H0Z" fill="url(#hills)"/>
+  <path d="m585 148 159 112-72-11-56-37-42 17-39-13Zm278-57 164 180-80-51-53-57-32 14-47-19Z" fill="#ccc0c9" opacity=".78"/>
+  <path d="M0 532 229 428 379 455 568 348 701 408 875 305 996 363 1200 274v406H0Z" fill="#36495f"/>
+  <path d="m0 644 185-70 198-5 231-119 129 31 248-79 209 103v175H0Z" fill="url(#stone)"/>
+  <path d="m493 595 118-66 113 14 148-77 162-19m-562 169 146-78 107 16 174-82" stroke="#c7c3c6" stroke-opacity=".67" stroke-width="3" fill="none"/>
+  <path d="m716 520 115-62 126 61-118 67Z" fill="#39475a" opacity=".8"/>
+  <path d="m731 468 80-83 95 45-58 84Z" fill="#d2a290"/><path d="m811 385 45-23 106 48-56 20Z" fill="#ead1ad"/>
+  <path d="m848 514 58-84 56-20v75l-114 67Z" fill="#895d65"/>
+  <path d="m731 468 117 46v38l-117-48Z" fill="#aa766e"/>
+  <path d="m851 516 47-60v53l-47 28Z" fill="#26384d"/><path d="m864 512 23-30v21l-23 14Z" fill="#f4d78c"/>
+  <path d="m921 436 23-10v21l-23 14Z" fill="#f4d78c"/>
+  <path d="m833 416 22-25 66 30-24 14Z" fill="#4b6c88" stroke="#aac8c5"/>
+  <use href="#beacon" transform="translate(805 418)"/><use href="#beacon" transform="translate(1076 374) scale(.72)"/><use href="#beacon" transform="translate(632 430) scale(.63)"/>
+  <path d="M632 397Q708 348 805 372q120-58 271-33" stroke="#b8ebd2" stroke-dasharray="5 9" opacity=".65" fill="none"/>
+</svg>

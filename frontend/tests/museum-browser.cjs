@@ -16,7 +16,7 @@ async function run() {
   const backend = spawn(python, ['-B', join('backend', 'manage.py'), 'runserver', '127.0.0.1:8895', '--noreload'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
   backend.stderr.on('data', detail => process.stderr.write(detail));
   let ready = false;
-  for (let i = 0; i < 70 && !ready; i++) {
+  for (let i = 0; i < 250 && !ready; i++) {
     try { ready = (await fetch(origin + '/api/exhibits/')).ok; } catch {}
     if (!ready) await new Promise(resolve => setTimeout(resolve, 100));
   }
@@ -28,7 +28,7 @@ async function run() {
   let socket;
   try {
     const port = await new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Chrome did not start')), 10000);
+      const timeout = setTimeout(() => reject(new Error('Chrome did not start')), 20000);
       chrome.on('error', reject);
       chrome.stderr.on('data', chunk => {
         const match = String(chunk).match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/);
@@ -81,6 +81,42 @@ async function run() {
       const response = await command('Page.captureScreenshot', { format: 'png' });
       writeFileSync(join(screenshots, name + '.png'), Buffer.from(response.result.data, 'base64'));
     }
+    const frameSample = `animate => new Promise(resolve => {
+      const gaps = [];
+      let previous;
+      function sample(time) {
+        if (previous !== undefined) gaps.push(time - previous);
+        else if (animate) {
+          const isAtlas = Boolean(document.querySelector('.era-visual .museum-art-atlas'));
+          document.querySelector('.era-controls button:' + (isAtlas ? 'first' : 'last') + '-child').click();
+        }
+        previous = time;
+        if (gaps.length < 18) requestAnimationFrame(sample);
+        else {
+          const sorted = [...gaps].sort((a, b) => a - b);
+          resolve({
+            mean: +(gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length).toFixed(1),
+            median: +sorted[9].toFixed(1),
+            over25: gaps.filter(gap => gap > 25).length,
+          });
+        }
+      }
+      requestAnimationFrame(sample);
+    })`;
+    async function captureMotion(name, selector, trigger, duration) {
+      await evaluate(`(async () => {
+        ${trigger};
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        window.previewAnimations = document.querySelector(${JSON.stringify(selector)}).getAnimations({ subtree: true });
+        for (const animation of window.previewAnimations) animation.pause();
+      })()`);
+      assert.ok(await evaluate('window.previewAnimations.length > 0'));
+      for (let frame = 0; frame <= 12; frame++) {
+        await evaluate(`window.previewAnimations.forEach(animation => { animation.currentTime = ${duration * frame / 12}; })`);
+        await shot(name + '-' + String(frame).padStart(2, '0'));
+      }
+      await evaluate('window.previewAnimations.forEach(animation => animation.finish())');
+    }
     async function shotAt(name, selector) {
       await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'start',behavior:'instant'})`);
       await shot(name);
@@ -109,11 +145,32 @@ async function run() {
     await waitFor('document.querySelectorAll(".card").length === 14 && performance.getEntriesByType("resource").some(item=>item.name.includes("carina-gallery"))');
     await transfers('Cold homepage');
     await shot('01-homepage-dark');
+    assert.equal(await evaluate('Boolean(document.querySelector("#surf .field-cover img"))'), false);
+    assert.equal(await evaluate('Boolean(document.querySelector("#namib .field-cover img"))'), false);
+    assert.match(await content('.theme-toggle'), /Thème clair/);
+    await evaluate('document.querySelector(".theme-toggle").click()');
+    assert.match(await content('.theme-toggle'), /Thème sombre/);
+    await shot('23-homepage-light');
+    await evaluate('document.querySelector(".theme-toggle").click()');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
     await waitFor('matchMedia("(prefers-reduced-motion: no-preference)").matches');
     await evaluate(`document.querySelector('.entrance-pointer').dispatchEvent(new PointerEvent('pointermove', {bubbles:true,pointerType:'mouse',clientX:1200,clientY:300}))`);
     assert.notEqual(await evaluate('document.querySelector(".museum-entrance").style.getPropertyValue("--px")'), '');
     await shot('15-homepage-depth');
+    if (['1', 'portal'].includes(process.env.HORIZON_MOTION_PREVIEW)) {
+      await captureMotion('portal-motion', '.entrance-portal', `
+        const svg = document.querySelector('.entrance-portal svg');
+        svg.style.animationName = 'none';
+        getComputedStyle(svg).animationName;
+        svg.style.animationName = '';
+      `, 700);
+    }
+
+    await evaluate('document.querySelector(".portal-entry").focus()');
+    await press('Enter');
+    await waitFor('document.querySelector(".era-year")?.textContent === "2006"');
+    await evaluate('history.back()');
+    await waitFor('document.querySelector(".museum-entrance").checkVisibility()');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
 
     await click('.hero-actions a', 'Explorer le musée');
@@ -143,6 +200,7 @@ async function run() {
     await shot('06-webb-annotation');
     await evaluate('document.querySelector(".exhibit-neighbours a:last-child").click()');
     await waitFor('new URLSearchParams(location.search).get("exhibit")==="dart" && Boolean(document.querySelector(".exhibit-view"))');
+    await waitFor('Boolean(document.querySelector(".museum-art-dart img")?.naturalWidth)');
     await shot('07-exhibit-navigation');
     await evaluate('history.back()');
     await waitFor('new URLSearchParams(location.search).get("exhibit")==="webb" && Boolean(document.querySelector(".webb-surface"))');
@@ -150,6 +208,7 @@ async function run() {
     await waitFor('Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
     assert.equal(await evaluate('new URLSearchParams(location.search).get("room")'), 'exploration');
     await waitFor('document.querySelector(".webb-point[aria-pressed=true]")?.textContent === "3"');
+    await waitFor('performance.getEntriesByName(document.querySelector(".webb-surface img").currentSrc).length > 0');
     await transfers('Cold direct Webb exhibit');
 
     await click('.museum-bar nav a','Traversée');
@@ -163,22 +222,26 @@ async function run() {
     await shot('09-timeline-webb');
     await evaluate('document.querySelector(".era-stops li:last-child a").click()');
     await waitFor('Boolean(document.querySelector(".era-fiction"))');
+    await waitFor('Boolean(document.querySelector(".museum-art-atlas img")?.naturalWidth)');
     await shot('10-timeline-2046');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
-    await evaluate('document.querySelector(".era-controls button:first-child").click()');
-    await waitFor('document.querySelector(".era-year")?.textContent !== "2046"');
+    await evaluate('Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})))');
+    const idleFrames = await evaluate(`(${frameSample})(false)`);
+    const activeFrames = [];
+    for (const direction of ['backward', 'forward', 'backward']) {
+      activeFrames.push(await evaluate(`(${frameSample})(true)`));
+      await waitFor(`document.querySelector('.era-scene').dataset.direction === '${direction}'`);
+    }
+    assert.equal(await evaluate('document.querySelector(".era-scene").dataset.direction'), 'backward');
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".era-year")).animationName'), 'year-reveal');
-    const frameMs = await evaluate(`new Promise(resolve => {
-      const frames = [];
-      function sample(time) {
-        frames.push(time);
-        if (frames.length < 16) requestAnimationFrame(sample);
-        else resolve(Math.round((frames.at(-1) - frames[0]) / (frames.length - 1) * 10) / 10);
-      }
-      requestAnimationFrame(sample);
-    })`);
-    console.log('Headless timeline frame interval (mean, ms): ' + frameMs);
+    if (['1', 'timeline'].includes(process.env.HORIZON_MOTION_PREVIEW)) {
+      await captureMotion('timeline-motion', '.era-scene', `document.querySelector('.era-controls button:last-child').click()`, 340);
+    }
+
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
+    await waitFor('matchMedia("(prefers-reduced-motion: reduce)").matches');
+    const reducedFrames = await evaluate(`(${frameSample})(true)`);
+    console.log('Headless timeline cadence (ms):', JSON.stringify({ idle: idleFrames, active: activeFrames, reducedNavigation: reducedFrames }));
     for (const room of ['health','computing','sustainability','future']) {
       await command('Page.navigate', {url:origin+'/?room='+room});
       await waitFor(`location.search === '?room=${room}' && Boolean(document.querySelector('.room-interaction'))`);
@@ -199,19 +262,44 @@ async function run() {
     await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 840, mobile: true, deviceScaleFactor: 1 });
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     await shot('12-map-mobile');
+    assert.equal(await evaluate(`(() => {
+      const header = document.querySelector('.museum-bar').getBoundingClientRect();
+      const nav = document.querySelector('.museum-bar nav');
+      return nav.getBoundingClientRect().width >= header.width - 1 &&
+        [...nav.querySelectorAll('a')].every(link => {
+          const bounds = link.getBoundingClientRect();
+          return bounds.height >= 44 && bounds.width >= 44 && link.scrollWidth <= bounds.width + 1;
+        });
+    })()`), true);
     await evaluate('document.querySelector(".floor-room:nth-of-type(5)").click()');
     await waitFor('document.activeElement.matches(".map-preview") && document.querySelector(".map-preview h2").textContent.includes("gardiens")');
     await command('Page.navigate', { url: origin + '/?exhibit=webb' });
     await waitFor('Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     await shot('13-webb-mobile');
+    assert.equal(await evaluate('document.querySelectorAll(".exhibit-view .museum-breadcrumb a").length'), 1);
 
     await evaluate('document.querySelector(".brand").click()');
     await waitFor('Boolean(document.querySelector(".museum-entrance").checkVisibility())');
+    await shot('25-homepage-mobile');
+    await evaluate('document.querySelector(".portal-equivalent").click()');
+    await waitFor('document.querySelector(".era-year")?.textContent === "2006"');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+    await shot('26-timeline-mobile');
+    await evaluate('history.back()');
+    await waitFor('document.querySelector(".museum-entrance").checkVisibility()');
+
     await evaluate('document.querySelector(".hero-actions button").click()');
     await waitFor('document.activeElement.id === "namib"');
     await evaluate('document.querySelector(".mission-choices button").click()');
     await evaluate('document.querySelector("#namib .mission-next").click()');
+    await waitFor('Boolean(document.querySelector("#surf .field-cover img")?.naturalWidth)');
+    assert.equal(await evaluate(`(() => {
+      const visual = document.querySelector('#surf .field-cover');
+      const link = visual.querySelector('figcaption a');
+      return link.getBoundingClientRect().bottom <= visual.getBoundingClientRect().bottom;
+    })()`), true);
+    await shotAt('24-surf-credit-mobile','#surf');
     await click('#surf button', 'Utiliser l’observation fictive');
     await evaluate('document.querySelector("#surf .mission-next").click()');
     await waitFor('document.activeElement.id === "oceanguard"');
@@ -256,8 +344,11 @@ async function run() {
       return (await blob.text()).includes('"Biarritz"');
     })()`), true);
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
-    await shotAt('16-namib-workshop','#namib');
-    await shotAt('17-surf-notebook','#surf');
+    for (const [name, id] of [['16-namib-workshop', 'namib'], ['17-surf-notebook', 'surf']]) {
+      await evaluate(`document.querySelector('#${id}').scrollIntoView({ behavior:'instant' })`);
+      await waitFor(`Boolean(document.querySelector('#${id} .field-cover img')?.naturalWidth)`);
+      await shotAt(name, '#' + id);
+    }
     await click('.museum-entry-links a','Maquette 3D');
     await waitFor('location.hash === "#maquette"');
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -312,5 +403,5 @@ async function run() {
     backend.kill();
   }
 }
-const watchdog = setTimeout(() => process.exit(1), 110000);
+const watchdog = setTimeout(() => process.exit(1), 210000);
 run().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

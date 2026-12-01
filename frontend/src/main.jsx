@@ -209,19 +209,19 @@ function App() {
         {route.page === 'passport' && <div className="museum-passport">{passportView}</div>}
         <div hidden={!atHome}>
           <section className="hero museum-entrance" aria-labelledby="hero-title">
-            <EntranceDepth />
+            <EntranceDepth navigate={navigate} />
             <div className="wrap"><p className="eyebrow">Horizon 2046 · Musée des réussites humaines</p>
               <h1 id="hero-title" tabIndex="-1">De retour<br />du <em>futur.</em></h1>
               <p className="lede">Traversez les découvertes de 2006 à 2046. Entrez dans les salles du musée ou reprenez votre mission pour décider de ce que le futur atlas publiera.</p>
               <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5">
                 <button type="button" className="primary" onClick={() => mission.visit(mission.state.stage)}>{missionLabel}</button>
                 <MuseumLink route={{ page: 'map' }} navigate={navigate} className="outline-link">Explorer le musée</MuseumLink>
+                <MuseumLink route={{ page: 'timeline' }} navigate={navigate} className="outline-link portal-equivalent">Traverser le temps</MuseumLink>
               </div>
             </div>
             <p className="image-credit"><a href="https://esawebb.org/images/weic2205a/">Nébuleuse de la Carène</a> · NASA, ESA, CSA, and STScI</p>
           </section>
           <div className="wrap museum-entry-links">
-            <MuseumLink route={{ page: 'timeline' }} navigate={navigate}>Traverser le temps</MuseumLink>
             <MuseumLink href="/#ateliers" navigate={navigate}>Ateliers historiques</MuseumLink>
             <MuseumLink href="/#maquette" navigate={navigate}>Maquette 3D</MuseumLink>
             {lastVisit && <MuseumLink href={lastVisit} navigate={navigate}>Reprendre ma visite</MuseumLink>}

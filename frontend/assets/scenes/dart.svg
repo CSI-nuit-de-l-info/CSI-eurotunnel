@@ -1,0 +1,38 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="space" x2="1" y2="1"><stop stop-color="#101a2e"/><stop offset="1" stop-color="#24243e"/></linearGradient>
+    <radialGradient id="rock" cx=".26" cy=".2" r=".88"><stop stop-color="#e4c6a0"/><stop offset=".43" stop-color="#8c7e7a"/><stop offset=".78" stop-color="#4e4b58"/><stop offset="1" stop-color="#272839"/></radialGradient>
+    <linearGradient id="solar" x2="0" y2="1"><stop stop-color="#455ca0"/><stop offset="1" stop-color="#161f42"/></linearGradient>
+    <pattern id="stars" width="137" height="99" patternUnits="userSpaceOnUse"><path fill="#dce5ff" opacity=".47" d="M18 8h1v1h-1zM64 36h2v2h-2zM112 80h1v2h-1zM35 72h1v1h-1zM125 21h1v1h-1z"/></pattern>
+    <pattern id="cell" width="21" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h21v12H0z" fill="none" stroke="#8caaeb" stroke-width="1" opacity=".54"/></pattern>
+    <path id="shape" d="m-171 40 10-49 26-40 18-35 32-22 39-27 51-5 34 13 38 18 43 29 34 14 31 49 10 47-16 50-34 39-49 18-48 10-28 16-54-7-37-18-41-10-38-38Z"/>
+    <g id="asteroid">
+      <use href="#shape" fill="url(#rock)"/>
+      <path d="m-171 40 52-36 54 12 32-71 49 40 46-8 24 50 72-24 37 29-16 50-34 39-76 24-49 10-70-19-32-39-56 6Z" fill="#242434" opacity=".32"/>
+      <path d="m-134-48 51-58 74-20 36 31-62 17-31 46-49 16Zm186 0 30-29 38 40 36 11-40 19-38-14ZM-66 40l38-20 59 21-17 34-41 12-35-6Z" fill="#f1cba0" opacity=".26"/>
+      <g fill="#333342" stroke="#c8ab97" stroke-width="2" opacity=".62">
+        <ellipse cx="-94" cy="-53" rx="19" ry="11" transform="rotate(-19 -94 -53)"/>
+        <ellipse cx="13" cy="-77" rx="25" ry="14" transform="rotate(18 13 -77)"/>
+        <ellipse cx="81" cy="28" rx="35" ry="19" transform="rotate(-23 81 28)"/>
+        <ellipse cx="-38" cy="80" rx="26" ry="14"/><ellipse cx="130" cy="60" rx="15" ry="9"/>
+        <ellipse cx="-118" cy="47" rx="13" ry="9"/><ellipse cx="8" cy="9" rx="11" ry="8"/>
+      </g>
+      <path d="m-137-32 8 5 9-8m99-64 6-4 9 4m-66 77 16 2 4-7m91 86 12-3m58-96 22 7m-187 125 10 3" fill="none" stroke="#dac3b2" stroke-width="3" opacity=".67"/>
+    </g>
+  </defs>
+  <path d="M0 0h1200v680H0Z" fill="url(#space)"/><path d="M0 0h1200v680H0Z" fill="url(#stars)"/>
+  <ellipse cx="907" cy="280" rx="255" ry="120" transform="rotate(-24 907 280)" fill="none" stroke="#92aacb" stroke-opacity=".38" stroke-dasharray="5 10"/>
+  <use href="#asteroid" transform="translate(1035 220) rotate(-15) scale(.96)"/>
+  <use href="#asteroid" transform="translate(788 291) rotate(18) scale(.51)"/>
+  <path d="M417 497Q611 354 738 311" stroke="#eebd93" stroke-width="2" stroke-dasharray="4 8" opacity=".81" fill="none"/>
+  <circle cx="739" cy="311" r="8" fill="none" stroke="#f6dcae"/>
+  <g transform="translate(584 393) rotate(-22) skewX(-14)">
+    <path d="M-196-14H-29v50h-167zM30-14h167v50H30z" fill="url(#solar)" stroke="#a1c0f5" stroke-width="2"/>
+    <path d="M-196-14H-29v50h-167zM30-14h167v50H30z" fill="url(#cell)"/>
+    <path d="M-29 3h58v18h-58z" fill="#8a7773"/>
+    <path d="m-34-23 28-13 43 12-18 19-53 8Z" fill="#ffe1a1"/>
+    <path d="m-34-23 53 18v38l-53-17Z" fill="#bc7c49"/><path d="m19-5 18-19v35L19 33Z" fill="#7d5247"/>
+    <ellipse cx="3" cy="-33" rx="17" ry="9" fill="#d3dbeb" stroke="#7f93af" stroke-width="2"/>
+    <path d="M3-33 9-53m-23 35 16 5m-21 4 10 3" stroke="#fff4d7" stroke-width="2"/>
+  </g>
+</svg>

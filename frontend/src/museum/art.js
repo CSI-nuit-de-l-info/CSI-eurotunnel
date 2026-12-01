@@ -1,6 +1,19 @@
 import carina from '../../assets/carina-gallery.webp';
 import pluto from '../../assets/pluto.jpg';
 import coast from '../../assets/arcachon.jpg';
+import atlas from '../../assets/scenes/atlas.svg?no-inline';
+import cooling from '../../assets/scenes/cooling.svg?no-inline';
+import dart from '../../assets/scenes/dart.svg?no-inline';
+import desert from '../../assets/scenes/namib.svg?no-inline';
+import refuge from '../../assets/scenes/refuge.svg?no-inline';
+
+export const conceptualScenes = {
+  atlas: { src: atlas, alt: 'Maquette isométrique d’un littoral fictif, avec trois bouées, des bâtiments et des lignes de profondeur' },
+  cooling: { src: cooling, alt: 'Installation fictive de rafraîchissement collectif, avec toit solaire, bassin et arbres dans un îlot urbain' },
+  dart: { src: dart, alt: 'Vue d’artiste de la sonde DART et de ses panneaux solaires en approche de Dimorphos devant Didymos, sans respect des échelles' },
+  desert: { src: desert, alt: 'Reconstitution conceptuelle d’un véhicule d’expédition dans les dunes du Namib au crépuscule' },
+  refuge: { src: refuge, alt: 'Refuge de montagne fictif et trois balises radio reliées à travers le relief' },
+};
 
 export const art = {
   carina: {
@@ -34,7 +47,7 @@ export const exhibitsGuide = {
   namib: { art: 'desert', milestone: 'Seul dans le Namib', why: 'Le défi historique confronte le visiteur à une information ancienne au moment de prendre une décision.', next: 'rivage', legacy: 'Au littoral aussi, la date d’un relevé change ce que l’on peut en dire.' },
   surf: { art: 'coast', milestone: 'Observer le littoral', why: 'Un carnet structuré permet de distinguer une observation, sa date et le temps passé dans l’eau.', next: 'rivage', legacy: 'Dans un atlas fictif, comment publier ce que l’on observe sans surinterpréter ?' },
   webb: { art: 'carina', milestone: 'La Carène dans l’infrarouge', why: 'La caméra NIRCam permet de voir des étoiles que la poussière masquait dans certaines observations.', next: 'rivage', legacy: 'Passer de l’instrument à la preuve, du télescope aux relevés d’une bouée.' },
-  dart: { art: 'orbit', milestone: 'Une orbite modifiée', why: 'Une mesure suivie dans le temps permet de vérifier l’effet d’un impact délibéré.', next: 'webb', legacy: 'Comparer deux manières de rendre une mesure interprétable.' },
+  dart: { art: 'dart', milestone: 'Une orbite modifiée', why: 'Une mesure suivie dans le temps permet de vérifier l’effet d’un impact délibéré.', next: 'webb', legacy: 'Comparer deux manières de rendre une mesure interprétable.' },
   refuges: { art: 'refuge', milestone: 'Les balises des refuges', why: 'Ce récit imagine la circulation d’un bulletin lorsque le réseau n’est pas disponible.', next: 'namib', legacy: 'Le cockpit du Namib aborde déjà le problème de la liaison perdue.' },
   froid: { art: 'cooling', milestone: 'Le froid partagé', why: 'Ce récit explore l’entretien collectif des équipements pendant les épisodes chauds.', next: 'kigali', legacy: 'Retrouver dans l’accord de Kigali un point de départ historique.' },
   rivage: { art: 'atlas', milestone: 'Les sentinelles du rivage', why: 'Cet atlas fictif fait dialoguer observations locales, relevés et prélèvements.', next: 'surf', legacy: 'Revenir au carnet de terrain qui inspire cette enquête.' },

@@ -84,6 +84,8 @@ Utiliser les commandes du navigateur Précédent/Suivant et recharger une URL po
 
 Le test mesure les transferts Chrome sans cache pour les deux entrées et vérifie le chargement différé de Three.js.
 
+Le portail lumineux et le lien **Traverser le temps** ouvrent la même frise. Les flèches de la frise restent utilisables pendant le changement de scène. La préférence système de réduction des animations désactive le déplacement du portail et les transitions. Pour capturer les animations dans Chrome, définir `$env:HORIZON_MOTION_PREVIEW = '1'` avant la commande de test.
+
 ### Inventaire des images
 
 | Fichier | Source et usage |
@@ -91,6 +93,7 @@ Le test mesure les transferts Chrome sans cache pour les deux entrées et vérif
 | `frontend/assets/carina.jpg`, `carina-gallery.webp` | [NIRCam Image of the “Cosmic Cliffs” in Carina](https://esawebb.org/images/weic2205a/), NASA, ESA, CSA, and STScI. [Conditions ESA/Webb](https://esawebb.org/copyright/). La variante WebP a été redimensionnée et recompressée pour l’accueil et la galerie. Les annotations utilisent l’image JPEG existante. |
 | `frontend/assets/pluto.jpg` | [Pluto Dazzles in False Color](https://science.nasa.gov/resource/pluto-dazzles-in-false-color/), NASA/JHUAPL/SwRI. Image de 2015 montrée en regard du lancement de 2006, avec les deux dates distinguées. |
 | `frontend/assets/arcachon.jpg` | [A Morphing Monument of Sand](https://science.nasa.gov/earth/earth-observatory/a-morphing-monument-of-sand-154130/), NASA Earth Observatory / Wanmei Liang, données Landsat de l’USGS. Image de contexte de 2024, redimensionnée et recompressée. Elle ne représente ni la plage fictive ni la mission de 2020. |
+| `frontend/assets/scenes/*.svg` | Cinq illustrations originales du projet pour DART, le Namib, l’atlas du littoral, le froid partagé et les balises des refuges. La vue d’artiste de DART indique que les échelles ne sont pas respectées. |
 | Plan, schémas, icônes des salles et icône d’onglet | SVG originaux du projet. Les schémas sont identifiés comme illustrations conceptuelles. |
 
 Les images NASA sont utilisées à des fins pédagogiques selon les [directives de réutilisation NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/), avec les crédits indiqués et sans affiliation ni approbation suggérée. Toutes les images affichées dans le parcours sont servies localement.

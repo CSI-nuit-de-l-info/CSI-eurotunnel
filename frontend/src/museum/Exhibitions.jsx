@@ -22,22 +22,28 @@ function CuratorialConnection({ exhibit, exhibits, back, navigate }) {
 export function TimeJourney({ route, navigate, exhibits }) {
   const { current, before, after } = adjacent(exhibits, route.id);
   const step = id => ({ page: 'timeline', id });
-  const previous = useRef(current.year);
-  const direction = current.year < previous.current ? "-14px" : "14px";
-  useEffect(() => { previous.current = current.year; }, [current.year]);
+  const index = exhibits.indexOf(current);
+  const previous = useRef({ index, direction: 'forward' });
+  const direction = index === previous.current.index
+    ? previous.current.direction
+    : index < previous.current.index ? 'backward' : 'forward';
+  useEffect(() => { previous.current = { index, direction }; }, [index, direction]);
   const guide = exhibitsGuide[current.id];
   return <section className="wrap museum-section" id="chronologie">
     <header className="museum-heading"><p className="eyebrow">2006 — 2046</p><h1>Traverser le temps</h1></header>
     <div className="era-controls">
-      <button type="button" aria-disabled={!before} onClick={() => before && navigate(routeHref(step(before.id)), { keepPosition: true })}>Précédent</button>
-      <span>{exhibits.indexOf(current) + 1} / {exhibits.length} escales</span>
-      <button type="button" aria-disabled={!after} onClick={() => after && navigate(routeHref(step(after.id)), { keepPosition: true })}>Suivant</button>
+      <button type="button" aria-disabled={!before} onClick={() => before && navigate(routeHref(step(before.id)), { keepPosition: true })}><span aria-hidden="true">← </span>Précédent</button>
+      <span>{index + 1} / {exhibits.length} escales</span>
+      <button type="button" aria-disabled={!after} onClick={() => after && navigate(routeHref(step(after.id)), { keepPosition: true })}>Suivant<span aria-hidden="true"> →</span></button>
     </div>
     <p className="sr" role="status">{current.year} · {labels[current.kind]} · {current.title}</p>
-    <article key={current.id} className={'era-scene era-' + current.kind} style={{ '--era-direction': direction }}>
-      <Artwork name={guide?.art} />
-      <div className="era-copy">
+    <article key={current.id} className={'era-scene era-' + current.kind} data-direction={direction}>
+      <div className="era-visual">
+        <Artwork name={guide?.art} />
         <p className="era-year">{current.year}</p>
+        <div className="era-warp" aria-hidden="true" />
+      </div>
+      <div className="era-copy">
         <p className="eyebrow">{labels[current.kind]} · {current.topic}</p>
         <h2>{guide?.milestone ?? current.title}</h2><p>{current.summary}</p>
         <p className="era-why">{guide?.why ?? current.impact}</p>
@@ -111,7 +117,7 @@ export function ExhibitView({ route, navigate, exhibits }) {
   return <article key={exhibit.id} className={'wrap museum-section exhibit-view exhibit-' + exhibit.kind}>
     <div className="museum-breadcrumb">
       <MuseumLink route={back} navigate={navigate}>{displayBack[back.page]}</MuseumLink>
-      <MuseumLink route={{ page: 'map' }} navigate={navigate}>Plan du musée</MuseumLink>
+      {back.page !== 'map' && <MuseumLink route={{ page: 'map' }} navigate={navigate}>Plan du musée</MuseumLink>}
     </div>
     <header className="museum-heading"><p className="eyebrow">{exhibit.year} · {labels[exhibit.kind]} · {exhibit.topic}</p>
       <h1>{exhibit.title}</h1><p>{exhibit.summary}</p></header>

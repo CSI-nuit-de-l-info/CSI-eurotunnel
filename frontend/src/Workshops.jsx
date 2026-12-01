@@ -25,10 +25,10 @@ export function Expedition({ children }) {
   }, [guided]);
   const current = scenarios[scenario];
   return <article className="panel expedition-workshop" id="namib" tabIndex="-1" data-scenario={scenario}>
-    <div className="field-cover"><Artwork name="desert" /><div className="field-cover-copy">
+    <Artwork name="desert" deferImage className="field-cover"><div className="field-cover-copy">
     <p className="eyebrow">2018 · Exploration</p><h3>Cockpit du Namib</h3>
     <p>Préparez une sortie dans le Namib et interprétez les signaux avant de partir. Cet exercice est une simulation pédagogique.</p>
-    </div></div>
+    </div></Artwork>
     <div className="scenario-buttons mt-4 flex flex-wrap gap-2" role="group" aria-label="Scénarios simulés">
       {Object.entries(scenarios).map(([id, item]) => <button type="button" key={id} aria-pressed={scenario === id} onClick={() => setScenario(id)}>{item.label}</button>)}
     </div>
@@ -97,10 +97,10 @@ export function Surf({ children, onSelectObservation, selectedObservation }) {
   const minutes = shown.reduce((sum, entry) => sum + entry.duration, 0);
   const spots = [...new Set(entries.map(entry => entry.spot))];
   return <article className="panel surf-workshop" id="surf" tabIndex="-1">
-    <div className="field-cover"><Artwork name="coast" loading="lazy" /><div className="field-cover-copy">
+    <Artwork name="coast" deferImage className="field-cover"><div className="field-cover-copy">
     <p className="eyebrow">2020 · Océans</p><h3>Carnet de surf</h3>
     <p>Consignez le temps passé dans l’eau et vos observations. Le carnet reste dans ce navigateur.</p>
-    </div></div>
+    </div></Artwork>
     <form className="field-entry" onSubmit={submit}>
       <label htmlFor="spot">Ville et spot</label><input id="spot" name="spot" required maxLength="100" placeholder="Biarritz · Côte des Basques" />
       <div className="grid gap-2.5 min-[381px]:grid-cols-2"><div><label htmlFor="date">Date</label><input id="date" name="date" type="date" defaultValue={localDate()} max={localDate()} required /></div>

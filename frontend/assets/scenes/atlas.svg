@@ -1,0 +1,29 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680">
+  <defs>
+    <linearGradient id="room" x2=".8" y2="1"><stop stop-color="#101a2e"/><stop offset=".65" stop-color="#2d3654"/><stop offset="1" stop-color="#463754"/></linearGradient>
+    <linearGradient id="ocean" x2=".5" y2="1"><stop stop-color="#8abfb4"/><stop offset=".31" stop-color="#409fa6"/><stop offset="1" stop-color="#274e79"/></linearGradient>
+    <linearGradient id="land" x2=".4" y2="1"><stop stop-color="#a5b987"/><stop offset="1" stop-color="#575d6c"/></linearGradient>
+    <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M45 0H0v45" fill="none" stroke="#a9c4e3" stroke-opacity=".12"/></pattern>
+    <g id="house"><path d="m0 0 16-9 19 9-15 10Z" fill="#c2d6bd"/><path d="m0 0 20 10v19L0 18Z" fill="#658f8f"/><path d="m20 10 15-10v19L20 29Z" fill="#456876"/><path d="m4 8 10 5v6L4 14Z" fill="#ecd8a2"/></g>
+    <g id="buoy"><ellipse cy="5" rx="15" ry="6" fill="#24465a"/><path d="M-9 0 0-22 9 0 0 6Z" fill="#ffc67c" stroke="#fff0b7"/><path d="M0-22v-11" stroke="#fff0b7"/><circle cy="-35" r="3" fill="#fff2c8"/></g>
+  </defs>
+  <path fill="url(#room)" d="M0 0h1200v680H0Z"/><path d="M0 340h1200v340H0Z" fill="url(#grid)"/>
+  <path d="m334 400 424-246 463 230-28 108-415 177-444-216Z" fill="#151e35" opacity=".7"/>
+  <path d="m291 365 422-239 487 220-423 241Z" fill="url(#ocean)" stroke="#88caca" stroke-width="2"/>
+  <path d="m291 365 486 222v37L291 400Z" fill="#223958"/><path d="m777 587 423-241v36L777 624Z" fill="#1a2e4a"/>
+  <path d="m291 365 423-239 185 84-59 23-22 22-63 14-24 38-57 10-25 36-75 8-34 23-40 76Z" fill="url(#land)" stroke="#d7d7aa" stroke-width="4"/>
+  <path d="m481 437 43-71 41-25 60-12 42-39 50-8 35-43 60-16 38-24" fill="none" stroke="#d0c2a1" stroke-width="3" opacity=".85"/>
+  <g fill="none" stroke="#b5e8e4" opacity=".56">
+    <path d="m521 455 27-52 44-22 66-10 25-28 66-15 25-36 61-17 25-24 74-29"/>
+    <path d="m568 478 25-52 42-21 70-12 24-27 66-17 23-34 61-15 43-27 64-21"/>
+    <path d="m615 499 20-35 45-29 72-16 31-27 61-14 29-36 58-20 42-31 62-20"/>
+    <path d="m693 538 44-40 62-27 20-22 72-30 40-41 61-32 79-25"/>
+  </g>
+  <g stroke="#f8dd9f" stroke-width="1.5" fill="none" stroke-dasharray="4 6">
+    <path d="m651 342 80 51 139-37 105 52m-244-15 45 93m94-130 41-77"/>
+    <ellipse cx="731" cy="403" rx="32" ry="14"/><ellipse cx="870" cy="366" rx="32" ry="14"/><ellipse cx="776" cy="496" rx="32" ry="14"/>
+  </g>
+  <use href="#buoy" transform="translate(731 393)"/><use href="#buoy" transform="translate(870 356)"/><use href="#buoy" transform="translate(776 486)"/>
+  <use href="#house" transform="translate(613 293)"/><use href="#house" transform="translate(645 273) scale(.9)"/><use href="#house" transform="translate(679 244) scale(.72)"/>
+  <g fill="none" stroke="#aee4e0" opacity=".61"><path d="M972 172h147m-147 15h101m-101 15h77M375 524h95l39 21m436-106 45 28h155"/><circle cx="968" cy="172" r="4"/><circle cx="945" cy="439" r="4"/></g>
+</svg>
