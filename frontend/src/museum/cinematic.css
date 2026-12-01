@@ -1,0 +1,33 @@
+:root { --motion-quick: 150ms; --motion-scene: 340ms; --motion-ease: cubic-bezier(.22,.7,.22,1); }
+.museum-bar,.museum-entrance .wrap,.museum-entry-links,.museum-section,.passport,.workshops .wrap,.coast-section .wrap,.investigation .wrap { width:min(100% - clamp(2rem,7vw,9rem), 96rem); margin-inline:auto; }
+.museum-bar { padding-inline:0; }
+.museum-entrance { min-height:clamp(31rem, 73svh, 52rem); overflow:hidden; --px:0px; --py:0px; }
+.museum-entrance .wrap { padding-block:clamp(2.4rem,7vw,7rem); }
+.museum-entrance h1 { font-size:clamp(3.5rem,9vw,9.8rem); }
+.museum-entrance .hero-sky { inset:-2%; transform:translate(calc(var(--px)*-.45),calc(var(--py)*-.45)); animation:none; }
+.entrance-portal { position:absolute; z-index:-1; height:min(58vw, 38rem); aspect-ratio:1; inset-inline-end:8%; top:50%; transform:translate(var(--px),calc(-50% + var(--py))); opacity:.7; pointer-events:none; }
+.entrance-portal svg { display:block; width:100%; height:100%; }
+.museum-entry-links { justify-content:space-between; }
+.era-scene { grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); }
+.era-scene .museum-art { min-height:clamp(24rem,38vw,38rem); }
+.era-fiction .era-copy { background:color-mix(in srgb,var(--surface) 87%, #8c72c4); }
+@media (prefers-reduced-motion:no-preference) {
+  .entrance-portal,.museum-entrance .hero-sky { transition:transform var(--motion-scene) var(--motion-ease); }
+  .era-scene { animation:gallery-reveal var(--motion-scene) var(--motion-ease) both; }
+  .era-year { animation:year-reveal var(--motion-scene) var(--motion-ease) both; }
+  .room-arrival,.exhibit-view,.museum-map-layout,.decision-feedback { animation:gallery-reveal var(--motion-scene) var(--motion-ease) both; }
+  .floor-room,.webb-point,.component-option { transition:background-color var(--motion-quick) var(--motion-ease), box-shadow var(--motion-quick) var(--motion-ease); }
+}
+@keyframes gallery-reveal { from { opacity:.65; } to { opacity:1; } }
+@keyframes year-reveal { from { opacity:.5; transform:translateX(var(--era-direction,10px)); } to { opacity:1; transform:none; } }
+@media(max-width:620px) {
+  .museum-entrance { min-height:31rem; }
+  .museum-entrance h1 { font-size:clamp(3.2rem,15vw,5rem); }
+  .entrance-portal { inset-inline-end:-20%; height:78vw; opacity:.38; }
+  .era-scene { grid-template-columns:1fr; }
+  .era-scene .museum-art { min-height:0; }
+}
+
+.entrance-pointer { position:absolute; inset:0; z-index:0; }
+.museum-entrance > .wrap,.museum-entrance > .image-credit { position:relative; z-index:1; }
+.museum-entrance > .image-credit { position:absolute; }

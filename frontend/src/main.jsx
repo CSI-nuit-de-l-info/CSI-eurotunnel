@@ -17,6 +17,8 @@ import { ExhibitView, MuseumRoom, TimeJourney } from './museum/Exhibitions.jsx';
 import { useMuseumNavigation } from './museum/useMuseumNavigation.js';
 import '../styles.css';
 import './museum/museum.css';
+import './museum/cinematic.css';
+import { EntranceDepth } from './museum/EntranceDepth.jsx';
 
 const filters = [['all', 'Toutes les salles'], ['archive', 'Archives'], ['challenge', 'Défis'], ['fiction', 'Fictions']];
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
@@ -207,7 +209,7 @@ function App() {
         {route.page === 'passport' && <div className="museum-passport">{passportView}</div>}
         <div hidden={!atHome}>
           <section className="hero museum-entrance" aria-labelledby="hero-title">
-            <div className="hero-sky" aria-hidden="true"></div>
+            <EntranceDepth />
             <div className="wrap"><p className="eyebrow">Horizon 2046 · Musée des réussites humaines</p>
               <h1 id="hero-title" tabIndex="-1">De retour<br />du <em>futur.</em></h1>
               <p className="lede">Traversez les découvertes de 2006 à 2046. Entrez dans les salles du musée ou reprenez votre mission pour décider de ce que le futur atlas publiera.</p>
@@ -220,8 +222,6 @@ function App() {
           </section>
           <div className="wrap museum-entry-links">
             <MuseumLink route={{ page: 'timeline' }} navigate={navigate}>Traverser le temps</MuseumLink>
-            <MuseumLink route={{ page: 'catalogue' }} navigate={navigate}>Rechercher une exposition</MuseumLink>
-            <MuseumLink route={{ page: 'passport' }} navigate={navigate}>Voir mon passeport</MuseumLink>
             <MuseumLink href="/#ateliers" navigate={navigate}>Ateliers historiques</MuseumLink>
             <MuseumLink href="/#maquette" navigate={navigate}>Maquette 3D</MuseumLink>
             {lastVisit && <MuseumLink href={lastVisit} navigate={navigate}>Reprendre ma visite</MuseumLink>}
