@@ -1,0 +1,37 @@
+import carina from '../../assets/carina-gallery.webp';
+import pluto from '../../assets/pluto.jpg';
+import coast from '../../assets/arcachon.jpg';
+
+export const art = {
+  carina: {
+    src: carina, alt: 'Crête de gaz orangée sur un fond étoilé bleu, dans la nébuleuse de la Carène',
+    caption: 'Falaises cosmiques, NGC 3324 · Webb / NIRCam, 2022',
+    credit: 'NASA, ESA, CSA, and STScI', url: 'https://esawebb.org/images/weic2205a/',
+  },
+  pluto: {
+    src: pluto, alt: 'Disque de Pluton, dont la plaine claire en forme de cœur se détache en fausses couleurs',
+    caption: 'Pluton en fausses couleurs · New Horizons, 2015',
+    credit: 'NASA/JHUAPL/SwRI', url: 'https://science.nasa.gov/resource/pluto-dazzles-in-false-color/',
+  },
+  coast: {
+    src: coast, alt: 'Vue Landsat de l’entrée du bassin d’Arcachon, avec bancs de sable et dune côtière',
+    caption: 'Bassin d’Arcachon · Landsat 8, 2024 · image de contexte',
+    credit: 'NASA Earth Observatory / Wanmei Liang, données Landsat de l’USGS',
+    url: 'https://science.nasa.gov/earth/earth-observatory/a-morphing-monument-of-sand-154130/',
+  },
+};
+
+export const labels = { archive: 'Archive documentée', challenge: 'Défi historique', fiction: 'Fiction prospective' };
+
+export const exhibitsGuide = {
+  pluton: { art: 'pluto', milestone: 'Cap sur Pluton', why: 'Le survol a permis de comparer des paysages et des glaces à la surface de Pluton.', next: 'webb', legacy: 'Deux instruments, deux façons d’observer des mondes lointains.' },
+  ligo: { art: 'signal', milestone: 'Un signal gravitationnel', why: 'Un signal mesuré par deux détecteurs ouvre une autre manière d’étudier l’Univers.', next: 'namib', legacy: 'Que vaut un signal sans indication de son origine ?' },
+  kigali: { art: 'climate', milestone: 'L’accord de Kigali', why: 'Un accord international prévoit une baisse progressive des hydrofluorocarbures.', next: 'froid', legacy: 'Imaginer le refroidissement de quartiers dans un futur plus chaud.' },
+  namib: { art: 'desert', milestone: 'Seul dans le Namib', why: 'Le défi historique confronte le visiteur à une information ancienne au moment de prendre une décision.', next: 'rivage', legacy: 'Au littoral aussi, la date d’un relevé change ce que l’on peut en dire.' },
+  surf: { art: 'coast', milestone: 'Observer le littoral', why: 'Un carnet structuré permet de distinguer une observation, sa date et le temps passé dans l’eau.', next: 'rivage', legacy: 'Dans un atlas fictif, comment publier ce que l’on observe sans surinterpréter ?' },
+  webb: { art: 'carina', milestone: 'La Carène dans l’infrarouge', why: 'La caméra NIRCam permet de voir des étoiles que la poussière masquait dans certaines observations.', next: 'rivage', legacy: 'Passer de l’instrument à la preuve, du télescope aux relevés d’une bouée.' },
+  dart: { art: 'orbit', milestone: 'Une orbite modifiée', why: 'Une mesure suivie dans le temps permet de vérifier l’effet d’un impact délibéré.', next: 'webb', legacy: 'Comparer deux manières de rendre une mesure interprétable.' },
+  refuges: { art: 'desert', milestone: 'Les balises des refuges', why: 'Ce récit imagine la circulation d’un bulletin lorsque le réseau n’est pas disponible.', next: 'namib', legacy: 'Le cockpit du Namib aborde déjà le problème de la liaison perdue.' },
+  froid: { art: 'climate', milestone: 'Le froid partagé', why: 'Ce récit explore l’entretien collectif des équipements pendant les épisodes chauds.', next: 'kigali', legacy: 'Retrouver dans l’accord de Kigali un point de départ historique.' },
+  rivage: { art: 'coast', milestone: 'Les sentinelles du rivage', why: 'Cet atlas fictif fait dialoguer observations locales, relevés et prélèvements.', next: 'surf', legacy: 'Revenir au carnet de terrain qui inspire cette enquête.' },
+};

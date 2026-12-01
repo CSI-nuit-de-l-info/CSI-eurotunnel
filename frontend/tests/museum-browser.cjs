@@ -1,0 +1,272 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { mkdtempSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { resolve } = require('node:path');
+const { writeFileSync } = require('node:fs');
+
+process.chdir(resolve(__dirname, '../..'));
+const python = process.env.HORIZON_PYTHON ?? join(process.cwd(), '.venv', 'Scripts', 'python.exe');
+const chromePath = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+
+async function run() {
+  const profile = mkdtempSync(join(tmpdir(), 'horizon-qa-'));
+  const origin = 'http://127.0.0.1:8895';
+  const backend = spawn(python, ['-B', join('backend', 'manage.py'), 'runserver', '127.0.0.1:8895', '--noreload'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+  backend.stderr.on('data', detail => process.stderr.write(detail));
+  let ready = false;
+  for (let i = 0; i < 70 && !ready; i++) {
+    try { ready = (await fetch(origin + '/api/exhibits/')).ok; } catch {}
+    if (!ready) await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  if (!ready) { backend.kill(); throw new Error('Django did not start'); }
+  const chrome = spawn(chromePath, [
+    '--headless', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-first-run', '--remote-debugging-port=0',
+    '--user-data-dir=' + profile, origin
+  ], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+  let socket;
+  try {
+    const port = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Chrome did not start')), 10000);
+      chrome.on('error', reject);
+      chrome.stderr.on('data', chunk => {
+        const match = String(chunk).match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/);
+        if (match) { clearTimeout(timeout); resolve(match[1]); }
+      });
+    });
+    const targets = await (await fetch('http://localhost:' + port + '/json/list')).json();
+    socket = new WebSocket(targets.find(target => target.type === 'page').webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      socket.addEventListener('open', resolve, { once: true });
+      socket.addEventListener('error', reject, { once: true });
+    });
+    let id = 0;
+    function command(method, params) {
+      return new Promise(resolve => {
+        const current = ++id;
+        function receive(event) {
+          const response = JSON.parse(event.data);
+          if (response.id !== current) return;
+          socket.removeEventListener('message', receive);
+          resolve(response);
+        }
+        socket.addEventListener('message', receive);
+        socket.send(JSON.stringify({ id: current, method, params }));
+      });
+    }
+    async function evaluate(expression) {
+      const { result, error } = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+      if (error) {
+        if (/context|navigat/i.test(error.message)) return undefined;
+        throw new Error(JSON.stringify(error));
+      }
+      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception.description);
+      return result.result.value;
+    }
+    async function waitFor(expression) {
+      for (let i = 0; i < 50; i++) {
+        if (await evaluate(expression)) return;
+        await new Promise(resolve => setTimeout(resolve, 90));
+      }
+      throw new Error('Timed out: ' + expression);
+    }
+    const screenshots = mkdtempSync(join(tmpdir(), 'horizon2046-museum-review-'));
+    console.log('Screenshots: ' + screenshots);
+    const byText = (selector, text) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find(node => node.textContent.trim() === ${JSON.stringify(text)})`;
+    const click = (selector, text) => evaluate(byText(selector, text) + '.click()');
+    const content = selector => evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent`);
+    async function shot(name) {
+      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      const response = await command('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(join(screenshots, name + '.png'), Buffer.from(response.result.data, 'base64'));
+    }
+    async function press(key) {
+      const keys = { Enter: 13, ' ': 32 };
+      const code = key === ' ' ? 'Space' : key;
+      await command('Input.dispatchKeyEvent', { type: 'keyDown', key, code, text: key === 'Enter' ? '\r' : key, windowsVirtualKeyCode: keys[key] });
+      await command('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keys[key] });
+    }
+    async function transfers(name) {
+      const entries = await evaluate(`performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource'))
+        .filter(entry => entry.name.startsWith(location.origin))
+        .map(entry => ({path: new URL(entry.name).pathname, transfer: entry.transferSize, body: entry.encodedBodySize}))`);
+      console.log(name + ' transfers: ' + JSON.stringify(entries));
+      assert.ok(entries.reduce((total, entry) => total + entry.transfer, 0) < 1000000);
+      assert.equal(entries.some(entry => entry.path.includes('coastScene')), false);
+    }
+
+    await command('Page.enable', {});
+    await command('Network.enable', {});
+    await command('Network.setCacheDisabled', { cacheDisabled: true });
+    await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
+    await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
+    await command('Page.reload', {});
+    await waitFor('document.querySelectorAll(".card").length === 10 && performance.getEntriesByType("resource").some(item=>item.name.includes("carina-gallery"))');
+    await transfers('Cold homepage');
+    await shot('01-homepage-dark');
+
+    await click('.hero-actions a', 'Explorer le musée');
+    await waitFor('Boolean(document.querySelector(".museum-floor"))');
+    assert.equal(await evaluate('document.querySelectorAll(".floor-room").length'), 6);
+    await evaluate('document.querySelector(".floor-room:nth-of-type(5)").focus()');
+    await press('Enter');
+    await waitFor('new URLSearchParams(location.search).get("room")==="oceans"');
+    await shot('02-museum-map-dark');
+    await click('.map-preview a', 'Entrer dans la salle');
+    await waitFor('Boolean(document.querySelector(".room-oceans"))');
+    await shot('03-ocean-room');
+    await evaluate('history.back()');
+    await waitFor('document.querySelector(".floor-room[aria-current]")?.textContent.includes("gardiens")');
+    await evaluate('history.forward()');
+    await waitFor('Boolean(document.querySelector(".room-oceans"))');
+    await click('.museum-breadcrumb a', 'Au-delà des étoiles');
+    await waitFor('Boolean(document.querySelector(".room-exploration"))');
+    await shot('04-space-room');
+    await click('.room-feature a', 'Entrer dans l’exposition');
+    await waitFor('Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
+    assert.equal(await evaluate('new URLSearchParams(location.search).get("exhibit")'), 'webb');
+    await shot('05-webb-entry');
+    await evaluate('document.querySelectorAll(".webb-point")[2].focus()');
+    await press(' ');
+    await waitFor('document.querySelector("#webb-reading h3")?.textContent.includes("étoiles")');
+    await shot('06-webb-annotation');
+    await evaluate('document.querySelector(".exhibit-neighbours a:last-child").click()');
+    await waitFor('new URLSearchParams(location.search).get("exhibit")==="dart" && Boolean(document.querySelector(".exhibit-view"))');
+    await shot('07-exhibit-navigation');
+    await evaluate('history.back()');
+    await waitFor('new URLSearchParams(location.search).get("exhibit")==="webb" && Boolean(document.querySelector(".webb-surface"))');
+    await command('Page.reload', {});
+    await waitFor('Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
+    assert.equal(await evaluate('new URLSearchParams(location.search).get("room")'), 'exploration');
+    await waitFor('document.querySelector(".webb-point[aria-pressed=true]")?.textContent === "3"');
+    await transfers('Cold direct Webb exhibit');
+
+    await click('.museum-bar nav a','Traversée');
+    await waitFor('document.querySelector(".era-year")?.textContent === "2006"');
+    await shot('08-timeline-2006');
+    await evaluate('document.querySelector(".era-controls button:last-child").click()');
+    await waitFor('document.querySelector(".era-year")?.textContent === "2015"');
+    await evaluate('Array.from(document.querySelectorAll(".era-stops a")).find(link => link.href.includes("stop=webb")).click()');
+    await waitFor('document.querySelector(".era-year")?.textContent === "2022"');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".era-scene")).animationName'), 'none');
+    await shot('09-timeline-webb');
+    await evaluate('document.querySelector(".era-stops li:last-child a").click()');
+    await waitFor('Boolean(document.querySelector(".era-fiction"))');
+    await shot('10-timeline-2046');
+
+    if (await evaluate('document.documentElement.dataset.theme !== "light"')) {
+      await evaluate('document.querySelector(".theme-toggle").click()');
+    }
+    await waitFor('document.documentElement.dataset.theme === "light"');
+    await click('.museum-bar nav a','Plan du musée');
+    await waitFor('Boolean(document.querySelector(".museum-floor"))');
+    await shot('11-map-light');
+    await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 840, mobile: true, deviceScaleFactor: 1 });
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+    await shot('12-map-mobile');
+    await evaluate('document.querySelector(".floor-room:nth-of-type(5)").click()');
+    await waitFor('document.activeElement.matches(".map-preview") && document.querySelector(".map-preview h2").textContent.includes("gardiens")');
+    await command('Page.navigate', { url: origin + '/?exhibit=webb' });
+    await waitFor('Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+    await shot('13-webb-mobile');
+
+    await evaluate('document.querySelector(".brand").click()');
+    await waitFor('Boolean(document.querySelector(".museum-entrance").checkVisibility())');
+    await evaluate('document.querySelector(".hero-actions button").click()');
+    await waitFor('document.activeElement.id === "namib"');
+    await evaluate('document.querySelector(".mission-choices button").click()');
+    await evaluate('document.querySelector("#namib .mission-next").click()');
+    await click('#surf button', 'Utiliser l’observation fictive');
+    await evaluate('document.querySelector("#surf .mission-next").click()');
+    await waitFor('document.activeElement.id === "oceanguard"');
+    await click('#oceanguard button','Ajouter la mesure récente');
+    await waitFor('document.querySelector("#mission-progress").value === 3');
+    const saved = await evaluate('localStorage.getItem("horizon2046-mission")');
+    await click('.museum-bar nav a','Plan du musée');
+    await waitFor('Boolean(document.querySelector(".museum-floor"))');
+    await click('.map-preview a','Entrer dans la salle');
+    await waitFor('Boolean(document.querySelector(".room-exploration"))');
+    await evaluate('document.querySelector(".brand").click()');
+    await waitFor('document.querySelector(".mission-navigation").checkVisibility()');
+    assert.equal(await evaluate('localStorage.getItem("horizon2046-mission")'), saved);
+    assert.equal(await evaluate('document.querySelector("#mission-progress").value'), 3);
+    assert.match(await content('.museum-entry-links'), /Reprendre ma visite/);
+
+    await click('.mission-navigation button', 'Quitter le parcours guidé');
+    await waitFor('!document.querySelector(".mission-navigation")');
+    await click('.museum-bar nav a', 'Catalogue');
+    await waitFor('document.querySelector("#collections").checkVisibility()');
+    await evaluate(`(() => {
+      const search = document.querySelector('#catalogue-search');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'nebuleuse');
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+    await waitFor('document.querySelectorAll(".card").length === 1 && document.querySelector(".card h3").textContent.includes("Webb")');
+    await evaluate('document.querySelector(".brand").click()');
+    await waitFor('document.querySelector(".museum-entrance").checkVisibility()');
+    await evaluate(`(() => {
+      document.querySelectorAll('.scenario-buttons button')[1].click();
+      document.querySelector('#spot').value = 'Biarritz';
+      document.querySelector('#duration').value = '45';
+      document.querySelector('#surf form').requestSubmit();
+    })()`);
+    await waitFor('document.querySelector("#namib .metrics").textContent.includes("47") && document.querySelector("#surf-log").textContent.includes("45 min")');
+    assert.equal(await evaluate(`(async () => {
+      let blob;
+      const create = URL.createObjectURL;
+      URL.createObjectURL = data => { blob = data; return create(data); };
+      document.querySelector('.log-header button').click();
+      URL.createObjectURL = create;
+      return (await blob.text()).includes('"Biarritz"');
+    })()`), true);
+    await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
+    await click('.museum-entry-links a','Maquette 3D');
+    await waitFor('location.hash === "#maquette"');
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    await evaluate('document.querySelector(".coast-stage").scrollIntoView({block:"center",behavior:"instant"})');
+    await waitFor('Boolean(document.querySelector("[aria-label*=Tourner]"))');
+    await evaluate('document.querySelector("[aria-label*=gauche]").click()');
+    assert.equal(await evaluate(`(() => {
+      const extension = document.querySelector('.coast-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
+      if (!extension) return false;
+      extension.loseContext();
+      return true;
+    })()`), true);
+    await waitFor('Boolean(document.querySelector(".ocean-map-marker"))');
+    await evaluate('document.querySelector(".investigation-console button").click()');
+    await waitFor('Boolean(document.querySelector("[value=observation]"))');
+    await evaluate('document.querySelector("[value=observation]").click()');
+    await evaluate('document.querySelector(".investigation-console form").requestSubmit()');
+    await waitFor('Boolean(document.querySelector(".investigation-console .decision-feedback"))');
+    await click('.investigation-console button', 'Poursuivre le dossier');
+    await waitFor('Boolean(document.querySelector("[value=contexte]"))');
+    await evaluate('document.querySelector("[value=contexte]").click()');
+    await evaluate('document.querySelector(".investigation-console form").requestSubmit()');
+    await waitFor('document.querySelector(".investigation-console h3")?.textContent === "Un atlas documenté"');
+    console.log('PASS: standalone tour, catalogue, Namib, surf CSV, Three.js and WebGL fallback, standalone atlas.');
+
+    const server = spawn(python, ['-B','-m','http.server','8896','--bind','127.0.0.1','--directory',join('frontend','dist')], { windowsHide:true,stdio:'ignore' });
+    try {
+      let available = false;
+      for (let i=0;i<50&&!available;i++) {
+        try { available=(await fetch('http://127.0.0.1:8896/')).ok; } catch {}
+        if (!available) await new Promise(resolve=>setTimeout(resolve,100));
+      }
+      assert.ok(available);
+      await command('Page.navigate',{url:'http://127.0.0.1:8896/?exhibit=webb'});
+      await waitFor('location.port==="8896" && Boolean(document.querySelector(".museum-notice")) && Boolean(document.querySelector(".webb-surface img")?.naturalWidth)');
+      await evaluate('document.querySelectorAll(".webb-point")[1].click()');
+      assert.equal(await content('#webb-reading h3'), 'Le bord de la cavité');
+      await shot('14-webb-offline');
+    } finally { server.kill(); }
+    console.log('PASS: Chrome museum navigation, keyboard, reduced motion, direct links, refresh, Back/Forward, mission preservation, mobile and offline.');
+  } finally {
+    socket?.close();
+    chrome.kill();
+    backend.kill();
+  }
+}
+const watchdog = setTimeout(() => process.exit(1), 65000);
+run().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

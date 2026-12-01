@@ -59,7 +59,7 @@ npm.cmd --prefix frontend run build
 
 Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP, ainsi que les transitions de mission, la migration, la validation des pièces et la simulation déterministe de la bouée. Le contrôle de parité compare le catalogue, l’ouverture du dossier et les six réponses de base du client HTTP de test Django. Il rejoue aussi les quatre parcours complets pour sept contextes de preuve et compare le texte publié, les conséquences et journal.
 
-Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 4, les **3 tests Django et les 22 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
+Avant la Phase 1, les **3 tests Django** passaient. Après les deux premiers incréments de la visite immersive, les **3 tests Django et les 25 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
 
 Un passage de vérification dans Chrome a couvert la frise, la visite guidée, la recherche, le cockpit, le carnet et son CSV, le thème, les vues 3D/2D, les deux branches en ligne, la reprise après une coupure et une enquête complète sur le serveur statique. Ces contrôles navigateur ont utilisé un profil temporaire.
 
@@ -72,6 +72,28 @@ Un passage de vérification dans Chrome a couvert la frise, la visite guidée, l
 | Choix refusé par l’API, par exemple HTTP `400` | Message de refus, choix conservé |
 | API rétablie | « Réessayer la connexion » recharge les archives depuis l’API |
 | Même choix en ligne et hors ligne sur la même version | Même conséquence et même suite du dossier |
+
+## Visite immersive · Incréments 1 et 2
+
+- **Traversée du temps** (`/?view=timeline`) : choisir une escale par son nom, ou utiliser Précédent/Suivant. L’URL conserve l’escale (par exemple `/?view=timeline&stop=webb`).
+- **Plan du musée** (`/?view=map`) : six salles sont représentées. Au-delà des étoiles et Les gardiens de l’océan sont ouvertes. Sur mobile, les commandes sous le dessin ouvrent un aperçu accessible.
+- **Expositions** : `/?exhibit=webb` ouvre directement les Falaises cosmiques. Les trois repères de l’image et leurs commandes textuelles sont utilisables au clavier. Le lien peut conserver la salle d’origine et le repère sélectionné.
+- **Catalogue et mission** : la recherche, le passeport et la visite guidée restent disponibles. Les activités restent montées pendant la navigation. L’URL décrit la vue, tandis que le stockage local conserve le dernier lien de visite et les données de mission séparément.
+
+Utiliser les commandes du navigateur Précédent/Suivant et recharger une URL pour vérifier l’orientation. Pour le test Chrome reproductible, construire le frontend puis exécuter `npm.cmd --prefix frontend run test:browser` à la racine. Il lance Django sur le port 8895 et le serveur statique sur 8896 avec un profil Chrome temporaire. Le dossier des captures et les transferts mesurés sont affichés dans la console. Au besoin, définir `CHROME_PATH` et `HORIZON_PYTHON` avec les chemins des exécutables locaux.
+
+Mesures Chrome, cache désactivé avec le serveur Django local : 473 802 octets transférés sur la page d’accueil et 664 056 pour le lien direct Webb. La maquette Three.js ne se charge sur aucune de ces deux entrées.
+
+### Inventaire des images
+
+| Fichier | Source et usage |
+| --- | --- |
+| `frontend/assets/carina.jpg`, `carina-gallery.webp` | [NIRCam Image of the “Cosmic Cliffs” in Carina](https://esawebb.org/images/weic2205a/), NASA, ESA, CSA, and STScI. [Conditions ESA/Webb](https://esawebb.org/copyright/). La variante WebP a été redimensionnée et recompressée pour l’accueil et la galerie. Les annotations utilisent l’image JPEG existante. |
+| `frontend/assets/pluto.jpg` | [Pluto Dazzles in False Color](https://science.nasa.gov/resource/pluto-dazzles-in-false-color/), NASA/JHUAPL/SwRI. Image de 2015 montrée en regard du lancement de 2006, avec les deux dates distinguées. |
+| `frontend/assets/arcachon.jpg` | [A Morphing Monument of Sand](https://science.nasa.gov/earth/earth-observatory/a-morphing-monument-of-sand-154130/), NASA Earth Observatory / Wanmei Liang, données Landsat de l’USGS. Image de contexte de 2024, redimensionnée et recompressée. Elle ne représente ni la plage fictive ni la mission de 2020. |
+| Plan, schémas, icônes des salles et icône d’onglet | SVG originaux du projet. Les schémas sont identifiés comme illustrations conceptuelles. |
+
+Les images NASA sont utilisées à des fins pédagogiques selon les [directives de réutilisation NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/), avec les crédits indiqués et sans affiliation ni approbation suggérée. Toutes les images affichées dans le parcours sont servies localement.
 
 ## Mission guidée
 

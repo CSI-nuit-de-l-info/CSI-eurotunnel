@@ -76,7 +76,7 @@ dialog::backdrop { background: #080a10d9; }
 /* Exhibition motion and itinerary */
 :root { scroll-padding-top: 1rem; }
 .hero { isolation: isolate; overflow: hidden; min-height: clamp(34rem, 72svh, 49rem); background: #151c31; }
-.hero-sky { position: absolute; inset: 0; z-index: -2; background: url("assets/carina.jpg") center 56% / cover no-repeat, #29213d; }
+.hero-sky { position: absolute; inset: 0; z-index: -2; background: url("assets/carina-gallery.webp") center 56% / cover no-repeat, #29213d; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #10131af7 6%, #10131abf 49%, #10131a25), linear-gradient(0deg, #10131a, transparent 45%); }
 .hero .wrap { padding-bottom: 5rem; }
 .hero .lede { max-width: 42ch; }

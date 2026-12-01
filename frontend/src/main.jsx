@@ -10,14 +10,19 @@ import { useMission } from './mission/useMission.js';
 import { stages } from './mission/missionState.js';
 import { MissionNavigation, NamibMission, SurfMission } from './mission/Mission.jsx';
 import { roomKeywords } from './museumRooms.js';
+import { labels } from './museum/art.js';
+import { MuseumLink, ExhibitLink } from './museum/Links.jsx';
+import { MuseumMap } from './museum/MuseumMap.jsx';
+import { ExhibitView, MuseumRoom, TimeJourney } from './museum/Exhibitions.jsx';
+import { useMuseumNavigation } from './museum/useMuseumNavigation.js';
 import '../styles.css';
+import './museum/museum.css';
 
-const labels = { archive: 'Archive documentée', challenge: 'Défi historique', fiction: 'Fiction prospective' };
 const filters = [['all', 'Toutes les salles'], ['archive', 'Archives'], ['challenge', 'Défis'], ['fiction', 'Fictions']];
 const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
 const passportKey = 'horizon2046-passport';
 
-function Catalogue({ exhibits, visited, onOpen }) {
+function Catalogue({ exhibits, visited, navigate }) {
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const searchRef = useRef(null);
@@ -33,7 +38,7 @@ function Catalogue({ exhibits, visited, onOpen }) {
     return words.every(word => searchable.includes(word));
   });
   return <section className="wrap section" id="collections">
-    <p className="eyebrow">Les salles</p><h2>Collections</h2>
+    <header className="museum-heading"><p className="eyebrow">Index des expositions</p><h1>Catalogue</h1></header>
     <div className="collection-tools">
       <div className="filters" role="group" aria-label="Filtrer les collections">
         {filters.map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
@@ -50,49 +55,14 @@ function Catalogue({ exhibits, visited, onOpen }) {
       <div className="card-art" style={{ '--tone': exhibit.tone }}><span aria-hidden="true">{exhibit.year}</span>{visited.includes(exhibit.id) && <span className="visited">Visitée</span>}</div>
       <div className="card-content flex flex-1 flex-col items-start p-5"><p className="eyebrow">{exhibit.year} · {labels[exhibit.kind]} · {exhibit.topic}</p>
         <h3>{exhibit.title}</h3><p>{exhibit.summary}</p>
-        <button type="button" onClick={event => onOpen(exhibit, event.currentTarget)} aria-label={'Ouvrir la fiche : ' + exhibit.title}>Ouvrir la fiche</button>
+        <ExhibitLink className="catalogue-exhibit" exhibit={exhibit} back={{ page: 'catalogue' }} navigate={navigate}
+          aria-label={'Entrer dans l’exposition : ' + exhibit.title}>Entrer dans l’exposition</ExhibitLink>
       </div>
     </article>)}</div>
     {!visible.length && <div className="empty-state">
       <p>Aucune fiche ne correspond à ces critères.</p>
       <button type="button" onClick={() => { setFilter('all'); clearSearch(); }}>Voir toutes les fiches</button>
     </div>}
-  </section>;
-}
-
-function Timeline({ exhibits, onOpen }) {
-  const [activeId, setActiveId] = useState(exhibits[0].id);
-  const index = Math.max(0, exhibits.findIndex(exhibit => exhibit.id === activeId));
-  const current = exhibits[index];
-  const last = exhibits.length - 1;
-  const setIndex = position => setActiveId(exhibits[position].id);
-  return <section className="timeline section" id="chronologie" tabIndex="-1">
-    <div className="wrap"><p className="eyebrow">2006 — 2046</p><h2>Traverser le temps</h2>
-      <p className="muted">Choisissez une escale pour explorer son histoire.</p>
-      <div className="timeline-panel">
-        <div className="timeline-control">
-          <label htmlFor="timeline-range">Escale sélectionnée</label>
-          <input id="timeline-range" type="range" min="0" max={last} value={index}
-            style={{ '--progress': (last ? index / last * 100 : 0) + '%' }}
-            aria-valuetext={current.year + ' — ' + current.title} onChange={event => setIndex(Number(event.target.value))} />
-          <div className="timeline-labels flex justify-between gap-2.5" aria-hidden="true"><span>{exhibits[0].year}</span><span>{exhibits[last].year}</span></div>
-          <div className="timeline-buttons flex justify-between gap-2.5">
-            <button type="button" aria-disabled={index === 0} onClick={() => setIndex(Math.max(0, index - 1))}>Précédent</button>
-            <button type="button" aria-disabled={index === last} onClick={() => setIndex(Math.min(last, index + 1))}>Suivant</button>
-          </div>
-          <div className="stop-list mt-4 flex flex-wrap gap-2" role="group" aria-label="Escales de la frise">
-            {exhibits.map((exhibit, stop) => <button key={exhibit.id} type="button" aria-label={exhibit.year + ' — ' + exhibit.title}
-              aria-pressed={stop === index} onClick={() => setIndex(stop)}>{exhibit.year}</button>)}
-          </div>
-        </div>
-        <div className="timeline-preview" style={{ '--tone': current.tone }}>
-          <div key={current.id} className="scene" role="status" aria-atomic="true"><p className="eyebrow">{current.year} · {labels[current.kind]}</p>
-            <h3>{current.title}</h3><p>{current.summary}</p>
-          </div>
-          <button type="button" className="primary" onClick={event => onOpen(current, event.currentTarget)}>Ouvrir la fiche</button>
-        </div>
-      </div>
-    </div>
   </section>;
 }
 
@@ -129,6 +99,8 @@ function VisitDialog({ visit, exhibits, modalRef, onClose, onGo, onJump }) {
 
 function App() {
   const mission = useMission();
+  const { route, navigate, lastVisit } = useMuseumNavigation();
+  const atHome = route.page === 'home';
   const guidedCase = mission.active && mission.state.device;
   const selectObservation = evidence => mission.dispatch({ type: 'observe', evidence });
   const [catalogue, setCatalogue] = useState({ status: 'loading', items: [], source: null });
@@ -154,24 +126,22 @@ function App() {
   }, [attempt]);
   useEffect(() => { saveStorage(passportKey, passport); }, [passport]);
 
+  useEffect(() => {
+    if (route.page !== 'exhibit' || !exhibits.some(exhibit => exhibit.id === route.id)) return;
+    setPassport(previous => previous.visited.includes(route.id) ? previous : { ...previous, visited: [...previous.visited, route.id] });
+  }, [exhibits, route.id, route.page]);
+
   function go(index, guided, items = exhibits) {
     const id = items[index].id;
     setPassport(previous => previous.visited.includes(id) ? previous : { ...previous, visited: [...previous.visited, id] });
     setVisit({ index, guided, items });
-  }
-  function open(exhibit, button) {
-    opener.current = button;
-    go(exhibits.indexOf(exhibit), false);
   }
   function close() {
     setVisit(null);
     if (destination.current) {
       const hash = destination.current;
       destination.current = null;
-      const section = document.querySelector(hash);
-      window.history.pushState(null, '', hash);
-      section?.focus({ preventScroll: true });
-      section?.scrollIntoView();
+      navigate('/' + hash);
     } else {
       opener.current?.focus({ preventScroll: true });
     }
@@ -182,27 +152,44 @@ function App() {
   }
 
   const visitedCount = exhibits.filter(exhibit => passport.visited.includes(exhibit.id)).length;
+  const missionLabel = mission.progress.completed.length === stages.length ? 'Revoir la mission' :
+    mission.progress.completed.length ? 'Reprendre la mission' : 'Commencer la mission';
+  const passportView = <section className="passport wrap" aria-labelledby="passport-title">
+    <div><p className="eyebrow">Votre parcours</p><h2 id="passport-title">Passeport de visite</h2></div>
+    <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} expositions visitées</label>
+      <progress id="passport-progress" value={visitedCount} max={exhibits.length || 1} /></div>
+    <MuseumLink href="/#enquete" navigate={navigate}>{passport.investigation ? 'Enquête terminée' : 'Enquête à découvrir'}</MuseumLink>
+    <div className="passport-mission">
+      <p><strong>{mission.progress.completed.length} / {stages.length}</strong> activités de mission accomplies</p>
+      <p><strong>{mission.progress.decisions.length}</strong> décision(s) enregistrée(s)</p>
+    </div>
+  </section>;
+  const archiveStatus = <section className="wrap section" id="chronologie" tabIndex="-1">
+    <span id="collections"></span>
+    {catalogue.status === 'ready' ? <>
+      <h2>Collections</h2><p role="status">Aucune archive à afficher pour le moment.</p>
+      <button type="button" onClick={retryCatalogue}>Actualiser les archives</button>
+    </> : <>
+      <p role="status">{catalogue.status === 'error'
+        ? 'Les archives et la démonstration ne sont pas disponibles.' : 'Chargement des archives…'}</p>
+      {catalogue.status === 'error' && <button type="button" onClick={retryCatalogue}>Réessayer</button>}
+    </>}
+  </section>;
+
   return <>
-    <a className="skip" href="#main">Aller au contenu</a>
-    <header className="bar">
-      <a className="brand" href="#main"><span aria-hidden="true">✳</span> HORIZON <strong>2046</strong></a>
-      <nav aria-label="Navigation principale"><a href="#chronologie">Frise</a><a href="#collections">Collections</a><a href="#maquette">Maquette 3D</a><a href="#ateliers">Ateliers</a><a href="#enquete">Enquête</a></nav>
-      <div className="header-actions flex flex-wrap gap-2"><ThemeToggle /><button type="button" disabled={!exhibits?.length} onClick={event => { opener.current = event.currentTarget; go(0, true); }}>Visite guidée</button></div>
+    <a className="skip" href="#main" onClick={event => {
+      event.preventDefault();
+      document.getElementById('main')?.focus();
+    }}>Aller au contenu</a>
+    <header className="bar museum-bar">
+      <MuseumLink className="brand" route={{ page: 'home' }} navigate={navigate}><span aria-hidden="true">✳</span> HORIZON <strong>2046</strong></MuseumLink>
+      <nav aria-label="Navigation principale">{[
+        ['timeline', 'Traversée'], ['map', 'Plan du musée'], ['catalogue', 'Catalogue'], ['passport', 'Passeport'],
+      ].map(([page, name]) => <MuseumLink key={page} route={{ page }} navigate={navigate} aria-current={route.page === page ? 'page' : undefined}>{name}</MuseumLink>)}</nav>
+      <div className="header-actions flex flex-wrap gap-2"><ThemeToggle /><button type="button" disabled={!exhibits.length}
+        onClick={event => { opener.current = event.currentTarget; go(0, true); }}>Visite guidée</button></div>
     </header>
     <main id="main" tabIndex="-1">
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-sky" aria-hidden="true"></div>
-        <div className="wrap"><p className="eyebrow">Nuit de l’Info 2026 · Musée numérique</p>
-          <h1 id="hero-title" tabIndex="-1">Les réussites<br />de l’<em>humanité.</em></h1>
-          <p className="lede">De retour de 2046, vous avez rapporté des fragments de mémoire. Explorez les réussites de l’humanité ou suivez quatre étapes pour décider ce que votre futur atlas publiera.</p>
-          <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5"><button type="button" className="primary" onClick={() => mission.visit(mission.state.stage)}>
-            {mission.progress.completed.length === stages.length ? 'Revoir la mission' : mission.progress.completed.length ? 'Reprendre la mission' : 'Commencer la mission'}
-          </button><a href="#chronologie" className="outline-link" onClick={event => {
-            if (mission.active) { event.preventDefault(); mission.exit('chronologie'); }
-          }}>Explorer librement</a></div>
-        </div>
-        <p className="image-credit"><a href="https://esawebb.org/images/weic2205a/">Nébuleuse de la Carène</a> · NASA, ESA, CSA, STScI</p>
-      </section>
       {catalogue.source === 'offline' && <aside className="wrap museum-notice">
         <p role="status"><strong>Démonstration hors ligne.</strong> Les archives affichées proviennent du musée embarqué.</p>
         <button type="button" onClick={retryCatalogue} disabled={catalogue.status === 'loading'}>
@@ -210,29 +197,37 @@ function App() {
         </button>
         {catalogue.status === 'error' && <p role="status">Les archives en ligne restent indisponibles.</p>}
       </aside>}
-        <section className="passport wrap" aria-labelledby="passport-title">
-          <div><p className="eyebrow">Votre parcours</p><h2 id="passport-title">Passeport de visite</h2></div>
-          <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} salles visitées</label><progress id="passport-progress" value={visitedCount} max={exhibits.length || 1} /></div>
-          <a href="#enquete">{passport.investigation ? 'Enquête terminée' : 'Enquête à découvrir'}</a>
-          <div className="passport-mission">
-            <p><strong>{mission.progress.completed.length} / {stages.length}</strong> activités de mission accomplies</p>
-            <p><strong>{mission.progress.decisions.length}</strong> décision(s) enregistrée(s)</p>
+      <div id="museum-view" tabIndex="-1">
+        {route.page === 'map' && <MuseumMap roomId={route.id} navigate={navigate} exhibits={exhibits} visited={passport.visited} />}
+        {route.page === 'room' && <MuseumRoom route={route} navigate={navigate} exhibits={exhibits} visited={passport.visited} />}
+        {route.page === 'timeline' && (exhibits.length ? <TimeJourney route={route} navigate={navigate} exhibits={exhibits} /> : archiveStatus)}
+        {exhibits.length > 0 && <div hidden={route.page !== 'catalogue'}><Catalogue exhibits={exhibits} visited={passport.visited} navigate={navigate} /></div>}
+        {route.page === 'catalogue' && !exhibits.length && archiveStatus}
+        {route.page === 'exhibit' && (catalogue.status === 'ready' || exhibits.length ? <ExhibitView route={route} navigate={navigate} exhibits={exhibits} /> : archiveStatus)}
+        {route.page === 'passport' && <div className="museum-passport">{passportView}</div>}
+        <div hidden={!atHome}>
+          <section className="hero museum-entrance" aria-labelledby="hero-title">
+            <div className="hero-sky" aria-hidden="true"></div>
+            <div className="wrap"><p className="eyebrow">Horizon 2046 · Musée des réussites humaines</p>
+              <h1 id="hero-title" tabIndex="-1">De retour<br />du <em>futur.</em></h1>
+              <p className="lede">Traversez les découvertes de 2006 à 2046. Entrez dans les salles du musée ou reprenez votre mission pour décider de ce que le futur atlas publiera.</p>
+              <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5">
+                <button type="button" className="primary" onClick={() => mission.visit(mission.state.stage)}>{missionLabel}</button>
+                <MuseumLink route={{ page: 'map' }} navigate={navigate} className="outline-link">Explorer le musée</MuseumLink>
+              </div>
+            </div>
+            <p className="image-credit"><a href="https://esawebb.org/images/weic2205a/">Nébuleuse de la Carène</a> · NASA, ESA, CSA, and STScI</p>
+          </section>
+          <div className="wrap museum-entry-links">
+            <MuseumLink route={{ page: 'timeline' }} navigate={navigate}>Traverser le temps</MuseumLink>
+            <MuseumLink route={{ page: 'catalogue' }} navigate={navigate}>Rechercher une exposition</MuseumLink>
+            <MuseumLink route={{ page: 'passport' }} navigate={navigate}>Voir mon passeport</MuseumLink>
+            <MuseumLink href="/#ateliers" navigate={navigate}>Ateliers historiques</MuseumLink>
+            <MuseumLink href="/#maquette" navigate={navigate}>Maquette 3D</MuseumLink>
+            {lastVisit && <MuseumLink href={lastVisit} navigate={navigate}>Reprendre ma visite</MuseumLink>}
           </div>
-        </section>
-      {exhibits.length ? <>
-        <Timeline exhibits={exhibits} onOpen={open} />
-        <Catalogue exhibits={exhibits} visited={passport.visited} onOpen={open} />
-      </> : <section className="wrap section" id="chronologie" tabIndex="-1">
-        <span id="collections"></span>
-        {catalogue.status === 'ready' ? <>
-          <h2>Collections</h2><p role="status">Aucune archive à afficher pour le moment.</p>
-          <button type="button" onClick={retryCatalogue}>Actualiser les archives</button>
-        </> : <>
-          <p role="status">{catalogue.status === 'error'
-            ? 'Les archives et la démonstration ne sont pas disponibles.' : 'Chargement des archives…'}</p>
-          {catalogue.status === 'error' && <button type="button" onClick={retryCatalogue}>Réessayer</button>}
-        </>}
-      </section>}
+          {atHome && passportView}
+          {atHome && !exhibits.length && archiveStatus}
       {mission.active && <MissionNavigation mission={mission} />}
       <section className="workshops" id="ateliers"><div className="wrap section">
         <p className="eyebrow">Défis historiques</p><h2>À vous d’expérimenter</h2>
@@ -256,6 +251,8 @@ function App() {
           onRestart: () => mission.dispatch({ type: 'restart-case' }),
         } : undefined}
         onComplete={() => setPassport(previous => ({ ...previous, investigation: true }))} />
+        </div>
+      </div>
     </main>
     <footer className="wrap bar footer"><span>Horizon 2046</span><span>La Nuit de l’Info · 20e édition</span></footer>
     <VisitDialog visit={visit} exhibits={visit?.items ?? exhibits} modalRef={modalRef} onClose={close}
