@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createOfflineDemo } from '../src/data/offlineDemo.js';
+import { isEvidence, sampleObservation, sameEvidence, surfEvidence } from '../src/mission/evidence.js';
+import { canVisit, initialMission, missionProgress, missionReducer, restoreMission } from '../src/mission/missionState.js';
+
+const raw = JSON.parse(readFileSync(new URL('../../backend/museum_api/mission.json', import.meta.url), 'utf8'));
+const demo = createOfflineDemo({ mission: raw, exhibits: [] });
+const personal = surfEvidence({ date: '2026-11-08', spot: 'Biarritz', observation: 'Eau trouble', notes: 'Après la pluie' }, 'visitor-1');
+const start = () => missionReducer(initialMission(), { type: 'decide', choice: 'wait' });
+const withEvidence = () => missionReducer(start(), { type: 'observe', evidence: sampleObservation });
+
+function checkpoint(stage, choiceId, history = []) {
+  const result = demo.resolve({ stage: stage.id, choice: choiceId });
+  const item = { stageId: stage.id, choiceId, stage: stage.title, choice: stage.choices.find(choice => choice.id === choiceId).label, feedback: result.feedback };
+  return { stage, result, source: 'offline', history: [...history, item] };
+}
+
+test('validates evidence with provenance, type, timestamp and limitations', () => {
+  assert.ok(isEvidence(sampleObservation));
+  assert.ok(isEvidence(personal));
+  assert.equal(personal.status, 'visitor-provided');
+  assert.match(personal.limitations, /ne permet pas/);
+  for (const value of [null, { ...personal, timestamp: '2026-02-30' }, { ...personal, status: 'real' }, { ...personal, limitations: '' }]) {
+    assert.equal(isEvidence(value), false);
+  }
+  assert.ok(isEvidence({ ...sampleObservation, id: 'future', type: 'measurement', status: 'simulated' }));
+  assert.equal(sameEvidence(personal, { ...personal, id: 'another-local-id' }), true);
+});
+
+test('requires recorded actions before advancing and supports revisits', () => {
+  const first = initialMission();
+  assert.equal(canVisit(first, 'surf'), false);
+  assert.equal(canVisit(first, 'enquete'), false);
+  assert.equal(missionReducer(first, { type: 'observe', evidence: personal }), first);
+  assert.equal(missionReducer(first, { type: 'visit', stage: 'enquete' }), first);
+  assert.equal(missionReducer(first, { type: 'decide', choice: 'constructor' }), first);
+  assert.equal(canVisit(start(), 'surf'), true);
+  assert.equal(canVisit(withEvidence(), 'enquete'), true);
+  const revisited = missionReducer(withEvidence(), { type: 'visit', stage: 'namib' });
+  assert.equal(revisited.stage, 'namib');
+  assert.deepEqual(missionProgress(revisited).completed, ['namib', 'surf']);
+});
+
+test('derives one completion per actual activity and records decisions from the case', () => {
+  const first = checkpoint(demo.investigation(), 'observation');
+  const last = checkpoint(first.result.next, 'contexte', first.history);
+  const partial = missionReducer(withEvidence(), { type: 'save-case', checkpoint: first });
+  assert.deepEqual(missionProgress(partial).completed, ['namib', 'surf']);
+  const completed = missionReducer(partial, { type: 'save-case', checkpoint: last });
+  assert.deepEqual(missionProgress(completed).completed, ['namib', 'surf', 'enquete']);
+  assert.equal(missionProgress(completed).decisions.length, 3);
+  assert.deepEqual(missionProgress(missionReducer(completed, { type: 'save-case', checkpoint: last })), missionProgress(completed));
+  assert.equal(missionReducer(completed, { type: 'observe', evidence: sampleObservation }), completed);
+  assert.equal(missionReducer(completed, { type: 'decide', choice: 'wait' }), completed);
+  assert.equal(missionReducer(completed, { type: 'decide', choice: 'assume' }).checkpoint, null);
+  assert.equal(missionReducer(completed, { type: 'observe', evidence: personal }).checkpoint, null);
+});
+
+test('hydrates a versioned checkpoint and safely handles malformed and old records', () => {
+  const partial = checkpoint(demo.investigation(), 'confirmation');
+  const visited = missionReducer(withEvidence(), { type: 'visit', stage: 'enquete' });
+  const saved = missionReducer(visited, { type: 'save-case', checkpoint: partial });
+  assert.deepEqual(restoreMission(JSON.parse(JSON.stringify(saved))), saved);
+  assert.deepEqual(restoreMission(null), initialMission());
+  assert.deepEqual(restoreMission({ ...saved, version: 0 }), initialMission());
+  assert.deepEqual(restoreMission({ ...saved, namibDecision: '__proto__' }), initialMission());
+  assert.equal(restoreMission({ ...saved, observation: { id: 'invalid' } }).stage, 'namib');
+  assert.equal(restoreMission({ ...saved, checkpoint: { ...partial, history: [] } }).checkpoint, null);
+  assert.deepEqual(missionReducer(saved, { type: 'reset' }), initialMission());
+});

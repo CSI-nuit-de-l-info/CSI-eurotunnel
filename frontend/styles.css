@@ -353,3 +353,22 @@ button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .museum-notice { margin-block: 1rem; padding: .75rem 1rem; }
 .museum-notice p, .investigation-console > .case-mode { margin: 0 0 .5rem; }
 .investigation-console > .case-mode { background: var(--bg); padding: .7rem; }
+/* Guided mission */
+.mission-navigation { margin-block: 1.5rem; }
+.mission-navigation h2 { margin-bottom: .8rem; }
+.mission-navigation label { margin-bottom: .35rem; }
+.mission-steps { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: .85rem 0; }
+.mission-steps [aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+.mission-complete { font-weight: 500; color: var(--muted); }
+.mission-activity { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.mission-activity h4 { margin: 0; font-size: 1.2rem; }
+.mission-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mission-next, .mission-observation { margin-block: .65rem; }
+.mission-index-link { display: block; width: fit-content; margin-block: .65rem; }
+.mission-evidence { margin-block: .75rem; padding: .65rem .9rem; background: var(--surface); border-inline-start: 3px solid var(--accent); overflow-wrap: anywhere; }
+.mission-evidence p { margin-block: .3rem; }
+.passport-mission { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.passport-mission p { margin: 0; }
+@media (max-width: 550px) {
+  .mission-steps > li, .mission-steps > li > button, .mission-next { width: 100%; }
+}

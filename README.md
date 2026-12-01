@@ -2,7 +2,7 @@
 
 Musée interactif en français pour la Nuit de l’Info 2026. La frise relie dix archives, défis et récits prospectifs. La visite guidée et la consultation libre alimentent un passeport local. L’enquête de 2046 a deux branches et quatre fins. Les choix du public changent les informations et les décisions auxquelles il accède.
 
-**Statut : prototype d’entraînement.** L’éligibilité et les règles relatives au développement avant la compétition restent à confirmer. La Phase 1 porte sur la fiabilité du musée existant.
+**Statut : prototype d’entraînement.** L’éligibilité et les règles relatives au développement avant la compétition restent à confirmer. La Phase 1 consolide la fiabilité du musée. La Phase 2 relie les activités existantes dans un parcours guidé.
 
 ## Structure
 
@@ -57,9 +57,9 @@ node frontend/tests/check-parity.mjs .venv/Scripts/python.exe
 npm.cmd --prefix frontend run build
 ```
 
-Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP. Le contrôle de parité compare le catalogue, l’ouverture du dossier et chacune des six décisions au vrai client HTTP de test Django.
+Les tests Django couvrent le catalogue, les deux branches et les quatre fins, ainsi que le rejet d’un choix invalide. Les tests Node couvrent le catalogue vide, les réponses invalides, le délai d’attente, l’annulation, les cas de repli et les refus HTTP, ainsi que les transitions de mission, la restauration, la réinitialisation et la validation des pièces. Le contrôle de parité compare le catalogue, l’ouverture du dossier et chacune des six décisions au vrai client HTTP de test Django.
 
-Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 1, les **3 tests Django et les 6 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
+Avant la Phase 1, les **3 tests Django** passaient. Après la Phase 2, les **3 tests Django et les 10 tests Node** passent. Le **contrôle de parité** et le **build de production** passent aussi. Le build conserve l’avertissement de taille sur le module Three.js chargé à l’approche de la maquette.
 
 Un passage de vérification dans Chrome a couvert la frise, la visite guidée, la recherche, le cockpit, le carnet et son CSV, le thème, les vues 3D/2D, les deux branches en ligne, la reprise après une coupure et une enquête complète sur le serveur statique. Ces contrôles navigateur ont utilisé un profil temporaire.
 
@@ -72,6 +72,18 @@ Un passage de vérification dans Chrome a couvert la frise, la visite guidée, l
 | Choix refusé par l’API, par exemple HTTP `400` | Message de refus, choix conservé |
 | API rétablie | « Réessayer la connexion » recharge les archives depuis l’API |
 | Même choix en ligne et hors ligne sur la même version | Même conséquence et même suite du dossier |
+
+## Mission guidée
+
+1. Sur l’accueil, choisir **Commencer la mission** ou **Explorer librement**. La visite guidée des salles reste accessible depuis l’en-tête.
+2. Dans le cockpit du Namib, choisir comment réagir à une mesure ancienne après une perte de liaison. Le choix et son explication apparaissent dans le parcours.
+3. Dans le carnet de surf, enregistrer ou sélectionner explicitement une observation, ou utiliser l’exemple fictif. Enregistrer une session et l’ajouter au dossier sont deux actions distinctes.
+4. Ouvrir l’enquête et publier une première décision. Recharger la page, puis choisir **Reprendre la mission**. Le dernier résultat publié peut être repris. Les choix encore en cours de saisie ne sont pas restaurés.
+5. Terminer l’enquête et vérifier le passeport. Quitter le parcours préserve la progression. Réinitialiser efface le parcours de mission et conserve les sessions de surf et les salles visitées.
+
+Le parcours reste local au navigateur. L’observation sélectionnée est présentée avec son origine et ses limites. Le texte d’une observation réelle n’est pas envoyé à Django. Les deux branches de l’enquête dépendent des choix existants dans le dossier fictif. Le parcours fonctionne aussi sur le serveur statique documenté ci-dessus.
+
+Les domaines des futures salles sont déclarés dans `frontend/src/museumRooms.js`. Les salles sans fiche restent en préparation. La Phase 2 ne comporte ni jumeau numérique ni rapport d’impact final.
 
 ## Parcours de démonstration
 

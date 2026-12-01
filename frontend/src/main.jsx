@@ -6,6 +6,9 @@ import { Expedition, Surf } from './Workshops.jsx';
 import { Investigation } from './Investigation.jsx';
 import { CoastLab } from './CoastLab.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
+import { useMission } from './mission/useMission.js';
+import { MissionNavigation, NamibMission, SurfMission } from './mission/Mission.jsx';
+import { roomKeywords } from './museumRooms.js';
 import '../styles.css';
 
 const labels = { archive: 'Archive documentée', challenge: 'Défi historique', fiction: 'Fiction prospective' };
@@ -25,7 +28,7 @@ function Catalogue({ exhibits, visited, onOpen }) {
   const words = normalize(query).trim().split(/\s+/).filter(Boolean);
   const visible = exhibits.filter(exhibit => {
     if (filter !== 'all' && filter !== exhibit.kind) return false;
-    const searchable = normalize([exhibit.year, exhibit.topic, exhibit.title, exhibit.summary, exhibit.body].join(' '));
+    const searchable = normalize([exhibit.year, exhibit.topic, exhibit.title, exhibit.summary, exhibit.body, roomKeywords(exhibit.id)].join(' '));
     return words.every(word => searchable.includes(word));
   });
   return <section className="wrap section" id="collections">
@@ -62,7 +65,7 @@ function Timeline({ exhibits, onOpen }) {
   const current = exhibits[index];
   const last = exhibits.length - 1;
   const setIndex = position => setActiveId(exhibits[position].id);
-  return <section className="timeline section" id="chronologie">
+  return <section className="timeline section" id="chronologie" tabIndex="-1">
     <div className="wrap"><p className="eyebrow">2006 — 2046</p><h2>Traverser le temps</h2>
       <p className="muted">Choisissez une escale pour explorer son histoire.</p>
       <div className="timeline-panel">
@@ -124,6 +127,9 @@ function VisitDialog({ visit, exhibits, modalRef, onClose, onGo, onJump }) {
 }
 
 function App() {
+  const mission = useMission();
+  const guidedCase = mission.active && mission.state.observation;
+  const selectObservation = evidence => mission.dispatch({ type: 'observe', evidence });
   const [catalogue, setCatalogue] = useState({ status: 'loading', items: [], source: null });
   const exhibits = catalogue.items;
   const [attempt, setAttempt] = useState(0);
@@ -186,9 +192,13 @@ function App() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-sky" aria-hidden="true"></div>
         <div className="wrap"><p className="eyebrow">Nuit de l’Info 2026 · Musée numérique</p>
-          <h1 id="hero-title">Les réussites<br />de l’<em>humanité.</em></h1>
-          <p className="lede">Vous revenez de 2046 avec des fragments d’archives. Traversez quarante ans de découvertes, puis prenez part à un futur possible.</p>
-          <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5"><a href="#chronologie" className="primary">Parcourir le temps</a><a href="#maquette" className="outline-link">Imaginer en 3D</a></div>
+          <h1 id="hero-title" tabIndex="-1">Les réussites<br />de l’<em>humanité.</em></h1>
+          <p className="lede">De retour de 2046, vous avez rapporté des fragments de mémoire. Explorez les réussites de l’humanité ou suivez trois étapes pour décider ce que votre futur atlas publiera.</p>
+          <div className="hero-actions flex flex-wrap items-center gap-2.5 min-[381px]:gap-3.5"><button type="button" className="primary" onClick={() => mission.visit(mission.state.stage)}>
+            {mission.progress.completed.length === 3 ? 'Revoir la mission' : mission.progress.completed.length ? 'Reprendre la mission' : 'Commencer la mission'}
+          </button><a href="#chronologie" className="outline-link" onClick={event => {
+            if (mission.active) { event.preventDefault(); mission.exit('chronologie'); }
+          }}>Explorer librement</a></div>
         </div>
         <p className="image-credit"><a href="https://esawebb.org/images/weic2205a/">Nébuleuse de la Carène</a> · NASA, ESA, CSA, STScI</p>
       </section>
@@ -199,15 +209,19 @@ function App() {
         </button>
         {catalogue.status === 'error' && <p role="status">Les archives en ligne restent indisponibles.</p>}
       </aside>}
-      {exhibits.length ? <>
         <section className="passport wrap" aria-labelledby="passport-title">
           <div><p className="eyebrow">Votre parcours</p><h2 id="passport-title">Passeport de visite</h2></div>
-          <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} salles visitées</label><progress id="passport-progress" value={visitedCount} max={exhibits.length} /></div>
+          <div><label htmlFor="passport-progress">{visitedCount} / {exhibits.length} salles visitées</label><progress id="passport-progress" value={visitedCount} max={exhibits.length || 1} /></div>
           <a href="#enquete">{passport.investigation ? 'Enquête terminée' : 'Enquête à découvrir'}</a>
+          <div className="passport-mission">
+            <p><strong>{mission.progress.completed.length} / 3</strong> activités de mission accomplies</p>
+            <p><strong>{mission.progress.decisions.length}</strong> décision(s) enregistrée(s)</p>
+          </div>
         </section>
+      {exhibits.length ? <>
         <Timeline exhibits={exhibits} onOpen={open} />
         <Catalogue exhibits={exhibits} visited={passport.visited} onOpen={open} />
-      </> : <section className="wrap section" id="chronologie">
+      </> : <section className="wrap section" id="chronologie" tabIndex="-1">
         <span id="collections"></span>
         {catalogue.status === 'ready' ? <>
           <h2>Collections</h2><p role="status">Aucune archive à afficher pour le moment.</p>
@@ -218,12 +232,25 @@ function App() {
           {catalogue.status === 'error' && <button type="button" onClick={retryCatalogue}>Réessayer</button>}
         </>}
       </section>}
+      {mission.active && <MissionNavigation mission={mission} />}
       <section className="workshops" id="ateliers"><div className="wrap section">
         <p className="eyebrow">Défis historiques</p><h2>À vous d’expérimenter</h2>
-        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-start gap-4"><Expedition /><Surf /></div>
+        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,25rem),1fr))] items-start gap-4"><Expedition>{mission.active && <NamibMission decision={mission.state.namibDecision}
+            hasCase={Boolean(mission.state.checkpoint)} onDecide={choice => mission.dispatch({ type: 'decide', choice })} onContinue={() => mission.visit('surf')} />}</Expedition>
+          <Surf onSelectObservation={mission.active && mission.state.namibDecision ? selectObservation : undefined}
+            selectedObservation={mission.state.observation}>
+            {mission.active && mission.state.namibDecision && <SurfMission selected={mission.state.observation} hasCase={Boolean(mission.state.checkpoint)}
+              onSelect={selectObservation} onContinue={() => mission.visit('enquete')} />}
+          </Surf></div>
       </div></section>
       <CoastLab />
-      <Investigation onComplete={() => setPassport(previous => ({ ...previous, investigation: true }))} />
+      <Investigation key={guidedCase ? mission.state.namibDecision + ':' + guidedCase.id : 'free'}
+        mission={guidedCase ? {
+          observation: guidedCase, checkpoint: mission.state.checkpoint,
+          onCheckpoint: checkpoint => mission.dispatch({ type: 'save-case', checkpoint }),
+          onRestart: () => mission.dispatch({ type: 'restart-case' }),
+        } : undefined}
+        onComplete={() => setPassport(previous => ({ ...previous, investigation: true }))} />
     </main>
     <footer className="wrap bar footer"><span>Horizon 2046</span><span>La Nuit de l’Info · 20e édition</span></footer>
     <VisitDialog visit={visit} exhibits={visit?.items ?? exhibits} modalRef={modalRef} onClose={close}

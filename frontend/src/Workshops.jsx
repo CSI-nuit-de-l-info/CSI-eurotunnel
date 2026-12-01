@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { observationId, sameEvidence, surfEvidence } from './mission/evidence.js';
 import { exportSessions, localDate, readStorage, saveStorage } from '../museum.js';
 
 const scenarios = {
@@ -12,11 +13,15 @@ const dateFormat = new Intl.DateTimeFormat('fr', { dateStyle: 'medium', timeZone
 const pointKey = 'horizon2046-checkin';
 const surfKey = 'horizon2046-sessions';
 
-export function Expedition() {
+export function Expedition({ children }) {
   const [scenario, setScenario] = useState('normal');
   const [checked, setChecked] = useState([]);
   const [stamp, setStamp] = useState(() => readStorage(pointKey, null));
   const [error, setError] = useState(false);
+  const guided = Boolean(children);
+  useEffect(() => {
+    if (guided) setScenario('link');
+  }, [guided]);
   const current = scenarios[scenario];
   return <article className="panel" id="namib" tabIndex="-1">
     <p className="eyebrow">2018 · Exploration</p><h3>Cockpit du Namib</h3>
@@ -41,16 +46,21 @@ export function Expedition() {
     }}>Enregistrer un pointage local</button>
     <p role="status">{error ? 'Le navigateur n’a pas pu conserver le pointage.' :
       Number.isFinite(stamp) && Number.isFinite(new Date(stamp).getTime()) ? 'Dernier pointage local · ' + clock.format(stamp) : ''}</p>
+    {children}
   </article>;
 }
 
 function readSessions() {
   const saved = readStorage(surfKey, []);
-  return Array.isArray(saved) ? saved.filter(item => item && typeof item.spot === 'string'
-    && Number.isFinite(Date.parse(item.date)) && Number.isInteger(item.duration)) : [];
+  if (!Array.isArray(saved)) return [];
+  return saved.filter(item => item && typeof item.spot === 'string' && item.spot.trim()
+    && typeof item.date === 'string' && Number.isFinite(Date.parse(item.date))
+    && Number.isInteger(item.duration) && item.duration >= 1 && item.duration <= 1440
+    && typeof item.observation === 'string' && item.observation.trim())
+    .map(item => ({ ...item, notes: typeof item.notes === 'string' ? item.notes : '' }));
 }
 
-export function Surf() {
+export function Surf({ children, onSelectObservation, selectedObservation }) {
   const [entries, setEntries] = useState(readSessions);
   const [message, setMessage] = useState('');
   const [spotFilter, setSpotFilter] = useState('');
@@ -103,6 +113,11 @@ export function Surf() {
     <ul id="surf-log">{shown.map((entry, index) => <li key={index}>
       {entry.spot} · {dateFormat.format(new Date(entry.date))} · {entry.duration} min
       <small>{entry.observation}{entry.notes && '\n' + entry.notes}</small>
+      {onSelectObservation && <button type="button" className="mission-observation"
+        aria-pressed={sameEvidence(selectedObservation, surfEvidence(entry, ''))}
+        aria-label={'Choisir comme observation : ' + entry.spot + ' · ' + entry.date + ' · ' + entry.duration + ' min'}
+        onClick={() => onSelectObservation(surfEvidence(entry, observationId()))}>Choisir comme observation</button>}
     </li>)}</ul>
+    {children}
   </article>;
 }

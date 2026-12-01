@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { museum } from './data/museum.js';
+import { MissionEvidence } from './mission/Mission.jsx';
 
 function Evidence({ items, headingRef, onDecide }) {
   const [opened, setOpened] = useState([]);
@@ -18,17 +19,20 @@ function Evidence({ items, headingRef, onDecide }) {
   </div>;
 }
 
-export function Investigation({ onComplete }) {
-  const [stage, setStage] = useState(null);
+export function Investigation({ onComplete, mission }) {
+  const [stage, setStage] = useState(() => mission?.checkpoint?.stage ?? null);
   const [selected, setSelected] = useState('');
-  const [history, setHistory] = useState([]);
-  const [result, setResult] = useState(null);
+  const [history, setHistory] = useState(() => mission?.checkpoint?.history ?? []);
+  const [result, setResult] = useState(() => mission?.checkpoint?.result ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [source, setSource] = useState(null);
+  const [source, setSource] = useState(() => mission?.checkpoint?.source ?? null);
+  const restored = useRef(Boolean(mission?.checkpoint));
   const focus = useRef(null);
   const evidenceHeading = useRef(null);
   const journal = useRef(null);
+  const request = useRef(null);
+  useEffect(() => () => request.current?.abort(), []);
   const choice = stage?.choices.find(item => item.id === selected);
 
   function show(element) {
@@ -37,44 +41,59 @@ export function Investigation({ onComplete }) {
   }
 
   useEffect(() => {
+    if (restored.current) { restored.current = false; return; }
     if (result) show(focus.current);
     else if (stage) show(evidenceHeading.current);
   }, [stage, result]);
 
   async function start() {
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(true);
     setError('');
     try {
-      const { data, source } = await museum.investigation();
+      const { data, source } = await museum.investigation({ signal: controller.signal });
+      if (controller.signal.aborted) return;
+      mission?.onRestart();
       setHistory([]);
       setStage(data);
       setSource(source);
       setSelected('');
       setResult(null);
-    } catch { setError('Le dossier n’a pas pu être chargé. Réessayez.'); }
-    finally { setBusy(false); }
+    } catch {
+      if (!controller.signal.aborted) setError('Le dossier n’a pas pu être chargé. Réessayez.');
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
   }
 
   async function submit(event) {
     event.preventDefault();
     if (busy || !choice) return;
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(true);
     setError('');
     try {
       const { data: outcome, source: resultSource } = await museum.resolve(
         { stage: stage.id, choice: choice.id },
-        { mode: source === 'offline' ? 'offline' : 'auto' },
+        { mode: source === 'offline' ? 'offline' : 'auto', signal: controller.signal },
       );
+      if (controller.signal.aborted) return;
       setSource(resultSource);
-      setHistory(previous => [...previous, { stage: stage.title, choice: choice.label, feedback: outcome.feedback }]);
+      const nextHistory = [...history, { stageId: stage.id, choiceId: choice.id, stage: stage.title, choice: choice.label, feedback: outcome.feedback }];
+      setHistory(nextHistory);
+      mission?.onCheckpoint({ stage, result: outcome, source: resultSource, history: nextHistory });
       setResult(outcome);
       if (!outcome.next) onComplete();
     } catch (error) {
+      if (controller.signal.aborted) return;
       setError(error.code === 'rejected'
         ? 'Ce choix a été refusé. Vérifiez votre sélection ou rouvrez le dossier.'
         : 'Le dossier et la démonstration ne répondent pas. Votre choix est conservé.');
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
     }
-    finally { setBusy(false); }
   }
 
   function continueVisit() {
@@ -89,6 +108,12 @@ export function Investigation({ onComplete }) {
       <div className="investigation-grid mt-7 grid items-start gap-[clamp(1rem,5vw,4rem)] min-[651px]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div>
           <p>Vous tenez le registre public d’un atlas du littoral. Ouvrez les pièces du dossier pour comprendre ce qui s’est passé, puis choisissez la publication que les habitants verront.</p>
+          {mission && <div className="mission-activity">
+            <p className="eyebrow">Pièce associée au voyage</p>
+            <p>Comme au Namib, vérifiez quand et où l’information a été recueillie avant de l’utiliser. Le dossier du scénario garde ses propres pièces.</p>
+            <MissionEvidence evidence={mission.observation} />
+            <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
+          </div>}
           {stage && <Evidence key={stage.id} items={stage.evidence} headingRef={evidenceHeading}
             onDecide={result ? undefined : () => show(focus.current)} />}
           {history.length > 0 && <details className="investigation-log" ref={journal}><summary>Journal des décisions ({history.length})</summary>
