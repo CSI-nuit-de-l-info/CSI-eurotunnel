@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Artwork } from './museum/Artwork.jsx';
 import { observationId, sameEvidence, surfEvidence } from './mission/evidence.js';
 import { exportSessions, localDate, readStorage, saveStorage } from '../museum.js';
 
@@ -23,18 +24,20 @@ export function Expedition({ children }) {
     if (guided) setScenario('link');
   }, [guided]);
   const current = scenarios[scenario];
-  return <article className="panel" id="namib" tabIndex="-1">
+  return <article className="panel expedition-workshop" id="namib" tabIndex="-1" data-scenario={scenario}>
+    <div className="field-cover"><Artwork name="desert" /><div className="field-cover-copy">
     <p className="eyebrow">2018 · Exploration</p><h3>Cockpit du Namib</h3>
-    <p>Préparez une sortie et observez les effets du scénario sur la télémétrie simulée.</p>
+    <p>Préparez une sortie dans le Namib et interprétez les signaux avant de partir. Cet exercice est une simulation pédagogique.</p>
+    </div></div>
     <div className="scenario-buttons mt-4 flex flex-wrap gap-2" role="group" aria-label="Scénarios simulés">
       {Object.entries(scenarios).map(([id, item]) => <button type="button" key={id} aria-pressed={scenario === id} onClick={() => setScenario(id)}>{item.label}</button>)}
     </div>
-    <dl key={scenario} className="metrics scene">
+    <dl key={scenario} className="metrics scene expedition-instruments">
       <div><dt>Air</dt><dd>{current.air}</dd></div><div><dt>Eau</dt><dd>{current.water}</dd></div><div><dt>Liaison</dt><dd>{current.link}</dd></div>
     </dl>
     <p className="notice" role="status">{current.status}</p>
-    <fieldset><legend>Contrôles avant départ</legend>{equipment.map((item, index) => <label key={item}>
-      <input type="checkbox" checked={checked.includes(index)} onChange={event => setChecked(event.target.checked ? [...checked, index] : checked.filter(id => id !== index))} /> {item}
+    <fieldset><legend>Contrôles avant départ</legend>{equipment.map((item, index) => <label key={item} className="equipment-check">
+      <span aria-hidden="true">{["◒", "◉", "◇"][index]}</span><input type="checkbox" checked={checked.includes(index)} onChange={event => setChecked(event.target.checked ? [...checked, index] : checked.filter(id => id !== index))} /> {item}
     </label>)}</fieldset>
     <p><label htmlFor="gear-progress">{checked.length} / {equipment.length} contrôles effectués</label>
       <progress id="gear-progress" value={checked.length} max={equipment.length} /></p>
@@ -90,18 +93,23 @@ export function Surf({ children, onSelectObservation, selectedObservation }) {
     form.elements.date.value = localDate();
     setMessage('Session enregistrée.');
   }
-  const shown = entries.filter(entry => !spotFilter || entry.spot === spotFilter);
+  const shown = entries.filter(entry => !spotFilter || entry.spot === spotFilter).sort((a, b) => b.date.localeCompare(a.date));
   const minutes = shown.reduce((sum, entry) => sum + entry.duration, 0);
   const spots = [...new Set(entries.map(entry => entry.spot))];
-  return <article className="panel" id="surf" tabIndex="-1">
+  return <article className="panel surf-workshop" id="surf" tabIndex="-1">
+    <div className="field-cover"><Artwork name="coast" /><div className="field-cover-copy">
     <p className="eyebrow">2020 · Océans</p><h3>Carnet de surf</h3>
     <p>Consignez le temps passé dans l’eau et vos observations. Le carnet reste dans ce navigateur.</p>
-    <form onSubmit={submit}>
+    </div></div>
+    <form className="field-entry" onSubmit={submit}>
       <label htmlFor="spot">Ville et spot</label><input id="spot" name="spot" required maxLength="100" placeholder="Biarritz · Côte des Basques" />
       <div className="grid gap-2.5 min-[381px]:grid-cols-2"><div><label htmlFor="date">Date</label><input id="date" name="date" type="date" defaultValue={localDate()} max={localDate()} required /></div>
         <div><label htmlFor="duration">Durée (minutes)</label><input id="duration" name="duration" type="number" min="1" max="1440" required /></div></div>
-      <label htmlFor="observation">Pollution visible</label>
-      <select id="observation" name="observation">{['Aucune observée', 'Déchets', 'Film en surface', 'Eau trouble', 'Autre'].map(item => <option key={item}>{item}</option>)}</select>
+      <fieldset className="field-observations"><legend>Indices visibles</legend>
+        {['Aucune observée', 'Déchets', 'Film en surface', 'Eau trouble', 'Autre'].map((item, index) =>
+          <label key={item}><input type="radio" name="observation" value={item} defaultChecked={index === 0} />
+            <span aria-hidden="true">{['○', '◇', '≈', '≋', '＋'][index]}</span>{item}</label>)}
+      </fieldset>
       <label htmlFor="notes">Note de terrain (facultative)</label><textarea id="notes" name="notes" rows="2" maxLength="500" />
       <button type="submit" className="primary">Enregistrer la session</button>
     </form>
