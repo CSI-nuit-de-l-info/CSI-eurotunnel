@@ -31,3 +31,14 @@
 .entrance-pointer { position:absolute; inset:0; z-index:0; }
 .museum-entrance > .wrap,.museum-entrance > .image-credit { position:relative; z-index:1; }
 .museum-entrance > .image-credit { position:absolute; }
+.room-interaction { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr); gap:clamp(1rem,4vw,4rem); align-items:center; padding:clamp(1rem,3vw,2rem); background:var(--surface); margin-block:2rem; border-block-start:1px solid var(--gallery-accent); }
+.room-interaction h2 { margin-block-end:1rem; }
+.room-interaction-visual { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; transform:skewY(-6deg); padding:1rem; }
+.room-interaction-visual span { aspect-ratio:2; border:1px solid var(--gallery-accent); opacity:.3; }
+.room-interaction-visual span[data-lit=true] { opacity:1; background:var(--gallery-accent); }
+.room-interaction-health span { border-radius:50%; }
+.room-interaction-oceans span { border-radius:1rem 4rem 1rem 4rem; }
+.room-interaction-future span { transform:rotate(-18deg); }
+.museum-art-biology { background:#3c283a; color:#ffc6d3; }
+.museum-art-compute { background:#282544; color:#c4afff; }
+@media(max-width:620px) { .room-interaction { grid-template-columns:1fr; } .room-interaction-visual { width:min(100%,18rem); } }

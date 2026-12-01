@@ -31,7 +31,7 @@ test('preserves existing anchors and safely handles malformed input', () => {
 
 test('pilot room metadata and timeline navigation retain stable exhibit identifiers', () => {
   assert.equal(museumRooms.length, 6);
-  assert.deepEqual(museumRooms.filter(room => room.open).map(room => room.id), ['exploration', 'oceans']);
+  assert.ok(museumRooms.every(room => room.open));
   assert.ok(museumRooms.filter(room => room.open).every(room => room.exhibits.includes(room.featured)));
   const items = [{ id: 'pluton' }, { id: 'webb' }, { id: 'dart' }];
   assert.deepEqual(adjacent(items, 'webb'), { before: items[0], current: items[1], after: items[2] });

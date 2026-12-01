@@ -24,6 +24,10 @@ export const art = {
 export const labels = { archive: 'Archive documentée', challenge: 'Défi historique', fiction: 'Fiction prospective' };
 
 export const exhibitsGuide = {
+  mrna: { art: 'biology', next: 'malaria', legacy: 'Comparer recherche fondamentale et déploiement sur le terrain.' },
+  malaria: { art: 'biology', next: 'mrna', legacy: 'Voir un autre parcours de recherche et de santé publique.' },
+  alphago: { art: 'compute', next: 'transformer', legacy: 'Explorer un autre type de décision computationnelle.' },
+  transformer: { art: 'signal', next: 'refuges', legacy: 'Imaginer quelles informations restent utiles quand la liaison manque.' },
   pluton: { art: 'pluto', milestone: 'Cap sur Pluton', why: 'Le survol a permis de comparer des paysages et des glaces à la surface de Pluton.', next: 'webb', legacy: 'Deux instruments, deux façons d’observer des mondes lointains.' },
   ligo: { art: 'signal', milestone: 'Un signal gravitationnel', why: 'Un signal mesuré par deux détecteurs ouvre une autre manière d’étudier l’Univers.', next: 'namib', legacy: 'Que vaut un signal sans indication de son origine ?' },
   kigali: { art: 'climate', milestone: 'L’accord de Kigali', why: 'Un accord international prévoit une baisse progressive des hydrofluorocarbures.', next: 'froid', legacy: 'Imaginer le refroidissement de quartiers dans un futur plus chaud.' },

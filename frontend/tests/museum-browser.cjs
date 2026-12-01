@@ -102,7 +102,7 @@ async function run() {
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, mobile: false, deviceScaleFactor: 1 });
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
     await command('Page.reload', {});
-    await waitFor('document.querySelectorAll(".card").length === 10 && performance.getEntriesByType("resource").some(item=>item.name.includes("carina-gallery"))');
+    await waitFor('document.querySelectorAll(".card").length === 14 && performance.getEntriesByType("resource").some(item=>item.name.includes("carina-gallery"))');
     await transfers('Cold homepage');
     await shot('01-homepage-dark');
 
@@ -120,7 +120,7 @@ async function run() {
     await waitFor('document.querySelector(".floor-room[aria-current]")?.textContent.includes("gardiens")');
     await evaluate('history.forward()');
     await waitFor('Boolean(document.querySelector(".room-oceans"))');
-    await click('.museum-breadcrumb a', 'Au-delà des étoiles');
+    await evaluate('location.assign("/?room=exploration")');
     await waitFor('Boolean(document.querySelector(".room-exploration"))');
     await shot('04-space-room');
     await click('.room-feature a', 'Entrer dans l’exposition');

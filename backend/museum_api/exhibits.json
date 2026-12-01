@@ -45,6 +45,36 @@
     ]
   },
   {
+    "id": "alphago",
+    "year": 2016,
+    "kind": "archive",
+    "topic": "Informatique",
+    "title": "AlphaGo face à Lee Sedol",
+    "summary": "En 2016, un programme bat l’un des plus grands joueurs de go.",
+    "body": "AlphaGo a remporté quatre des cinq parties jouées contre Lee Sedol à Séoul.",
+    "impact": "Le match a rendu visible la capacité d’un système à explorer des coups dans un jeu complexe.",
+    "tone": "#647e95",
+    "link": [
+      "Source scientifique",
+      "https://deepmind.google/research/alphago/"
+    ]
+  },
+  {
+    "id": "transformer",
+    "year": 2017,
+    "kind": "archive",
+    "topic": "Informatique",
+    "title": "Le modèle Transformer",
+    "summary": "Une architecture fondée sur des mécanismes d’attention.",
+    "body": "Les auteurs d’Attention Is All You Need ont présenté en 2017 une architecture Transformer évaluée notamment pour la traduction automatique.",
+    "impact": "L’attention permet au modèle de pondérer des relations entre éléments d’une séquence.",
+    "tone": "#647e95",
+    "link": [
+      "Source scientifique",
+      "https://papers.nips.cc/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf"
+    ]
+  },
+  {
     "id": "namib",
     "year": 2018,
     "kind": "challenge",
@@ -70,6 +100,21 @@
     "link": [
       "Ouvrir le carnet de surf",
       "#surf"
+    ]
+  },
+  {
+    "id": "malaria",
+    "year": 2021,
+    "kind": "archive",
+    "topic": "Santé",
+    "title": "Un vaccin contre le paludisme",
+    "summary": "Une recommandation de l’OMS après un programme pilote.",
+    "body": "En octobre 2021, l’OMS a recommandé l’usage du vaccin RTS,S/AS01 chez les enfants dans les régions à transmission modérée ou élevée concernées par sa recommandation.",
+    "impact": "Les résultats des programmes pilotes au Ghana, au Kenya et au Malawi ont éclairé la décision.",
+    "tone": "#647e95",
+    "link": [
+      "Source scientifique",
+      "https://www.who.int/news/item/06-10-2021-who-recommends-groundbreaking-malaria-vaccine-for-children-at-risk"
     ]
   },
   {
@@ -100,6 +145,21 @@
     "link": [
       "Lire les résultats de la NASA",
       "https://www.nasa.gov/missions/dart/nasa-study-asteroids-orbit-shape-changed-after-dart-impact/"
+    ]
+  },
+  {
+    "id": "mrna",
+    "year": 2023,
+    "kind": "archive",
+    "topic": "Santé",
+    "title": "L’ARN messager, une nouvelle voie",
+    "summary": "Le Nobel 2023 distingue une découverte qui a rendu possibles des vaccins à ARNm efficaces contre la COVID-19.",
+    "body": "Le prix Nobel de physiologie ou médecine 2023 a récompensé Katalin Karikó et Drew Weissman pour leurs découvertes sur les modifications des bases nucléosidiques.",
+    "impact": "Le prix reconnaît des recherches qui ont permis le développement de vaccins à ARNm efficaces contre la COVID-19.",
+    "tone": "#647e95",
+    "link": [
+      "Source scientifique",
+      "https://www.nobelprize.org/prizes/medicine/2023/advanced-information/"
     ]
   },
   {

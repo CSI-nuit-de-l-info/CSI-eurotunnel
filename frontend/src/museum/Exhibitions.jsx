@@ -4,6 +4,7 @@ import { exhibitsGuide, labels } from './art.js';
 import { Artwork } from './Artwork.jsx';
 import { ExhibitLink, MuseumLink } from './Links.jsx';
 import { adjacent, routeHref } from './navigation.js';
+import { RoomInteraction } from './RoomInteraction.jsx';
 import { WebbAnnotations } from './WebbAnnotations.jsx';
 
 const displayBack = { map: 'Plan du musée', room: 'Retour à la salle', timeline: 'Retour à la traversée', catalogue: 'Retour au catalogue' };
@@ -60,7 +61,7 @@ export function MuseumRoom({ route, navigate, exhibits, visited }) {
   const featured = exhibits.find(exhibit => exhibit.id === room.featured);
   const secondary = room.exhibits.filter(id => id !== room.featured).map(id => exhibits.find(exhibit => exhibit.id === id)).filter(Boolean);
   const openRooms = museumRooms.filter(item => item.open);
-  const other = openRooms.find(item => item.id !== room.id);
+  const other = openRooms[(openRooms.indexOf(room) + 1) % openRooms.length];
   const back = { page: 'room', id: room.id };
   const connection = exhibits.find(exhibit => exhibit.id === room.connection);
   return <section className={'wrap museum-section museum-room room-' + room.id} style={{ '--gallery-accent': room.accent }}>
@@ -89,6 +90,7 @@ export function MuseumRoom({ route, navigate, exhibits, visited }) {
         </ExhibitLink>}
       </section>
     </div>
+    <RoomInteraction key={room.id} room={room.id} />
   </section>;
 }
 

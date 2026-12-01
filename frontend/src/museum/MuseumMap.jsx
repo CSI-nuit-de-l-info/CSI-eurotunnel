@@ -36,7 +36,7 @@ export function MuseumMap({ roomId, navigate, exhibits, visited }) {
   const available = selected.exhibits.map(id => exhibits.find(exhibit => exhibit.id === id)).filter(Boolean);
   const count = available.filter(exhibit => visited.includes(exhibit.id)).length;
   return <section className="wrap museum-section">
-    <header className="museum-heading"><p className="eyebrow">Six destinations · Deux salles ouvertes</p>
+    <header className="museum-heading"><p className="eyebrow">Six salles ouvertes</p>
       <h1>Plan du musée</h1><p>Choisissez une salle pour découvrir ce qui vous y attend.</p></header>
     <div className="museum-map-layout">
       <div className="museum-floor" aria-label="Salles du musée" role="group">
@@ -57,7 +57,7 @@ export function MuseumMap({ roomId, navigate, exhibits, visited }) {
         {museumRooms.map(room => <MuseumLink key={room.id} navigate={selectRoom} keepPosition route={{ page: 'map', id: room.id }}
           className="floor-room" aria-current={selected.id === room.id ? 'location' : undefined}
           style={{ '--room-accent': room.accent, '--x': room.point[0] + '%', '--y': room.point[1] + '%' }}>
-          <RoomIcon name={room.icon} /><span>{room.title}</span><small>{room.open ? 'Salle ouverte' : 'En préparation'}</small>
+          <RoomIcon name={room.icon} /><span>{room.title}</span><small>{room.open ? room.exhibits.filter(id => visited.includes(id)).length + ' / ' + room.exhibits.length + ' visitées' : 'En préparation'}</small>
         </MuseumLink>)}
       </div>
       <aside className="map-preview" ref={preview} tabIndex="-1" style={{ '--gallery-accent': selected.accent }} aria-live="polite">
