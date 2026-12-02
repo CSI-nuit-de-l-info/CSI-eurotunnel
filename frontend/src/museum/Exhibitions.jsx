@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { museumRooms } from '../museumRooms.js';
-import { exhibitsGuide, labels } from './art.js';
+import { exhibitChapter, exhibitsGuide, labels, narrativeChapters } from './art.js';
 import { Artwork } from './Artwork.jsx';
 import { ExhibitLink, MuseumLink } from './Links.jsx';
 import { adjacent, routeHref } from './navigation.js';
@@ -8,6 +8,18 @@ import { RoomInteraction } from './RoomInteraction.jsx';
 import { WebbAnnotations } from './WebbAnnotations.jsx';
 
 const displayBack = { passport: 'Retour au passeport', map: 'Plan du musée', room: 'Retour à la salle', timeline: 'Retour à la traversée', catalogue: 'Retour au catalogue' };
+
+function TemporaryPresentation() {
+  return <p className="museum-placeholder">Présentation provisoire · Illustration à venir</p>;
+}
+
+export function ExhibitSources({ sources }) {
+  if (!sources?.length) return null;
+  return <section className="exhibit-sources">
+    <h3>Repères scientifiques</h3>
+    <ul>{sources.map(([label, url]) => <li key={url}><a href={url}>{label}</a></li>)}</ul>
+  </section>;
+}
 
 function CuratorialConnection({ exhibit, exhibits, back, navigate }) {
   const guide = exhibitsGuide[exhibit.id];
@@ -29,8 +41,18 @@ export function TimeJourney({ route, navigate, exhibits }) {
     : index < previous.current.index ? 'backward' : 'forward';
   useEffect(() => { previous.current = { index, direction }; }, [index, direction]);
   const guide = exhibitsGuide[current.id];
+  const chapter = exhibitChapter(current.id) ?? narrativeChapters[0];
+  const firstHistorical = exhibits.find(item => item.kind !== 'fiction');
   return <section className="wrap museum-section" id="chronologie">
     <header className="museum-heading"><p className="eyebrow">2006 — 2046</p><h1>Traverser le temps</h1></header>
+    <nav className="museum-chapters" aria-label="Chapitres de la traversée">
+      {narrativeChapters.map(item => {
+        const id = item.id ?? firstHistorical?.id;
+        if (!id || !exhibits.some(exhibit => exhibit.id === id)) return null;
+        return <MuseumLink key={item.period} route={step(id)} navigate={navigate} keepPosition
+          aria-current={item === chapter ? 'step' : undefined}><strong>{item.period}</strong> {item.title}</MuseumLink>;
+      })}
+    </nav>
     <div className="era-controls">
       <button type="button" aria-disabled={!before} onClick={() => before && navigate(routeHref(step(before.id)), { keepPosition: true })}><span aria-hidden="true">← </span>Précédent</button>
       <span>{index + 1} / {exhibits.length} escales</span>
@@ -39,13 +61,13 @@ export function TimeJourney({ route, navigate, exhibits }) {
     <p className="sr" role="status">{current.year} · {labels[current.kind]} · {current.title}</p>
     <article key={current.id} className={'era-scene era-' + current.kind} data-direction={direction}>
       <div className="era-visual">
-        <Artwork name={guide?.art} />
+        {exhibitChapter(current.id) ? <TemporaryPresentation /> : <Artwork name={guide?.art} />}
         <p className="era-year">{current.year}</p>
         <div className="era-warp" aria-hidden="true" />
       </div>
       <div className="era-copy">
         <p className="eyebrow">{labels[current.kind]} · {current.topic}</p>
-        <h2>{guide?.milestone ?? current.title}</h2><p>{current.summary}</p>
+        <h2>{exhibitChapter(current.id) ? current.title : guide?.milestone ?? current.title}</h2><p>{current.summary}</p>
         <p className="era-why">{guide?.why ?? current.impact}</p>
         <ExhibitLink className="primary" exhibit={current} back={step(current.id)} navigate={navigate}>Entrer dans l’exposition</ExhibitLink>
       </div>
@@ -79,7 +101,7 @@ export function MuseumRoom({ route, navigate, exhibits, visited }) {
       {other && <MuseumLink navigate={navigate} route={{ page: 'room', id: other.id }}>{other.title}</MuseumLink>}
     </div>
     <div className="room-arrival">
-      <Artwork name={room.art} />
+      {room.art ? <Artwork name={room.art} /> : <TemporaryPresentation />}
       <div><p className="eyebrow">{room.theme}</p><h1>{room.title}</h1><p>{room.intro}</p></div>
     </div>
     <div className="room-content">
@@ -95,7 +117,7 @@ export function MuseumRoom({ route, navigate, exhibits, visited }) {
           <small>{exhibit.year} · {labels[exhibit.kind]}{visited.includes(exhibit.id) ? ' · Visitée' : ''}</small>
         </li>)}</ul>
         {connection && <ExhibitLink exhibit={connection} back={back} navigate={navigate}>
-          {room.id === 'oceans' ? 'Archive en écho' : 'Prolongement fictif'} · {connection.title}
+          {connection.kind === 'fiction' ? 'Prolongement fictif' : 'Écho historique'} · {connection.title}
         </ExhibitLink>}
       </section>
     </div>
@@ -110,6 +132,7 @@ export function ExhibitView({ route, navigate, exhibits }) {
     <MuseumLink route={back} navigate={navigate}>{displayBack[back.page]}</MuseumLink>
   </section>;
   const guide = exhibitsGuide[exhibit.id];
+  const chapter = exhibitChapter(exhibit.id);
   const contextRoom = museumRooms.find(room => room.id === back.id && back.page === 'room' && room.exhibits.includes(exhibit.id));
   const neighbours = contextRoom ? contextRoom.exhibits.map(id => exhibits.find(item => item.id === id)).filter(Boolean) : exhibits;
   const { before, after } = adjacent(neighbours, exhibit.id);
@@ -120,14 +143,16 @@ export function ExhibitView({ route, navigate, exhibits }) {
       {back.page !== 'map' && <MuseumLink route={{ page: 'map' }} navigate={navigate}>Plan du musée</MuseumLink>}
     </div>
     <header className="museum-heading"><p className="eyebrow">{exhibit.year} · {labels[exhibit.kind]} · {exhibit.topic}</p>
-      <h1>{exhibit.title}</h1><p>{exhibit.summary}</p></header>
-    {exhibit.id === 'webb' ? <WebbAnnotations annotation={route.annotation} onSelect={annotation => navigate(routeHref({ ...route, annotation }), { keepPosition: true })} /> : <Artwork name={guide?.art} className="exhibit-visual" />}
+      <h1>{exhibit.title}</h1><p>{exhibit.summary}</p>{chapter && <p><strong>{chapter.title}</strong></p>}</header>
+    {exhibit.id === 'webb' ? <WebbAnnotations annotation={route.annotation} onSelect={annotation => navigate(routeHref({ ...route, annotation }), { keepPosition: true })} /> : chapter ? <TemporaryPresentation /> : <Artwork name={guide?.art} className="exhibit-visual" />}
     <div className="exhibit-reading">
-      <section><h2>{exhibit.kind === 'fiction' ? 'Le scénario imaginé' : 'Contexte'}</h2><p>{exhibit.body}</p></section>
+      <section><h2>{exhibit.kind === 'fiction' ? 'Le scénario imaginé' : 'Contexte'}</h2>{exhibit.body.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>
       <section><h2>Ce que cette exposition montre</h2><p>{exhibit.impact ?? guide?.why ?? exhibit.summary}</p>
+        {exhibit.id === 'rivage' && <p><MuseumLink href="/#oceanguard" navigate={navigate}>Inspecter la bouée simulée</MuseumLink></p>}
         {exhibit.link && (exhibit.link[1].startsWith('#') ? <MuseumLink href={'/' + exhibit.link[1]} navigate={navigate}>{exhibit.link[0]}</MuseumLink> :
           <a href={exhibit.link[1]}>{exhibit.link[0]}</a>)}</section>
     </div>
+    <ExhibitSources sources={exhibit.sources} />
     <CuratorialConnection exhibit={exhibit} exhibits={exhibits} back={back} navigate={navigate} />
     <nav className="exhibit-neighbours" aria-label="Expositions voisines">
       {before && <ExhibitLink exhibit={before} back={back} navigate={navigate}>Précédente · {before.title}</ExhibitLink>}

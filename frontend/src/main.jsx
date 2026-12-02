@@ -13,7 +13,7 @@ import { roomKeywords } from './museumRooms.js';
 import { labels } from './museum/art.js';
 import { MuseumLink, ExhibitLink } from './museum/Links.jsx';
 import { MuseumMap } from './museum/MuseumMap.jsx';
-import { ExhibitView, MuseumRoom, TimeJourney } from './museum/Exhibitions.jsx';
+import { ExhibitSources, ExhibitView, MuseumRoom, TimeJourney } from './museum/Exhibitions.jsx';
 import { useMuseumNavigation } from './museum/useMuseumNavigation.js';
 import '../styles.css';
 import './museum/museum.css';
@@ -86,6 +86,7 @@ function VisitDialog({ visit, exhibits, modalRef, onClose, onGo, onJump }) {
         <p className="eyebrow">{exhibit.year} · {labels[exhibit.kind]}</p>
         <h2 id="exhibit-title" tabIndex="-1" ref={titleRef}>{exhibit.title}</h2>
         <p id="exhibit-body">{exhibit.body}</p>
+        <ExhibitSources sources={exhibit.sources} />
         {exhibit.impact && <section id="exhibit-context"><h3>Ce que cette réussite a changé</h3><p>{exhibit.impact}</p></section>}
         {exhibit.link && <a id="exhibit-link" href={exhibit.link[1]} onClick={event => {
           if (exhibit.link[1].startsWith('#')) { event.preventDefault(); onJump(exhibit.link[1]); }

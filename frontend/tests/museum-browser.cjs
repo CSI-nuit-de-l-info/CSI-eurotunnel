@@ -87,7 +87,7 @@ async function run() {
       function sample(time) {
         if (previous !== undefined) gaps.push(time - previous);
         else if (animate) {
-          const isAtlas = Boolean(document.querySelector('.era-visual .museum-art-atlas'));
+          const isAtlas = new URLSearchParams(location.search).get('stop') === 'rivage';
           document.querySelector('.era-controls button:' + (isAtlas ? 'first' : 'last') + '-child').click();
         }
         previous = time;
@@ -381,7 +381,7 @@ async function run() {
     await shot('09-timeline-webb');
     await evaluate('document.querySelector(".era-stops li:last-child a").click()');
     await waitFor('Boolean(document.querySelector(".era-fiction"))');
-    await waitFor('Boolean(document.querySelector(".museum-art-atlas img")?.naturalWidth)');
+    await waitFor('Boolean(document.querySelector(".era-visual .museum-placeholder"))');
     await shot('10-timeline-2046');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
     await evaluate('Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})))');
@@ -583,6 +583,35 @@ async function run() {
 
     console.log('PASS: standalone tour, catalogue, Namib, surf CSV, Three.js and WebGL fallback, standalone atlas.');
 
+    const futureExhibits = [['refuges', 'AquaGenesis'], ['froid', 'TerraPulse'], ['rivage', 'OceanGuard']];
+    const completedMission = await evaluate('localStorage.getItem("horizon2046-mission")');
+    for (const [width, height, label, theme] of [[1440, 1100, 'desktop', 'dark'], [390, 900, 'mobile', 'light']]) {
+      await command('Emulation.setDeviceMetricsOverride', { width, height, mobile: label === 'mobile', deviceScaleFactor: 1 });
+      if (await evaluate('document.documentElement.dataset.theme') !== theme) await evaluate('document.querySelector(".theme-toggle").click()');
+      for (const [id, title] of futureExhibits) {
+        await command('Page.navigate', { url: origin + '/?exhibit=' + id });
+        await waitFor(`document.querySelector('.exhibit-view h1')?.textContent.startsWith(${JSON.stringify(title)})`);
+        assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+        assert.ok(await evaluate('document.querySelectorAll(".exhibit-sources a[href^=https]").length >= 2'));
+        assert.ok(await evaluate('document.querySelector(".exhibit-view .museum-placeholder").checkVisibility()'));
+        await shot('exhibit-' + id + '-' + label);
+      }
+    }
+    await waitFor('location.search === "?exhibit=rivage"');
+    assert.equal(await evaluate(`document.querySelectorAll('.exhibit-view a[href="/#oceanguard"], .exhibit-view a[href="/#enquete"]').length`), 2);
+    await evaluate('history.back()');
+    await waitFor('document.querySelector(".exhibit-view h1")?.textContent.startsWith("TerraPulse")');
+    await evaluate('history.forward()');
+    await waitFor('document.querySelector(".exhibit-view h1")?.textContent.startsWith("OceanGuard")');
+    await command('Page.navigate', { url: origin + '/?view=timeline&stop=refuges' });
+    await waitFor('document.querySelector(".museum-chapters [aria-current]")?.textContent.includes("2034")');
+    assert.equal(await evaluate('document.querySelectorAll(".museum-chapters a").length'), 4);
+    await click('.museum-bar nav a', 'Passeport');
+    await waitFor('document.querySelector(".legacy-index")?.textContent.includes("4 / 4")');
+    assert.equal(await evaluate('localStorage.getItem("horizon2046-mission")'), completedMission);
+    for (const [, title] of futureExhibits) assert.ok((await content('.legacy-passport')).includes(title));
+
+
     const server = spawn(python, ['-B','-m','http.server','8896','--bind','127.0.0.1','--directory',join('frontend','dist')], { windowsHide:true,stdio:'ignore' });
     try {
       let available = false;
@@ -599,6 +628,16 @@ async function run() {
       await click('.museum-bar nav a', 'Passeport');
       await waitFor('document.querySelector(".legacy-seal strong")?.textContent === "1 / 14"');
       assert.match(await content('.legacy-index'), /0 \/ 4/);
+      await evaluate(`localStorage.setItem('horizon2046-passport', JSON.stringify({ visited: ['refuges', 'froid', 'rivage'] }))`);
+      await command('Page.reload', {});
+      await waitFor('document.querySelector(".legacy-seal strong")?.textContent === "3 / 14"');
+      assert.match(await content('.legacy-index'), /0 \/ 4/);
+      for (const [, title] of futureExhibits) assert.ok((await content('.legacy-passport')).includes(title));
+      for (const [id, title] of futureExhibits) {
+        await command('Page.navigate', { url: 'http://127.0.0.1:8896/?exhibit=' + id });
+        await waitFor(`Boolean(document.querySelector('.museum-notice')) && document.querySelector('.exhibit-view h1')?.textContent.startsWith(${JSON.stringify(title)})`);
+      }
+
 
     } finally { server.kill(); }
     console.log('PASS: Chrome museum navigation, keyboard, reduced motion, direct links, refresh, Back/Forward, mission preservation, mobile and offline.');

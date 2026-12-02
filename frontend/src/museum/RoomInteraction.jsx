@@ -6,7 +6,7 @@ const experiences = {
   computing: ['Choisir ce qui compte', [['Près du dernier coup', 'L’information locale peut être utile, mais un groupe lointain peut changer la partie.'], ['Tout le plateau', 'Une décision peut dépendre de positions éloignées. Ici, les zones éclairées illustrent l’idée, sans reproduire le calcul d’AlphaGo.']]],
   sustainability: ['Refroidir avec moins de ressources', [['Réparer', 'Prolonger la vie d’un équipement préserve les matériaux. Le fluide et les fuites restent à surveiller.'], ['Partager', 'Mutualiser la capacité évite de multiplier les appareils. Son accès doit rester équitable.']]],
   oceans: ['Une preuve à la fois', [['Observation', 'Une personne peut signaler un film en surface et situer son observation.'], ['Mesure', 'La turbidité renseigne sur les particules. La mesure seule ne permet pas de conclure sur la qualité sanitaire.'], ['Vérification', 'Un prélèvement ciblé ajoute une source distincte, avec son heure et sa méthode.']]],
-  future: ['Transmettre avec ou sans réseau', [['Réseau disponible', 'Le refuge peut transmettre rapidement un bulletin daté.'], ['Réseau interrompu', 'Le refuge conserve le dernier bulletin avec sa date. Le lecteur garde cette limite en tête.']]],
+  future: ['Transmettre avec ou sans réseau', [['Réseau disponible', 'La balise d’AquaGenesis peut transmettre un bulletin daté sur le dernier contrôle du lot.'], ['Réseau interrompu', 'La balise conserve le dernier bulletin et affiche son heure. L’équipe distingue un contrôle ancien d’un contrôle encore attendu.']]],
 };
 
 export function RoomInteraction({ room }) {

@@ -40,15 +40,26 @@ export const exhibitsGuide = {
   mrna: { art: 'biology', next: 'malaria', legacy: 'Comparer recherche fondamentale et déploiement sur le terrain.' },
   malaria: { art: 'biology', next: 'mrna', legacy: 'Voir un autre parcours de recherche et de santé publique.' },
   alphago: { art: 'compute', next: 'transformer', legacy: 'Explorer un autre type de décision computationnelle.' },
-  transformer: { art: 'signal', next: 'refuges', legacy: 'Imaginer quelles informations restent utiles quand la liaison manque.' },
+  transformer: { art: 'signal' },
   pluton: { art: 'pluto', milestone: 'Cap sur Pluton', why: 'Le survol a permis de comparer des paysages et des glaces à la surface de Pluton.', next: 'webb', legacy: 'Deux instruments, deux façons d’observer des mondes lointains.' },
   ligo: { art: 'signal', milestone: 'Un signal gravitationnel', why: 'Un signal mesuré par deux détecteurs ouvre une autre manière d’étudier l’Univers.', next: 'namib', legacy: 'Que vaut un signal sans indication de son origine ?' },
   kigali: { art: 'climate', milestone: 'L’accord de Kigali', why: 'Un accord international prévoit une baisse progressive des hydrofluorocarbures.', next: 'froid', legacy: 'Imaginer le refroidissement de quartiers dans un futur plus chaud.' },
-  namib: { art: 'desert', milestone: 'Seul dans le Namib', why: 'Le défi historique confronte le visiteur à une information ancienne au moment de prendre une décision.', next: 'rivage', legacy: 'Au littoral aussi, la date d’un relevé change ce que l’on peut en dire.' },
+  namib: { art: 'desert', milestone: 'Seul dans le Namib', why: 'Le défi historique confronte le visiteur à une information ancienne au moment de prendre une décision.', next: 'refuges', legacy: 'Une station isolée doit elle aussi vérifier l’heure du dernier contrôle quand la liaison est coupée.' },
   surf: { art: 'coast', milestone: 'Observer le littoral', why: 'Un carnet structuré permet de distinguer une observation, sa date et le temps passé dans l’eau.', next: 'rivage', legacy: 'Dans un atlas fictif, comment publier ce que l’on observe sans surinterpréter ?' },
   webb: { art: 'carina', milestone: 'La Carène dans l’infrarouge', why: 'La caméra NIRCam permet de voir des étoiles que la poussière masquait dans certaines observations.', next: 'rivage', legacy: 'Passer de l’instrument à la preuve, du télescope aux relevés d’une bouée.' },
   dart: { art: 'dart', milestone: 'Une orbite modifiée', why: 'Une mesure suivie dans le temps permet de vérifier l’effet d’un impact délibéré.', next: 'webb', legacy: 'Comparer deux manières de rendre une mesure interprétable.' },
-  refuges: { art: 'refuge', milestone: 'Les balises des refuges', why: 'Ce récit imagine la circulation d’un bulletin lorsque le réseau n’est pas disponible.', next: 'namib', legacy: 'Le cockpit du Namib aborde déjà le problème de la liaison perdue.' },
-  froid: { art: 'cooling', milestone: 'Le froid partagé', why: 'Ce récit explore l’entretien collectif des équipements pendant les épisodes chauds.', next: 'kigali', legacy: 'Retrouver dans l’accord de Kigali un point de départ historique.' },
-  rivage: { art: 'atlas', milestone: 'Les sentinelles du rivage', why: 'Cet atlas fictif fait dialoguer observations locales, relevés et prélèvements.', next: 'surf', legacy: 'Revenir au carnet de terrain qui inspire cette enquête.' },
+  refuges: { milestone: 'AquaGenesis', next: 'namib', legacy: 'Au Namib, une coupure oblige déjà à vérifier l’heure du dernier relevé.' },
+  froid: { milestone: 'TerraPulse', next: 'kigali', legacy: 'L’accord de Kigali éclaire le choix des fluides frigorigènes. TerraPulse pose aussi la question des besoins en froid.' },
+  rivage: { milestone: 'OceanGuard', next: 'surf', legacy: 'Le carnet de surf apprend à dater et situer une observation avant de la rapprocher d’autres pièces.' },
 };
+
+export const narrativeChapters = [
+  { period: '2006–2026', title: 'L’humanité découvre' },
+  { id: 'refuges', period: '2034', title: 'L’humanité s’adapte' },
+  { id: 'froid', period: '2041', title: 'L’humanité se transforme' },
+  { id: 'rivage', period: '2046', title: 'L’humanité coopère' },
+];
+
+export function exhibitChapter(id) {
+  return narrativeChapters.find(chapter => chapter.id === id);
+}

@@ -166,34 +166,71 @@
     "id": "refuges",
     "year": 2034,
     "kind": "fiction",
-    "topic": "Exploration",
-    "title": "La balise des refuges",
+    "topic": "Accès à l’eau",
+    "title": "AquaGenesis : L’eau née de l’air",
     "tone": "#766431",
-    "summary": "Des refuges partagent des bulletins de terrain même sans Internet.",
-    "body": "Dans ce récit, des gardiens de refuge et des associations de randonneurs conçoivent des balises solaires. Les voyageurs y déposent des bulletins horodatés sur l’état des itinéraires. Les balises les transmettent au prochain relais dès qu’une liaison est possible.\n\nQuelles informations devriez-vous pouvoir vérifier avant de reprendre la route ?"
+    "summary": "Une station modulaire capte l’humidité de l’air pour compléter l’approvisionnement en eau d’une communauté du Sahel.",
+    "body": "À l’aube, l’équipe locale ouvre le module de captage : un matériau poreux retient la vapeur d’eau. Plus tard, la chaleur solaire libère cette vapeur, que le module de condensation recueille. Les modules de traitement et de stockage sont séparés pour faciliter l’entretien.\n\nLors d’une coupure de réseau, une balise héritée des refuges affiche l’heure du dernier contrôle et transmet le bulletin dès que la liaison revient. Si la réserve baisse, quelle part de l’énergie faut-il garder pour les prochains contrôles ?",
+    "impact": "Des prototypes de captage solaire ont été testés en climat aride. Leur rendement dépend notamment de l’humidité, de la température et de l’énergie disponible. Dans ce scénario, la station complète les ressources existantes. L’eau recueillie doit être traitée et sa qualité vérifiée avant distribution.",
+    "sources": [
+      [
+        "MIT · Essais de captage en milieu désertique",
+        "https://meche.mit.edu/news-media/field-tests-device-harvests-water-desert-air"
+      ],
+      [
+        "OMS · Qualité de l’eau potable",
+        "https://www.who.int/news-room/questions-and-answers/item/guidelines-for-drinking-water-quality---frequently-asked-questions"
+      ],
+      [
+        "UNICEF · Accès à l’eau en Mauritanie",
+        "https://www.unicef.org/mauritania/recits/mauritanie-la-soif-dune-vie-meilleure"
+      ]
+    ]
   },
   {
     "id": "froid",
     "year": 2041,
     "kind": "fiction",
-    "topic": "Climat",
-    "title": "L’atelier du froid partagé",
+    "topic": "Quartiers et climat",
+    "title": "TerraPulse : La ville qui respire",
     "tone": "#426675",
-    "summary": "Un réseau de quartiers mutualise des équipements de refroidissement réparables.",
-    "body": "Dans ce récit, des techniciens, des habitants et des collectivités tiennent un inventaire commun des équipements de froid. Une bibliothèque de pièces et des cahiers d’entretien ouverts aident les équipes à prolonger la durée de vie des appareils. Les lieux collectifs restent accessibles pendant les épisodes de chaleur.\n\nQui devrait décider des horaires d’ouverture et des priorités quand les ressources sont limitées ?"
+    "summary": "Un quartier relie bâtiments rénovés, rues ombragées et refuges frais pour traverser une vague de chaleur.",
+    "body": "Une vague de chaleur arrive. Des arbres ombragent les trajets, des toits clairs limitent l’échauffement et des bâtiments rénovés ralentissent les entrées de chaleur. Le quartier stocke du froid quand l’énergie solaire est disponible, pour le distribuer plus tard.\n\nL’atelier du froid partagé entretient les équipements et garde des pièces de rechange. Quand les besoins persistent après le coucher du soleil, quels refuges gardez-vous ouverts ? Qui peut les rejoindre à pied ou en fauteuil ?",
+    "impact": "Les toits réfléchissants et les réseaux thermiques existent déjà. TerraPulse imagine leur coordination à l’échelle d’un quartier. Les gains dépendent du climat et des bâtiments. La végétation demande de l’eau et de l’entretien, et les refuges n’aident que les personnes qui peuvent y accéder.",
+    "sources": [
+      [
+        "EPA · Toitures réfléchissantes",
+        "https://www.epa.gov/heatislands/using-cool-roofs-reduce-heat-islands"
+      ],
+      [
+        "Département de l’énergie des États-Unis · Réseaux et stockage thermiques",
+        "https://www.energy.gov/cmei/buildings/zero-energy-districts-communities-technologies-strategies"
+      ]
+    ]
   },
   {
     "id": "rivage",
     "year": 2046,
     "kind": "fiction",
     "topic": "Océans",
-    "title": "Les sentinelles du rivage",
+    "title": "OceanGuard : L’intelligence collective des océans",
     "tone": "#3b624c",
-    "summary": "Surfeurs, communes et laboratoires partagent un atlas du littoral.",
+    "summary": "Citoyens, scientifiques et instruments alimentent un atlas commun du littoral.",
     "link": [
       "Mener l’enquête sur la plage",
       "#enquete"
     ],
-    "body": "Dans ce récit, chaque commune riveraine enrichit un atlas ouvert. Les observations du public aident à choisir les sites à examiner. Les laboratoires publient leurs résultats avec la date et la méthode du prélèvement.\n\nComment rendre ces résultats compréhensibles tout en montrant leurs limites ?"
+    "body": "Après une averse, une surfeuse signale un film à la surface de l’eau. Près de la jetée, la bouée OceanGuard transmet un relevé. Dans le récit, des stations côtières, des robots sous-marins et des satellites apportent d’autres points de vue. Les laboratoires publient la date, le lieu et la méthode de leurs prélèvements.\n\nDans l’atlas du littoral, une aide à l’analyse signale les informations manquantes et une équipe humaine décide quoi publier. Que pouvez-vous affirmer avant le prochain prélèvement ?",
+    "impact": "Des réseaux réels associent déjà plusieurs moyens d’observation. Ici, vous pouvez inspecter la bouée simulée et utiliser ses relevés dans l’enquête. Le réseau élargi et son aide à l’analyse appartiennent à la fiction. La turbidité seule ne permet ni d’établir une contamination ni de déclarer l’eau sûre.",
+    "sources": [
+      [
+        "NOAA · Réseau d’observation des océans",
+        "https://oceanservice.noaa.gov/facts/ioos.html"
+      ],
+      [
+        "EPA · Mesure et limites de la turbidité",
+        "https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P1012SVA.TXT"
+      ]
+    ]
   }
 ]

@@ -6,7 +6,7 @@ export const museumRooms = [
     accent: '#eda978', point: [20, 23] },
   { id: 'health', title: 'Réinventer la vie', theme: 'Médecine et biotechnologies', icon: 'health', art: 'biology', open: true, featured: 'mrna', exhibits: ['mrna', 'malaria'], connection: 'froid', question: 'Comment une découverte fondamentale se transforme-t-elle en outil de santé ?',
     intro: 'Les découvertes qui changent notre compréhension du vivant et du soin.', accent: '#ea9aba', point: [50, 16] },
-  { id: 'computing', title: 'L’intelligence augmentée', theme: 'Informatique, IA et robotique', icon: 'compute', art: 'compute', open: true, featured: 'alphago', exhibits: ['alphago', 'transformer'], connection: 'refuges', question: 'Comment un système sélectionne-t-il les informations utiles ?',
+  { id: 'computing', title: 'L’intelligence augmentée', theme: 'Informatique, IA et robotique', icon: 'compute', art: 'compute', open: true, featured: 'alphago', exhibits: ['alphago', 'transformer'], question: 'Comment un système sélectionne-t-il les informations utiles ?',
     intro: 'Des machines qui calculent, apprennent et aident à agir.', accent: '#b9a1ef', point: [80, 23] },
   { id: 'sustainability', title: 'Une planète durable', theme: 'Énergie et durabilité', icon: 'leaf', art: 'climate', open: true, featured: 'kigali', exhibits: ['kigali', 'froid'], connection: 'froid', question: 'Comment préserver le confort en limitant les coûts pour le climat ?',
     intro: 'Les choix collectifs qui changent nos façons de produire et de vivre.', accent: '#b9dc87', point: [20, 77] },
@@ -15,8 +15,8 @@ export const museumRooms = [
     question: 'Comment passer d’un signalement à une publication utile, sans transformer un indice en preuve ?',
     featured: 'rivage', exhibits: ['surf', 'rivage'], connection: 'webb',
     accent: '#77d4ca', point: [50, 84] },
-  { id: 'future', title: 'Le monde de demain', theme: 'Inventions et innovations du futur', icon: 'future', art: 'refuge', open: true, featured: 'refuges', exhibits: ['refuges', 'froid', 'rivage'], connection: 'namib', question: 'Quelles inventions resteraient utiles lors d’une interruption du réseau ?',
-    intro: 'Des futurs possibles, reliés aux choix et aux connaissances du présent.', accent: '#a4b8ff', point: [80, 77] },
+  { id: 'future', title: 'Le monde de demain', theme: 'Inventions et innovations du futur', icon: 'future', open: true, featured: 'refuges', exhibits: ['refuges', 'froid', 'rivage'], connection: 'namib', question: 'Comment partager l’eau, la fraîcheur et les observations dont chacun dépend ?',
+    intro: 'Trois futurs possibles : accéder à l’eau, adapter un quartier et observer le littoral ensemble.', accent: '#a4b8ff', point: [80, 77] },
 ];
 
 export function roomKeywords(exhibitId) {

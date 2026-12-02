@@ -98,6 +98,12 @@ Le portail lumineux et le lien **Traverser le temps** ouvrent la même frise. Le
 
 Les images NASA sont utilisées à des fins pédagogiques selon les [directives de réutilisation NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/), avec les crédits indiqués et sans affiliation ni approbation suggérée. Toutes les images affichées dans le parcours sont servies localement.
 
+## Trois futurs possibles
+
+La traversée relie les découvertes de 2006–2026 à AquaGenesis (2034), TerraPulse (2041) et OceanGuard (2046). Les liens directs `/?exhibit=refuges`, `/?exhibit=froid` et `/?exhibit=rivage` conservent les identifiants utilisés par les anciennes visites. Le passeport comptabilise ces ouvertures comme des visites. Les quatre activités de la mission gardent leurs propres critères.
+
+Chaque exposition fictive distingue son scénario des travaux existants et fournit des références scientifiques. Les illustrations finales seront intégrées dans une phase dédiée. Le catalogue en ligne et la démo embarquée utilisent le même fichier `backend/museum_api/exhibits.json`. Reconstruire le frontend après un changement du catalogue pour actualiser la démo.
+
 ## Passeport des héritages
 
 Ouvrir **Passeport** dans l’en-tête ou visiter `/?view=passport`. Le registre distingue les expositions ouvertes, l’enquête autonome et la mission guidée. La liste des visites suit l’ordre de première ouverture et le journal de mission suit l’ordre des étapes et des décisions. Les anciennes sauvegardes sans indication du mode restent visibles comme résultats indéterminés.

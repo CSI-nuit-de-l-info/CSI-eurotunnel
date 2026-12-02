@@ -5,9 +5,9 @@ const text = value => typeof value === 'string' && value.trim().length > 0;
 const id = value => text(value) && /^[a-z0-9_-]+$/i.test(value);
 const uniqueIds = items => new Set(items.map(item => item.id)).size === items.length;
 
-function exhibitLink(value) {
+function exhibitLink(value, allowAnchor = true) {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(text)) return false;
-  if (/^#[a-z][a-z0-9_-]*$/i.test(value[1])) return true;
+  if (allowAnchor && /^#[a-z][a-z0-9_-]*$/i.test(value[1])) return true;
   try { return new URL(value[1]).protocol === 'https:'; }
   catch { return false; }
 }
@@ -18,7 +18,8 @@ export function isCatalogue(value) {
     && [item.topic, item.title, item.summary, item.body].every(text)
     && typeof item.tone === 'string' && /^#[a-f\d]{6}$/i.test(item.tone)
     && (item.impact === undefined || text(item.impact))
-    && (item.link === undefined || exhibitLink(item.link))) && uniqueIds(value);
+    && (item.link === undefined || exhibitLink(item.link))
+    && (item.sources === undefined || (Array.isArray(item.sources) && item.sources.every(source => exhibitLink(source, false))))) && uniqueIds(value);
 }
 
 export function isStage(value) {

@@ -122,3 +122,27 @@
   .museum-bar nav { gap: .45rem .8rem; }
   .museum-entry-links { display: grid; }
 }
+
+.museum-chapters { display:flex; flex-wrap:wrap; gap:.35rem 1rem; margin-block:0 1rem; }
+.museum-chapters a { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; }
+.museum-chapters a[aria-current] { color:var(--accent); text-decoration-thickness:.14em; }
+.museum-placeholder {
+  margin:0;
+  padding:.8rem 1rem;
+  border:1px dashed var(--line);
+  background:var(--surface);
+  color:var(--text);
+  font-size:.875rem;
+}
+.era-visual .museum-placeholder,.room-arrival .museum-placeholder {
+  position:absolute;
+  z-index:2;
+  inset:auto 1rem 1rem auto;
+  background:#152030;
+  color:#f8f5e9;
+}
+.exhibit-sources { margin-block:1rem; }
+.exhibit-sources ul { padding-inline-start:1.3rem; }
+@media (max-width:760px) {
+  .era-visual:has(.museum-placeholder) { min-height:11rem; }
+}
