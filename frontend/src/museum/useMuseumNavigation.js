@@ -1,13 +1,48 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { readStorage, saveStorage } from '../../museum.js';
 import { readRoute, routeHref } from './navigation.js';
 
 const key = 'horizon2046-last-visit';
 const currentHref = () => location.pathname + location.search + location.hash;
 const readLocation = () => readRoute(location.search, location.hash);
+const accountPages = new Set(['connexion', 'inscription', 'compte']);
+let journeys = 0;
 
-export function useMuseumNavigation() {
+function motionAllowed() {
+  return typeof document.startViewTransition === 'function' && !document.hidden
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// Describes the jump between two museum locations so the transition can
+// travel forward or backward in time, step into a room or cross the portal.
+export function describeJourney(from, to, yearOf = () => null) {
+  const before = yearOf(from);
+  const after = yearOf(to);
+  let kind = 'drift';
+  if (Number.isFinite(before) && Number.isFinite(after) && before !== after) kind = after > before ? 'future' : 'past';
+  else if (Number.isFinite(after) && !Number.isFinite(before)) kind = after >= 2026 ? 'future' : 'past';
+  else if (to.page === 'room' && (from.page !== 'room' || from.id !== to.id)) kind = 'room';
+  else if (to.page === 'home' || accountPages.has(to.page) || from.page === 'home') kind = 'portal';
+  return { kind, from: Number.isFinite(before) ? before : null, to: Number.isFinite(after) ? after : null, room: to.page === 'room' ? to.id : null };
+}
+
+// Runs a route change inside a View Transition when the browser supports it
+// and the visitor accepts motion. The update itself is never delayed.
+function travel(kind, update) {
+  if (!motionAllowed()) { update(); return; }
+  const root = document.documentElement;
+  root.dataset.travel = kind;
+  const transition = document.startViewTransition(() => flushSync(update));
+  // A newer navigation may skip this one; the update has still run.
+  transition.ready.catch(() => {});
+  transition.finished.finally(() => { if (root.dataset.travel === kind) delete root.dataset.travel; });
+}
+
+export function useMuseumNavigation(yearOf) {
   const current = useRef(currentHref());
+  const describe = useRef(yearOf);
+  describe.current = yearOf;
   const [entry, setEntry] = useState(() => ({ route: readLocation(), initial: true }));
   const [lastVisit, setLastVisit] = useState(() => {
     const saved = readStorage(key, null);
@@ -21,7 +56,14 @@ export function useMuseumNavigation() {
       const href = currentHref();
       if (href === current.current) return;
       current.current = href;
-      setEntry({ route: readLocation(), scroll: event.state?.museumScroll });
+      const route = readLocation();
+      const scroll = event.state?.museumScroll;
+      setEntry(previous => {
+        const journey = { ...describeJourney(previous.route, route, describe.current), id: ++journeys };
+        // Without an animation, change the page in this very render.
+        if (!motionAllowed()) return { route, scroll, journey };
+        return { ...previous, pending: { route, scroll, journey } };
+      });
     };
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
@@ -32,6 +74,17 @@ export function useMuseumNavigation() {
     };
   }, []);
 
+  // Back/Forward: the browser has already changed the URL; animate the swap.
+  useEffect(() => {
+    if (!entry.pending) return;
+    const { route, scroll, journey, top } = entry.pending;
+    travel(journey.kind, () => {
+      setEntry({ route, scroll, journey });
+      if (Number.isFinite(scroll)) window.scrollTo({ top: scroll, behavior: 'instant' });
+      else if (top) window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }, [entry.pending]);
+
   useEffect(() => {
     if (!['room', 'exhibit', 'timeline'].includes(entry.route.page)) return;
     const href = routeHref(entry.route);
@@ -40,7 +93,7 @@ export function useMuseumNavigation() {
   }, [entry.route]);
 
   useEffect(() => {
-    if (entry.initial && !entry.route.anchor) return;
+    if (entry.pending || (entry.initial && !entry.route.anchor)) return;
     if (entry.keepPosition) return;
     const frame = requestAnimationFrame(() => {
       const target = document.getElementById(entry.route.anchor ?? 'museum-view');
@@ -61,8 +114,16 @@ export function useMuseumNavigation() {
       history.pushState(null, '', next);
     }
     current.current = next;
-    setEntry({ route: readRoute(target.search, target.hash), keepPosition: options.keepPosition });
+    const route = readRoute(target.search, target.hash);
+    setEntry(previous => {
+      const journey = { ...describeJourney(previous.route, route, describe.current), id: ++journeys };
+      if (options.keepPosition || previous.route.page === route.page && previous.route.id === route.id) {
+        return { route, keepPosition: options.keepPosition, journey: { ...journey, kind: 'none' } };
+      }
+      if (!motionAllowed()) return { route, journey };
+      return { ...previous, pending: { route, journey, top: !route.anchor } };
+    });
   }, []);
 
-  return { route: entry.route, navigate, lastVisit };
+  return { route: entry.route, navigate, lastVisit, journey: entry.journey };
 }

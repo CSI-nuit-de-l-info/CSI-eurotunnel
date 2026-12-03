@@ -290,9 +290,49 @@ async function run() {
       console.log('Corrective profile:', JSON.stringify(timings));
     }
 
+    const futureExhibits = [['refuges', 'AquaGenesis'], ['froid', 'TerraPulse'], ['rivage', 'OceanGuard']];
+    async function verifyFutureLayout() {
+      for (const width of [320, 390, 768, 1024, 1366, 1920]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 950, mobile: width < 768, deviceScaleFactor: 1 });
+        for (const [id, title] of futureExhibits) {
+          await command('Page.navigate', { url: origin + '/?exhibit=' + id });
+          await waitFor(`document.querySelector('.exhibit-view h1')?.textContent.startsWith(${JSON.stringify(title)}) &&
+            document.querySelector('.future-exhibit-visual img')?.naturalWidth > 0`);
+          assert.equal(await evaluate(`(() => {
+            const art = document.querySelector('.future-exhibit-visual img');
+            const box = art.getBoundingClientRect();
+            return document.documentElement.scrollWidth <= innerWidth && box.left >= 0 && box.right <= innerWidth &&
+              Math.abs(box.width / box.height - art.naturalWidth / art.naturalHeight) < .02;
+          })()`), true, 'Exhibit layout at ' + width + ' px for ' + id);
+          await command('Page.navigate', { url: origin + '/?view=timeline&stop=' + id });
+          await waitFor(`location.search.endsWith('stop=${id}') && document.querySelector('.era-illustrated-future img')?.naturalWidth > 0`);
+          assert.equal(await evaluate(`(() => {
+            const scene = document.querySelector('.era-illustrated-future');
+            const art = scene.querySelector('img');
+            const image = art.getBoundingClientRect();
+            const copy = scene.querySelector('.era-copy').getBoundingClientRect();
+            const cta = scene.querySelector('.primary').getBoundingClientRect();
+            const frame = scene.getBoundingClientRect();
+            return document.documentElement.scrollWidth <= innerWidth &&
+              cta.left >= frame.left && cta.right <= frame.right && cta.bottom <= frame.bottom &&
+              (innerWidth > 1024 || (image.bottom <= copy.top &&
+                Math.abs(image.width / image.height - art.naturalWidth / art.naturalHeight) < .02));
+          })()`), true, 'Timeline layout at ' + width + ' px for ' + id);
+        }
+        if ([320, 768, 1366].includes(width)) await shotAt('future-timeline-' + width, '.era-scene');
+      }
+    }
+
     await command('Page.enable', {});
     await command('Network.enable', {});
     await command('Network.setCacheDisabled', { cacheDisabled: true });
+    if (process.env.HORIZON_RESPONSIVE) {
+      await command('Emulation.setEmulatedMedia', { features: [{ name:'prefers-reduced-motion', value:'reduce' }] });
+      await verifyFutureLayout();
+      console.log('PASS: all three illustrated exhibits and timeline stops at six widths.');
+      return;
+    }
+
     if (process.env.HORIZON_CORRECTIVE) {
       await correctiveReview(process.env.HORIZON_CORRECTIVE === 'baseline');
       return;
@@ -332,7 +372,8 @@ async function run() {
     await waitFor('document.querySelector(".museum-entrance").checkVisibility()');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'reduce'}] });
 
-    await click('.hero-actions a', 'Explorer le musée');
+    // The hero now scrolls into the journey ("Explorer librement"); the map stays one click away in the header.
+    await click('.museum-bar nav a', 'Plan du musée');
     await waitFor('Boolean(document.querySelector(".museum-floor"))');
     assert.equal(await evaluate('document.querySelectorAll(".floor-room").length'), 6);
     await evaluate('document.querySelector(".floor-room:nth-of-type(5)").focus()');
@@ -381,7 +422,7 @@ async function run() {
     await shot('09-timeline-webb');
     await evaluate('document.querySelector(".era-stops li:last-child a").click()');
     await waitFor('Boolean(document.querySelector(".era-fiction"))');
-    await waitFor('Boolean(document.querySelector(".era-visual .museum-placeholder"))');
+    await waitFor('Boolean(document.querySelector(".era-visual .museum-art-oceanguard img")?.naturalWidth)');
     await shot('10-timeline-2046');
     await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-color-scheme',value:'dark'}, {name:'prefers-reduced-motion',value:'no-preference'}] });
     await evaluate('Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {})))');
@@ -518,7 +559,8 @@ async function run() {
       await waitFor(`Boolean(document.querySelector('#${id} .field-cover img')?.naturalWidth)`);
       await shotAt(name, '#' + id);
     }
-    await click('.museum-entry-links a','Maquette 3D');
+    // The former "Maquette 3D" quick link is now the OceanGuard card of the future-labs chapter.
+    await click('.lab-card a', 'Piloter OceanGuard ici');
     await waitFor('location.hash === "#maquette"');
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     await evaluate('document.querySelector(".coast-stage").scrollIntoView({block:"center",behavior:"instant"})');
@@ -583,7 +625,6 @@ async function run() {
 
     console.log('PASS: standalone tour, catalogue, Namib, surf CSV, Three.js and WebGL fallback, standalone atlas.');
 
-    const futureExhibits = [['refuges', 'AquaGenesis'], ['froid', 'TerraPulse'], ['rivage', 'OceanGuard']];
     const completedMission = await evaluate('localStorage.getItem("horizon2046-mission")');
     for (const [width, height, label, theme] of [[1440, 1100, 'desktop', 'dark'], [390, 900, 'mobile', 'light']]) {
       await command('Emulation.setDeviceMetricsOverride', { width, height, mobile: label === 'mobile', deviceScaleFactor: 1 });
@@ -593,11 +634,15 @@ async function run() {
         await waitFor(`document.querySelector('.exhibit-view h1')?.textContent.startsWith(${JSON.stringify(title)})`);
         assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
         assert.ok(await evaluate('document.querySelectorAll(".exhibit-sources a[href^=https]").length >= 2'));
-        assert.ok(await evaluate('document.querySelector(".exhibit-view .museum-placeholder").checkVisibility()'));
+        await waitFor('Boolean(document.querySelector(".future-exhibit-visual img")?.naturalWidth)');
         await shot('exhibit-' + id + '-' + label);
       }
     }
-    await waitFor('location.search === "?exhibit=rivage"');
+    await verifyFutureLayout();
+    await command('Page.navigate', { url: origin + '/?exhibit=froid' });
+    await waitFor('document.querySelector(".exhibit-view h1")?.textContent.startsWith("TerraPulse")');
+    await command('Page.navigate', { url: origin + '/?exhibit=rivage' });
+    await waitFor('location.search === "?exhibit=rivage" && document.querySelector(".exhibit-view h1")?.textContent.startsWith("OceanGuard")');
     assert.equal(await evaluate(`document.querySelectorAll('.exhibit-view a[href="/#oceanguard"], .exhibit-view a[href="/#enquete"]').length`), 2);
     await evaluate('history.back()');
     await waitFor('document.querySelector(".exhibit-view h1")?.textContent.startsWith("TerraPulse")');

@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
@@ -24,7 +25,51 @@ function demoSnapshot() {
   };
 }
 
+const API = 'http://127.0.0.1:8000';
+
+// `npm run dev` used to need Django started by hand in a second terminal.
+// Without it the museum silently fell back to the offline demo and accounts
+// were unavailable. Start Django (after applying migrations) when it is not
+// already running. Set HORIZON_NO_DJANGO=1 to test the offline fallback.
+function djangoDevServer() {
+  let child;
+  return {
+    name: 'horizon-django',
+    apply: 'serve',
+    async configureServer(server) {
+      if (process.env.HORIZON_NO_DJANGO === '1') return;
+      const log = server.config.logger;
+      try {
+        await fetch(API + '/api/exhibits/', { signal: AbortSignal.timeout(800) });
+        log.info('  Django déjà actif sur ' + API);
+        return;
+      } catch { /* not running yet */ }
+      const root = fileURLToPath(new URL('..', import.meta.url));
+      const python = process.env.HORIZON_PYTHON ?? [root + '.venv/Scripts/python.exe', root + '.venv/bin/python'].find(existsSync);
+      if (!python) {
+        log.warn('  Django introuvable : créez .venv (voir README). Le musée fonctionnera en démonstration hors ligne, sans comptes.');
+        return;
+      }
+      const manage = root + 'backend/manage.py';
+      const migrate = spawnSync(python, ['-B', manage, 'migrate', '--noinput', '-v', '0'], { cwd: root, encoding: 'utf8' });
+      if (migrate.status !== 0) log.error('  Échec de migrate : ' + (migrate.stderr || migrate.stdout));
+      child = spawn(python, ['-B', manage, 'runserver', '127.0.0.1:8000', '--noreload'], { cwd: root, stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+      child.stderr.on('data', chunk => {
+        const text = String(chunk);
+        if (/Traceback|Error|Exception/.test(text) && !/" [45]\d\d /.test(text)) log.error(text.trimEnd());
+      });
+      child.on('exit', code => { if (code) log.error('  Django s’est arrêté (code ' + code + ').'); child = undefined; });
+      const stop = () => child?.kill();
+      process.once('exit', stop);
+      server.httpServer?.once('close', stop);
+      log.info('  Django démarré sur ' + API + ' (API et comptes visiteurs)');
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [tailwindcss(), demoSnapshot()],
-  server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  plugins: [tailwindcss(), demoSnapshot(), djangoDevServer()],
+  // changeOrigin must stay false: Django's CSRF check compares the browser's
+  // Origin with the Host header, and rewriting Host makes every login fail.
+  server: { proxy: { '/api': { target: API, changeOrigin: false } } },
 });

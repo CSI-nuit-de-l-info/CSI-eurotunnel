@@ -112,6 +112,8 @@ export function missionReducer(state, action) {
       return { ...state, checkpoint: null };
     case 'reset':
       return initialMission();
+    case 'restore':
+      return restoreMission(action.value);
     default:
       return state;
   }

@@ -38,3 +38,18 @@ test('pilot room metadata and timeline navigation retain stable exhibit identifi
   assert.equal(adjacent(items, 'missing').before, null);
   assert.equal(adjacent(items, 'dart').after, null);
 });
+
+test('journeys travel forward or backward in time and through rooms and portals', async () => {
+  const { describeJourney } = await import('../src/museum/useMuseumNavigation.js');
+  const years = { pluton: 2006, aquagenesis: 2034 };
+  const yearOf = route => years[route.id] ?? null;
+  const exhibit = id => ({ page: 'exhibit', id });
+  assert.deepEqual(describeJourney(exhibit('pluton'), exhibit('aquagenesis'), yearOf), { kind: 'future', from: 2006, to: 2034, room: null });
+  assert.equal(describeJourney(exhibit('aquagenesis'), exhibit('pluton'), yearOf).kind, 'past');
+  assert.equal(describeJourney({ page: 'catalogue' }, exhibit('pluton'), yearOf).kind, 'past');
+  assert.equal(describeJourney({ page: 'catalogue' }, exhibit('aquagenesis'), yearOf).kind, 'future');
+  assert.deepEqual(describeJourney({ page: 'home' }, { page: 'room', id: 'oceans' }, yearOf), { kind: 'room', from: null, to: null, room: 'oceans' });
+  assert.equal(describeJourney({ page: 'map' }, { page: 'connexion' }, yearOf).kind, 'portal');
+  assert.equal(describeJourney({ page: 'map' }, { page: 'catalogue' }, yearOf).kind, 'drift');
+  assert.equal(describeJourney({ page: 'map' }, { page: 'catalogue' }).kind, 'drift');
+});

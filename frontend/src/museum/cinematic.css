@@ -17,8 +17,8 @@
 .entrance-backdrop { position:absolute; inset:0; z-index:-2; overflow:hidden; contain:paint; }
 .museum-entrance .hero-sky { inset:-3%; transform:translate(calc(var(--px)*-.45),calc(var(--py)*-.45)); animation:none; }
 .museum-entrance::before {
-  background:linear-gradient(90deg,#10131afd 4%,#10131ae8 31%,#10131a4a 64%,#10131a16),
-    linear-gradient(0deg,#10131a 1%,transparent 34%);
+  background:linear-gradient(90deg,#0b0e14fd 4%,#0b0e14e8 31%,#0b0e144a 64%,#0b0e1416),
+    linear-gradient(0deg,#0b0e14 1%,transparent 34%);
 }
 .entrance-pointer { position:absolute; inset:0; z-index:0; }
 .entrance-portal {
@@ -129,7 +129,7 @@
 @media(max-width:900px) {
   .museum-entrance { min-height:0; grid-template-rows:auto auto auto; }
   .museum-entrance h1 { font-size:clamp(3.2rem,13vw,6rem); }
-  .museum-entrance::before { background:linear-gradient(0deg,#10131a,transparent 66%),linear-gradient(90deg,#10131aeb,#10131a46); }
+  .museum-entrance::before { background:linear-gradient(0deg,#0b0e14,transparent 66%),linear-gradient(90deg,#0b0e14eb,#0b0e1446); }
   .museum-entrance .wrap { grid-row:1; padding-block:2.25rem .5rem; }
   .entrance-portal { position:relative; inset:auto; grid-area:2 / 1; justify-self:center; width:min(100%, 28rem); transform:none; }
   .portal-entry { position:relative; inset:auto; grid-area:2 / 1; justify-self:center; align-self:end; margin-block-end:.75rem; transform:none; }
@@ -206,7 +206,7 @@
 .coast-contours { position:absolute; inset:0; z-index:0; width:100%; height:100%; opacity:.62; pointer-events:none; }
 .coast-map > span { position:relative; }
 @media(max-width:650px) { .device-inspection { grid-template-columns:minmax(0,1fr); } }
-.device-plate { position:relative; } .device-hotspot { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:#182833; color:#e2fa9d; border-color:#e2fa9d; }
+.device-plate { position:relative; } .device-hotspot { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; background:#182833; color:#cfeb9b; border-color:#cfeb9b; }
 .dossier-cover { display:grid; grid-template-columns:minmax(0,1fr) minmax(8rem,30%); gap:1rem; align-items:center; background:#192e36; color:#f7f4ec; padding:clamp(1rem,4vw,3rem); border-inline-start:4px solid #b2e0ca; }
 .dossier-cover svg { width:100%; color:#afe3cb; }
 .dossier-cover .eyebrow { color:#dafa9d; }
@@ -218,3 +218,16 @@
 .dossier-evidence [data-piece=lab] { border-inline-start:3px solid #68bfb1; padding-inline-start:.6rem; }
 .dossier-console { border-block-start:3px solid var(--accent); }
 @media(max-width:580px) { .dossier-cover { grid-template-columns:1fr; } .dossier-cover svg { display:none; } }
+
+/* Keep the full concept illustration above the story on compact screens. */
+@media (max-width: 1024px) {
+  .era-illustrated-future.era-scene { min-height:0; }
+  .era-illustrated-future .era-visual { position:relative; min-height:0; }
+  .era-illustrated-future .era-visual .museum-art { position:relative; grid-template-rows:auto auto; }
+  .era-illustrated-future .era-visual .museum-art > img { width:100%; height:auto; aspect-ratio:auto; }
+  .era-illustrated-future .era-visual .museum-art::after {
+    background:linear-gradient(140deg,#161224c9,transparent 58%);
+  }
+  .era-illustrated-future.era-scene .era-copy { width:auto; padding:1rem clamp(1rem,4vw,2rem) 1.5rem; }
+  .era-illustrated-future.era-scene .era-year { font-size:clamp(3rem,11vw,7rem); }
+}

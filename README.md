@@ -20,10 +20,11 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -B backend\manage.py migrate
 .\.venv\Scripts\python.exe -B backend\manage.py runserver 127.0.0.1:8000 --noreload
 ```
 
-Ouvrir http://127.0.0.1:8000. Django sert `frontend/dist/` et l’API sur la même origine. Aucune migration de base de données n’est nécessaire.
+Ouvrir http://127.0.0.1:8000. Django sert `frontend/dist/` et l’API sur la même origine. La commande `migrate` crée la base SQLite des comptes visiteurs (`backend/db.sqlite3`, ignorée par Git). Le musée reste utilisable sans elle, mais la connexion échouera.
 
 Pour développer avec rechargement automatique, laisser Django tourner et lancer `npm.cmd --prefix frontend run dev` dans un second terminal. Ouvrir l’adresse affichée par Vite, qui relaie `/api` vers Django.
 
@@ -51,7 +52,7 @@ Ouvrir **http://127.0.0.1:8080**. Le navigateur reçoit les fichiers de la démo
 Depuis la racine du projet :
 
 ```powershell
-.\.venv\Scripts\python.exe -B backend\manage.py test museum_api -v 2
+.\.venv\Scripts\python.exe -B backend\manage.py test accounts museum_api -v 2
 npm.cmd --prefix frontend test
 node frontend/tests/check-parity.mjs .venv/Scripts/python.exe
 npm.cmd --prefix frontend run build
@@ -159,6 +160,37 @@ Les sessions de surf, le dernier pointage et le passeport restent dans le stocka
 
 La maquette est une scène fictive construite avec Three.js, chargée à proximité de l’atelier. Les retours illustrent les choix de conception du récit.
 
+## Comptes visiteurs (facultatifs)
+
+Le bouton **Se connecter** de l’en-tête ouvre l’inscription ou la connexion. Le compte n’est jamais obligatoire. Sans compte, la visite est complète et se sauvegarde sur l’appareil, comme avant.
+
+- **Données collectées** : un nom d’utilisateur, un mot de passe haché par Django (PBKDF2) et un nom affiché facultatif. Aucune adresse e-mail. Le compte conserve le passeport et l’état de la mission guidée.
+- **Personnalisation** : accueil « Bon retour », titulaire du passeport, reprise de la visite sur un autre appareil. La progression se synchronise environ une seconde après chaque changement.
+- **Première connexion** : à l’inscription, la visite déjà commencée peut être conservée. À la connexion, les expositions visitées sont fusionnées et la mission la plus avancée est retenue.
+- **Appareil partagé** : la déconnexion retire la progression du navigateur. Si une session expire, la progression mise en cache de ce compte est effacée au chargement suivant et n’est jamais fusionnée dans le compte de quelqu’un d’autre.
+- **Suppression** : depuis le carnet de visiteur, avec confirmation par mot de passe.
+- **Sécurité** : session Django en cookie `HttpOnly` et `SameSite=Lax`, jeton CSRF exigé sur chaque écriture, y compris la connexion et l’inscription. Les tentatives de mot de passe sont limitées à 20 par minute et par adresse (`DJANGO_AUTH_RATE`).
+- **Démonstration sans Django** : la boîte de dialogue indique que les comptes sont indisponibles. Le reste du musée fonctionne normalement.
+
+### Déploiement
+
+```bash
+python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci && npm --prefix frontend run build
+export DJANGO_DEBUG=0 DJANGO_SECRET_KEY='<valeur secrète>' DJANGO_ALLOWED_HOSTS='exemple.fr'
+export DJANGO_DB_PATH=/var/lib/horizon2046/db.sqlite3   # hors du dépôt, sauvegardé
+python backend/manage.py migrate
+```
+
+| Variable | Rôle |
+| --- | --- |
+| `DJANGO_DB_PATH` | Emplacement de la base SQLite. Par défaut `backend/db.sqlite3`. |
+| `DJANGO_SECURE_COOKIES` | `1` par défaut hors développement : cookies limités à HTTPS. Mettre `0` uniquement sur un serveur de test en HTTP, sinon la connexion échoue. |
+| `DJANGO_BEHIND_HTTPS_PROXY` | `1` quand Nginx (ou un autre proxy) termine TLS et transmet `X-Forwarded-Proto`. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Origines HTTPS acceptées, par exemple `https://exemple.fr`, si le proxy ne transmet pas le schéma. |
+| `DJANGO_NUM_PROXIES` | Nombre de proxys devant Django, pour limiter les tentatives par adresse réelle plutôt que par celle du proxy. |
+| `DJANGO_AUTH_RATE` | Limite des tentatives de mot de passe, `20/min` par défaut. |
+
 ## API DRF
 
 | Méthode | Route | Résultat |
@@ -166,5 +198,11 @@ La maquette est une scène fictive construite avec Three.js, chargée à proximi
 | GET | `/api/exhibits/` | Catalogue et sources |
 | GET | `/api/investigation/` | Signalement initial et choix |
 | POST | `/api/investigation/resolve/` | Conséquence et étape suivante pour `{"stage":"signalement","choice":"observation"}` |
+| GET | `/api/account/` | Visiteur connecté (ou `null`) et sa progression. Dépose le cookie CSRF. |
+| POST | `/api/account/signup/` | `{"username","password","displayName"?,"progress"?}`, ouvre la session |
+| POST | `/api/account/login/` | `{"username","password"}`, ouvre la session |
+| POST | `/api/account/logout/` | Ferme la session |
+| GET / PUT | `/api/account/progress/` | Lit ou remplace `{"progress":{"passport","mission"}}` (48 Ko au plus) |
+| POST | `/api/account/delete/` | `{"password"}`, supprime le compte et sa progression |
 
 Image d’ouverture : [Cosmic Cliffs, ESA/Webb](https://esawebb.org/images/weic2205a/) · NASA, ESA, CSA et STScI.

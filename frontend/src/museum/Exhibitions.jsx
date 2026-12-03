@@ -59,9 +59,9 @@ export function TimeJourney({ route, navigate, exhibits }) {
       <button type="button" aria-disabled={!after} onClick={() => after && navigate(routeHref(step(after.id)), { keepPosition: true })}>Suivant<span aria-hidden="true"> →</span></button>
     </div>
     <p className="sr" role="status">{current.year} · {labels[current.kind]} · {current.title}</p>
-    <article key={current.id} className={'era-scene era-' + current.kind} data-direction={direction}>
+    <article key={current.id} className={'era-scene era-' + current.kind + (chapter.id ? ' era-illustrated-future' : '')} data-direction={direction}>
       <div className="era-visual">
-        {exhibitChapter(current.id) ? <TemporaryPresentation /> : <Artwork name={guide?.art} />}
+        <Artwork name={guide?.art} />
         <p className="era-year">{current.year}</p>
         <div className="era-warp" aria-hidden="true" />
       </div>
@@ -144,7 +144,7 @@ export function ExhibitView({ route, navigate, exhibits }) {
     </div>
     <header className="museum-heading"><p className="eyebrow">{exhibit.year} · {labels[exhibit.kind]} · {exhibit.topic}</p>
       <h1>{exhibit.title}</h1><p>{exhibit.summary}</p>{chapter && <p><strong>{chapter.title}</strong></p>}</header>
-    {exhibit.id === 'webb' ? <WebbAnnotations annotation={route.annotation} onSelect={annotation => navigate(routeHref({ ...route, annotation }), { keepPosition: true })} /> : chapter ? <TemporaryPresentation /> : <Artwork name={guide?.art} className="exhibit-visual" />}
+    {exhibit.id === 'webb' ? <WebbAnnotations annotation={route.annotation} onSelect={annotation => navigate(routeHref({ ...route, annotation }), { keepPosition: true })} /> : <Artwork name={guide?.art} className={chapter ? "exhibit-visual future-exhibit-visual" : "exhibit-visual"} />}
     <div className="exhibit-reading">
       <section><h2>{exhibit.kind === 'fiction' ? 'Le scénario imaginé' : 'Contexte'}</h2>{exhibit.body.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>
       <section><h2>Ce que cette exposition montre</h2><p>{exhibit.impact ?? guide?.why ?? exhibit.summary}</p>

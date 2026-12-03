@@ -19,7 +19,7 @@
   border:1px solid #648687;
   border-block-end:6px ridge #6e8b88;
   border-radius:.65rem;
-  box-shadow:0 .8rem 1.7rem #10131a40, inset 0 1px #e4c28b77;
+  box-shadow:0 .8rem 1.7rem #0b0e1440, inset 0 1px #e4c28b77;
 }
 .legacy-cover::before {
   content:"";

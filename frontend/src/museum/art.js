@@ -7,7 +7,14 @@ import dart from '../../assets/scenes/dart.svg?no-inline';
 import desert from '../../assets/scenes/namib.svg?no-inline';
 import refuge from '../../assets/scenes/refuge.svg?no-inline';
 
+import aquagenesis from '../../assets/scenes/aquagenesis-future.webp';
+import terrapulse from '../../assets/scenes/terrapulse-future.webp';
+import oceanguard from '../../assets/scenes/oceanguard-future.webp';
+
 export const conceptualScenes = {
+  aquagenesis: { src: aquagenesis, alt: 'Une tour imaginaire de captage de l’humidité se dresse au-dessus des dunes du Sahel.' },
+  terrapulse: { src: terrapulse, alt: 'Une ville imaginaire en terrasses, avec des jardins suspendus, des passerelles et des ombrières solaires.' },
+  oceanguard: { src: oceanguard, alt: 'Une bouée scientifique futuriste au premier plan, avec une station flottante et des robots sous-marins.' },
   atlas: { src: atlas, alt: 'Maquette isométrique d’un littoral fictif, avec trois bouées, des bâtiments et des lignes de profondeur' },
   cooling: { src: cooling, alt: 'Installation fictive de rafraîchissement collectif, avec toit solaire, bassin et arbres dans un îlot urbain' },
   dart: { src: dart, alt: 'Vue d’artiste de la sonde DART et de ses panneaux solaires en approche de Dimorphos devant Didymos, sans respect des échelles' },
@@ -48,9 +55,9 @@ export const exhibitsGuide = {
   surf: { art: 'coast', milestone: 'Observer le littoral', why: 'Un carnet structuré permet de distinguer une observation, sa date et le temps passé dans l’eau.', next: 'rivage', legacy: 'Dans un atlas fictif, comment publier ce que l’on observe sans surinterpréter ?' },
   webb: { art: 'carina', milestone: 'La Carène dans l’infrarouge', why: 'La caméra NIRCam permet de voir des étoiles que la poussière masquait dans certaines observations.', next: 'rivage', legacy: 'Passer de l’instrument à la preuve, du télescope aux relevés d’une bouée.' },
   dart: { art: 'dart', milestone: 'Une orbite modifiée', why: 'Une mesure suivie dans le temps permet de vérifier l’effet d’un impact délibéré.', next: 'webb', legacy: 'Comparer deux manières de rendre une mesure interprétable.' },
-  refuges: { milestone: 'AquaGenesis', next: 'namib', legacy: 'Au Namib, une coupure oblige déjà à vérifier l’heure du dernier relevé.' },
-  froid: { milestone: 'TerraPulse', next: 'kigali', legacy: 'L’accord de Kigali éclaire le choix des fluides frigorigènes. TerraPulse pose aussi la question des besoins en froid.' },
-  rivage: { milestone: 'OceanGuard', next: 'surf', legacy: 'Le carnet de surf apprend à dater et situer une observation avant de la rapprocher d’autres pièces.' },
+  refuges: { art: 'aquagenesis', milestone: 'AquaGenesis', next: 'namib', legacy: 'Au Namib, une coupure oblige déjà à vérifier l’heure du dernier relevé.' },
+  froid: { art: 'terrapulse', milestone: 'TerraPulse', next: 'kigali', legacy: 'L’accord de Kigali éclaire le choix des fluides frigorigènes. TerraPulse pose aussi la question des besoins en froid.' },
+  rivage: { art: 'oceanguard', milestone: 'OceanGuard', next: 'surf', legacy: 'Le carnet de surf apprend à dater et situer une observation avant de la rapprocher d’autres pièces.' },
 };
 
 export const narrativeChapters = [

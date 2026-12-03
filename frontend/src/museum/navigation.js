@@ -1,4 +1,4 @@
-const hubs = new Set(['timeline', 'map', 'catalogue', 'passport']);
+const hubs = new Set(['timeline', 'map', 'catalogue', 'passport', 'connexion', 'inscription', 'compte']);
 const legacy = { '#chronologie': 'timeline', '#collections': 'catalogue', '#passeport': 'passport' };
 const slug = value => typeof value === 'string' && /^[a-z0-9-]+$/.test(value) ? value : null;
 

@@ -57,7 +57,7 @@ function DecisionJournal({ journal }) {
   </li>)}</ol>;
 }
 
-export function LegacyPassport({ exhibits, passport, mission, catalogueReady, navigate, onMission, onStandalone }) {
+export function LegacyPassport({ visitor, exhibits, passport, mission, catalogueReady, navigate, onMission, onStandalone }) {
   const summary = summarizePassport(exhibits, passport, mission);
   const { activities, discoveries, remaining, rooms, namib, observation, device, journal, completed, guidedComplete, standalone, legacy, suggestions } = summary;
   const activeDecision = journal.at(-1);
@@ -66,7 +66,7 @@ export function LegacyPassport({ exhibits, passport, mission, catalogueReady, na
   const guidedLabel = guidedComplete ? 'Terminée' : completed ? 'En cours' : 'À commencer';
   return <article className="legacy-passport wrap" aria-labelledby="legacy-title">
     <header className="legacy-cover">
-      <div><p className="eyebrow">Horizon 2046 · Registre du musée</p><h1 id="legacy-title">Passeport<br />des héritages</h1>
+      <div><p className="eyebrow">Horizon 2046 · Registre du musée{visitor && <> · <span className="legacy-holder">Titulaire : {visitor}</span></>}</p><h1 id="legacy-title">Passeport<br />des héritages</h1>
         <p>Votre parcours à travers les découvertes et les décisions qui façonnent l’atlas du futur.</p></div>
       <ExplorationSeal count={discoveries.length} total={exhibits.length} ready={catalogueReady} />
     </header>
@@ -75,7 +75,7 @@ export function LegacyPassport({ exhibits, passport, mission, catalogueReady, na
       <a href="#legacy-mission">Aller à la mission</a>
       <a href="#legacy-next">Voir les prochaines pistes</a>
     </div>
-    <p className="legacy-privacy">Ce rapport est généré sur cet appareil. Une impression ou un PDF peut contenir vos observations personnelles. Les conséquences décrites appartiennent au scénario pédagogique.</p>
+    <p className="legacy-privacy">{visitor ? 'Ce rapport est synchronisé avec votre compte et généré sur cet appareil.' : 'Ce rapport est généré sur cet appareil.'} Une impression ou un PDF peut contenir vos observations personnelles. Les conséquences décrites appartiennent au scénario pédagogique.</p>
     <dl className="legacy-index">
       <div><dt>Exploration du musée</dt><dd>{catalogueReady ? discoveries.length + ' visitées · ' + remaining.length + ' restantes' : 'Chargement ou indisponibilité des archives'}</dd></div>
       <div><dt>Enquête autonome</dt><dd>{standaloneLabel}</dd></div>
@@ -86,7 +86,7 @@ export function LegacyPassport({ exhibits, passport, mission, catalogueReady, na
       <h2 id="legacy-collections">Carnet d’exploration</h2>
       <RoomLedger rooms={rooms} navigate={navigate} />
       <div className="legacy-columns"><section><h3>Expositions visitées</h3>
-        <p>Dans l’ordre de première ouverture, selon l’historique de ce navigateur.</p>
+        <p>{visitor ? 'Dans l’ordre de première ouverture, selon votre compte.' : 'Dans l’ordre de première ouverture, selon l’historique de ce navigateur.'}</p>
         <ExhibitLedger exhibits={discoveries} navigate={navigate} empty="Aucune exposition disponible n’a été ouverte." />
       </section><section><h3>Expositions à découvrir</h3>
         <ExhibitLedger exhibits={remaining} navigate={navigate} empty={catalogueReady && exhibits.length ? 'Toutes les expositions disponibles ont été ouvertes.' : 'Archives indisponibles.'} />

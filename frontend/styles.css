@@ -3,14 +3,22 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
+  /* Night observatory: deep ink blues, warm paper text, one luminous lime. */
   color-scheme: dark;
-  --bg: #10131a;
-  --surface: #1b2029;
-  --line: #424957;
-  --text: #f7f4ec;
-  --muted: #c6ccd5;
-  --accent: #e2fa9d;
-  --ink: #17210e;
+  --bg: #0b0e14;
+  --surface: #141922;
+  --surface-2: #1b212c;
+  --line: #333c4a;
+  --field-line: #5d6879;
+  --text: #f3f1ea;
+  --muted: #b3bcc8;
+  --accent: #cfeb9b;
+  --accent-soft: #cfeb9b2e;
+  --ink: #12200a;
+  --danger: #ffab9e;
+  --shadow-lg: 0 32px 80px -36px #000000d9;
+  --tone-archive: #e3bd94;
+  --tone-fiction: #aebcea;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -77,15 +85,15 @@ dialog::backdrop { background: #080a10d9; }
 :root { scroll-padding-top: 1rem; }
 .hero { isolation: isolate; overflow: hidden; min-height: clamp(34rem, 72svh, 49rem); background: #151c31; }
 .hero-sky { position: absolute; inset: 0; z-index: -2; background: url("assets/carina-gallery.webp") center 56% / cover no-repeat, #29213d; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #10131af7 6%, #10131abf 49%, #10131a25), linear-gradient(0deg, #10131a, transparent 45%); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #0b0e14f7 6%, #0b0e14bf 49%, #0b0e1425), linear-gradient(0deg, #0b0e14, transparent 45%); }
 .hero .wrap { padding-bottom: 5rem; }
 .hero .lede { max-width: 42ch; }
-.outline-link { padding: .6rem .95rem; border: 1px solid #a1a7b2; border-radius: .35rem; text-decoration: none; font-weight: 700; background: #10131a70; }
+.outline-link { padding: .6rem .95rem; border: 1px solid #a1a7b2; border-radius: .35rem; text-decoration: none; font-weight: 700; background: #0b0e1470; }
 .outline-link:hover { border-color: var(--accent); }
 .timeline { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 85% 0%, #282541, transparent 60%), #151922; }
 .timeline-panel { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); margin-top: 1.65rem; border: 1px solid var(--line); border-radius: .8rem; overflow: hidden; }
 .timeline-control, .timeline-preview { padding: clamp(1.1rem, 4vw, 2rem); }
-.timeline-control { background: #10131aa6; }
+.timeline-control { background: #0b0e14a6; }
 .timeline-preview { background: #1d222ee0; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .35rem; }
 .timeline input[type="range"] { display: block; appearance: none; padding: 0; height: 1.65rem; margin: .65rem 0 0; background: transparent; border: 0; cursor: pointer; }
 .timeline input::-webkit-slider-runnable-track { height: .35rem; border-radius: 1rem; background: linear-gradient(90deg, var(--accent) var(--progress, 0%), #596274 0); }
@@ -126,7 +134,7 @@ button, .primary, .outline-link { transition: background-color .18s ease, color 
 @media (max-width: 650px) {
   .timeline-panel { grid-template-columns: 1fr; }
   .timeline-preview { border-top: 1px solid var(--line); }
-  .hero::before { background: linear-gradient(90deg, #10131aec, #10131a84), linear-gradient(0deg, #10131a, transparent 55%); }
+  .hero::before { background: linear-gradient(90deg, #0b0e14ec, #0b0e1484), linear-gradient(0deg, #0b0e14, transparent 55%); }
   .hero-sky { background-position: 61% center; }
 }
 @media (max-width: 380px) {
@@ -242,22 +250,30 @@ button[aria-disabled="true"] { opacity: .55; cursor: default; }
 
 /* Reading mode */
 :root {
-  --focus-ring: #ffe0a2;
-  --action-hover: #efffc4;
-  --selected-surface: #29352b;
+  --focus-ring: #ffd98a;
+  --action-hover: #e6fbb6;
+  --selected-surface: #25311f;
 }
 :root[data-theme="light"] {
+  /* Museum gallery: warm paper, graphite text, deep botanical green. */
   color-scheme: light;
-  --bg: #f7f6f0;
-  --surface: #fffefa;
-  --line: #a6afa6;
-  --text: #1a2826;
-  --muted: #485957;
-  --accent: #2c603d;
+  --bg: #f4f3ee;
+  --surface: #ffffff;
+  --surface-2: #ebeae3;
+  --line: #c4c2b8;
+  --field-line: #848b82;
+  --text: #141a20;
+  --muted: #4a5460;
+  --accent: #2b5e3b;
+  --accent-soft: #2b5e3b26;
   --ink: #ffffff;
-  --focus-ring: #265b95;
-  --action-hover: #1d4a2d;
-  --selected-surface: #e5f0e4;
+  --danger: #a3271a;
+  --shadow-lg: 0 30px 70px -38px #2a2f2666;
+  --tone-archive: #8a5a1f;
+  --tone-fiction: #3d4f97;
+  --focus-ring: #1f5fa8;
+  --action-hover: #1f4a2d;
+  --selected-surface: #e3efe2;
 }
 :focus-visible { outline-color: var(--focus-ring); }
 .primary:hover { background: var(--action-hover); }
@@ -273,11 +289,11 @@ button[aria-disabled="true"] { opacity: .55; cursor: default; }
 [data-theme="light"] #exhibit-context { background: #eef3ec; }
 .hero, .card-art, .coast-stage {
   color-scheme: dark;
-  --text: #f7f4ec;
-  --accent: #e2fa9d;
-  --ink: #17210e;
-  --focus-ring: #ffe0a2;
-  --action-hover: #efffc4;
+  --text: #f3f1ea;
+  --accent: #cfeb9b;
+  --ink: #12200a;
+  --focus-ring: #ffd98a;
+  --action-hover: #e6fbb6;
   color: var(--text);
 }
 [data-theme="light"] .coast-display { background: var(--surface); }
