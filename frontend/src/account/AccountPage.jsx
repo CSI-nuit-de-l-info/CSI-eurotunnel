@@ -197,7 +197,7 @@ export function AccountButton({ account, navigate, active }) {
   const member = account.status === 'member';
   const label = member ? account.user.displayName : 'Se connecter';
   return <MuseumLink className="account-button" data-state={account.status} route={{ page: member ? 'compte' : 'connexion' }} navigate={navigate}
-    aria-current={active ? 'page' : undefined} aria-label={member ? 'Mon compte : ' + account.user.displayName : undefined}>
+    aria-current={active ? 'page' : undefined} aria-label={member ? 'Mon compte : ' + account.user.displayName : 'Se connecter'}>
     <span aria-hidden="true" className="account-avatar">{member ? account.user.displayName.slice(0, 1).toUpperCase() : '◌'}</span>
     <span className="account-button-label">{label}</span>
   </MuseumLink>;
