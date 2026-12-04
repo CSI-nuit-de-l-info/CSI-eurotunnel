@@ -2,19 +2,35 @@ import React, { useEffect, useState } from 'react';
 import { DeviceInspection } from './DeviceInspection.jsx';
 import { deviceEvidence } from './deviceEvidence.js';
 import { deviceId, deviceStatus, intervals, modes, timestamp } from './deviceSimulation.js';
+import { useLocale } from '../i18n/LocaleProvider.jsx';
+
+const englishAlerts = new Map([
+  ['Liaison coupée : aucune nouvelle lecture reçue.', 'Link interrupted: no new reading received.'],
+  ['La dernière lecture date d’avant le changement de météo.', 'The latest reading predates the change in weather.'],
+  ['Batterie faible : les opérations peuvent être suspendues.', 'Low battery: operations may be suspended.'],
+]);
+const englishModes = { performance: 'Performance', economy: 'Economy' };
+
+function localizeAlert(alert, locale) {
+  if (locale !== 'en') return alert;
+  const stale = /^Mesure ancienne : seuil de (\d+) min atteint\.$/.exec(alert);
+  if (stale) return 'Old reading: ' + stale[1] + ' min threshold reached.';
+  return englishAlerts.get(alert) ?? alert;
+}
 
 export function clockLabel(minute) {
   return timestamp(minute).slice(11, 16) + ' UTC';
 }
 
 function ReadingHistory({ history }) {
+  const { t } = useLocale();
   const first = history[0].received;
   const span = Math.max(1, history.at(-1).received - first);
   const points = history.map(item => [42 + (item.received - first) / span * 282, 123 - item.turbidity * 3.1]);
   return <section className="ocean-history" aria-labelledby="ocean-history-title">
-    <h4 id="ocean-history-title">Turbidité reçue au fil du temps</h4>
-    <p className="muted">Axe horizontal : heure de réception. Axe vertical : turbidité simulée en NTU.</p>
-    <svg viewBox="0 0 342 154" role="img" aria-label="Graphique des mesures simulées reçues. Les valeurs sont détaillées dans le tableau.">
+    <h4 id="ocean-history-title">{t('Turbidité reçue au fil du temps', 'Received turbidity over time')}</h4>
+    <p className="muted">{t('Axe horizontal : heure de réception. Axe vertical : turbidité simulée en NTU.', 'Horizontal axis: reception time. Vertical axis: simulated turbidity in NTU.')}</p>
+    <svg viewBox="0 0 342 154" role="img" aria-label={t('Graphique des mesures simulées reçues. Les valeurs sont détaillées dans le tableau.', 'Chart of received simulated readings. Values are detailed in the table.')}>
       {[0, 10, 20, 30].map(value => <g key={value} transform={'translate(0 ' + (123 - value * 3.1) + ')'}>
         <text x="13" y="4" fill="currentColor" fontSize="10">{value}</text>
         <path d="M 37 0 H 324" stroke="currentColor" opacity=".25" />
@@ -25,10 +41,10 @@ function ReadingHistory({ history }) {
       {span > 1 && <text x="324" y="145" textAnchor="end" fill="currentColor" fontSize="10">{clockLabel(history.at(-1).received)}</text>}
     </svg>
     <details>
-      <summary>Afficher le tableau des {history.length} lectures</summary>
+      <summary>{t('Afficher le tableau des ', 'Show table of ')}{history.length}{' '}{t('lectures', 'readings')}</summary>
       <div className="ocean-table-scroll"><table>
-        <caption>Historique des lectures simulées, de la plus récente à la plus ancienne</caption>
-        <thead><tr><th scope="col">Prélevée</th><th scope="col">Reçue</th><th scope="col">NTU</th></tr></thead>
+        <caption>{t('Historique des lectures simulées, de la plus récente à la plus ancienne', 'Simulated reading history, newest to oldest')}</caption>
+        <thead><tr><th scope="col">{t('Prélevée', 'Sampled')}</th><th scope="col">{t('Reçue', 'Received')}</th><th scope="col">NTU</th></tr></thead>
         <tbody>{[...history].reverse().map(item => <tr key={item.received}>
           <td>{clockLabel(item.taken)}</td><td>{clockLabel(item.received)}</td><td>{item.turbidity}</td>
         </tr>)}</tbody>
@@ -38,6 +54,7 @@ function ReadingHistory({ history }) {
 }
 
 export function DeviceTwin({ state, dispatch, mission, part, onPart }) {
+  const { t, locale, formatNumber } = useLocale();
   const [playing, setPlaying] = useState(false);
   const status = deviceStatus(state);
   const evidence = deviceEvidence(state);
@@ -55,64 +72,64 @@ export function DeviceTwin({ state, dispatch, mission, part, onPart }) {
   }
 
   return <article className="panel ocean-twin" id="oceanguard" tabIndex="-1" aria-labelledby="ocean-title">
-    <p className="eyebrow">2046 · Innovation fictive · Données simulées</p>
+    <p className="eyebrow">{t('2046 · Innovation fictive · Données simulées', '2046 · Fictional innovation · Simulated data')}</p>
     <h3 id="ocean-title">OceanGuard 2046</h3>
-    <a href="#maquette">Voir la bouée dans la maquette</a>
-    <p>Une bouée à panneau solaire, batterie, capteur optique et liaison radio. Elle mesure la turbidité, une indication de la quantité de particules en suspension. Un relevé peut orienter un prélèvement, mais ne suffit pas à déterminer si l’eau est sûre.</p>
+    <a href="#maquette">{t('Voir la bouée dans la maquette', 'View the buoy in the model')}</a>
+    <p>{t('Une bouée à panneau solaire, batterie, capteur optique et liaison radio. Elle mesure la turbidité, une indication de la quantité de particules en suspension. Un relevé peut orienter un prélèvement, mais ne suffit pas à déterminer si l’eau est sûre.', 'A buoy with a solar panel, battery, optical sensor and radio link. It measures turbidity, an indication of suspended particles. A reading can guide sampling, but cannot determine whether the water is safe.')}</p>
     <DeviceInspection state={state} part={part} onPart={onPart} />
     <dl className="ocean-metrics">
-      <div><dt>Horloge simulée</dt><dd><time dateTime={timestamp(state.minute)}>{clockLabel(state.minute)}</time></dd></div>
-      <div><dt>Batterie</dt><dd>{(state.battery / 10).toLocaleString('fr')} %</dd></div>
-      <div><dt>Liaison radio</dt><dd>{state.connected ? 'Active' : 'Coupée'}</dd></div>
-      <div><dt>Mode</dt><dd>{mode.label}</dd></div>
+      <div><dt>{t('Horloge simulée', 'Simulated clock')}</dt><dd><time dateTime={timestamp(state.minute)}>{clockLabel(state.minute)}</time></dd></div>
+      <div><dt>{t('Batterie', 'Battery')}</dt><dd>{formatNumber(state.battery / 1000, { style: 'percent', maximumFractionDigits: 1 })}</dd></div>
+      <div><dt>{t('Liaison radio', 'Radio link')}</dt><dd>{state.connected ? t('Active', 'Active') : t('Coupée', 'Disconnected')}</dd></div>
+      <div><dt>{t('Mode', 'Mode')}</dt><dd>{t(mode.label, englishModes[state.mode])}</dd></div>
     </dl>
     <div className="ocean-grid">
       <section aria-labelledby="ocean-controls-title">
-        <h4 id="ocean-controls-title">Piloter {deviceId}</h4>
+        <h4 id="ocean-controls-title">{t('Piloter ', 'Operate ')}{deviceId}</h4>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="primary" onClick={() => setPlaying(value => !value)}>{playing ? 'Mettre en pause' : 'Lire la simulation'}</button>
-          <button type="button" onClick={() => { setPlaying(false); dispatch({ type: 'tick' }); }}>Avancer de 1 min</button>
-          <button type="button" onClick={() => { setPlaying(false); dispatch({ type: 'reset' }); }}>Réinitialiser la bouée</button>
+          <button type="button" className="primary" onClick={() => setPlaying(value => !value)}>{playing ? t('Mettre en pause', 'Pause') : t('Lire la simulation', 'Play simulation')}</button>
+          <button type="button" onClick={() => { setPlaying(false); dispatch({ type: 'tick' }); }}>{t('Avancer de 1 min', 'Advance 1 min')}</button>
+          <button type="button" onClick={() => { setPlaying(false); dispatch({ type: 'reset' }); }}>{t('Réinitialiser la bouée', 'Reset buoy')}</button>
         </div>
-        <label htmlFor="ocean-mode">Mode de fonctionnement</label>
+        <label htmlFor="ocean-mode">{t('Mode de fonctionnement', 'Operating mode')}</label>
         <select id="ocean-mode" value={state.mode} onChange={event => dispatch({ type: 'mode', value: event.target.value })}>
-          {Object.entries(modes).map(([id, settings]) => <option key={id} value={id}>{settings.label}</option>)}
+          {Object.entries(modes).map(([id, settings]) => <option key={id} value={id}>{t(settings.label, englishModes[id])}</option>)}
         </select>
-        <label htmlFor="ocean-interval">Intervalle de transmission</label>
+        <label htmlFor="ocean-interval">{t('Intervalle de transmission', 'Transmission interval')}</label>
         <select id="ocean-interval" value={state.reportEvery} onChange={event => dispatch({ type: 'interval', value: Number(event.target.value) })}>
-          {intervals.map(interval => <option key={interval} value={interval}>Toutes les {interval} minutes simulées</option>)}
+          {intervals.map(interval => <option key={interval} value={interval}>{t('Toutes les ', 'Every ')}{interval}{' '}{t('minutes simulées', 'simulated minutes')}</option>)}
         </select>
-        <p className="muted">Le capteur prélève toutes les {mode.sampleEvery} min dans ce mode. Transmettre souvent rend le relevé plus frais et coûte plus d’énergie. Sous l’averse, le panneau ne recharge pas la batterie.</p>
+        <p className="muted">{t('Le capteur prélève toutes les ', 'The sensor samples every ')}{mode.sampleEvery}{t(' min dans ce mode. Transmettre souvent rend le relevé plus frais et coûte plus d’énergie. Sous l’averse, le panneau ne recharge pas la batterie.', ' min in this mode. Frequent transmissions keep readings fresher and cost more energy. In the downpour, the panel does not recharge the battery.')}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" aria-pressed={state.weather === 'storm'}
-            onClick={() => dispatch({ type: 'weather', value: state.weather === 'storm' ? 'calm' : 'storm' })}>Forte pluie</button>
+            onClick={() => dispatch({ type: 'weather', value: state.weather === 'storm' ? 'calm' : 'storm' })}>{t('Forte pluie', 'Heavy rain')}</button>
           <button type="button" onClick={() => dispatch({ type: 'connection', value: !state.connected })}>
-            {state.connected ? 'Couper la liaison' : 'Rétablir la liaison'}
+            {state.connected ? t('Couper la liaison', 'Disconnect link') : t('Rétablir la liaison', 'Reconnect link')}
           </button>
         </div>
       </section>
       <div>
         <section className="ocean-latest" aria-labelledby="ocean-read-title">
-          <h4 id="ocean-read-title">Dernière lecture reçue</h4>
-          <strong>{status.reading.turbidity} NTU</strong> · {status.recent ? 'Récente pour le scénario actuel' : 'À ne pas utiliser comme lecture actuelle'}
-          <p>Prélevée à {clockLabel(status.reading.taken)} · reçue à {clockLabel(status.reading.received)} · âge {status.age} min</p>
-          <p className="muted">Fenêtre du scénario : {status.freshFor} min · conditions au prélèvement : {status.reading.weather === 'storm' ? 'averse' : 'temps calme'}.</p>
+          <h4 id="ocean-read-title">{t('Dernière lecture reçue', 'Latest received reading')}</h4>
+          <strong>{status.reading.turbidity} NTU</strong> · {status.recent ? t('Récente pour le scénario actuel', 'Recent for the current scenario') : t('À ne pas utiliser comme lecture actuelle', 'Do not use as the current reading')}
+          <p>{t('Prélevée à ', 'Sampled at ')}{clockLabel(status.reading.taken)} · {t('reçue à ', 'received at ')}{clockLabel(status.reading.received)} · {t('âge ', 'age ')}{status.age} {t('min', 'min')}</p>
+          <p className="muted">{t('Fenêtre du scénario : ', 'Scenario window: ')}{status.freshFor} {t('min · conditions au prélèvement : ', 'min · conditions when sampled: ')}{status.reading.weather === 'storm' ? t('averse', 'downpour') : t('temps calme', 'calm weather')}.</p>
           <div className="ocean-alerts" role="status">
-            {status.alerts.length ? <ul>{status.alerts.map(alert => <li key={alert}>{alert}</li>)}</ul> : <p>Aucune alerte.</p>}
+            {status.alerts.length ? <ul>{status.alerts.map(alert => <li key={alert}>{localizeAlert(alert, locale)}</li>)}</ul> : <p>{t('Aucune alerte.', 'No alerts.')}</p>}
           </div>
         </section>
         <ReadingHistory history={state.history} />
       </div>
     </div>
     {mission && <section className="mission-activity">
-      <p className="eyebrow">Mission · Interpréter les mesures</p>
-      <p>Ajoutez un relevé récent ou documentez ce qui manque. La pièce conserve l’état de la bouée au moment de votre sélection.</p>
+      <p className="eyebrow">{t('Mission · Interpréter les mesures', 'Mission · Interpret the readings')}</p>
+      <p>{t('Ajoutez un relevé récent ou documentez ce qui manque. La pièce conserve l’état de la bouée au moment de votre sélection.', 'Add a recent reading or document what is missing. The evidence preserves the buoy state at the time you select it.')}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={recordEvidence}>{status.recent ? 'Ajouter la mesure récente' : 'Ajouter la lacune de transmission'}</button>
-        {mission.selected && <button type="button" className="primary" onClick={() => { setPlaying(false); mission.onContinue(); }}>Continuer vers l’enquête</button>}
+        <button type="button" onClick={recordEvidence}>{status.recent ? t('Ajouter la mesure récente', 'Add recent reading') : t('Ajouter la lacune de transmission', 'Add transmission gap')}</button>
+        {mission.selected && <button type="button" className="primary" onClick={() => { setPlaying(false); mission.onContinue(); }}>{t('Continuer vers l’enquête', 'Continue to investigation')}</button>}
       </div>
-      {mission.selected && <p role="status">Instantané enregistré (indépendant de la simulation en cours) · {mission.selected.evidence.type === 'measurement' ? 'mesure simulée' : 'lacune simulée'} · {mission.selected.evidence.scenario} · {modes[mission.selected.config.mode].label}, transmission toutes les {mission.selected.config.reportEvery} min.</p>}
-      <a className="mission-index-link" href="#mission-navigation">Étapes de la mission</a>
+      {mission.selected && <p role="status">{t('Instantané enregistré (indépendant de la simulation en cours) · ', 'Snapshot saved (independent from the current simulation) · ')}{mission.selected.evidence.type === 'measurement' ? t('mesure simulée', 'simulated reading') : t('lacune simulée', 'simulated gap')} · {t(mission.selected.evidence.scenario, mission.selected.evidence.weather === 'storm' || mission.selected.evidence.scenario === 'Averse en cours' ? 'Rain in progress' : 'Calm weather')} · {t(modes[mission.selected.config.mode].label, englishModes[mission.selected.config.mode])}, {t('transmission toutes les ', 'transmission every ')}{mission.selected.config.reportEvery} {t('min.', 'min.')}</p>}
+      <a className="mission-index-link" href="#mission-navigation">{t('Étapes de la mission', 'Mission steps')}</a>
     </section>}
   </article>;
 }

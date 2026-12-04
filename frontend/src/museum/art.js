@@ -67,6 +67,51 @@ export const narrativeChapters = [
   { id: 'rivage', period: '2046', title: 'L’humanité coopère' },
 ];
 
+export const englishChapterTitles = ['Humanity discovers', 'Humanity adapts', 'Humanity transforms', 'Humanity cooperates'];
+
+const englishGuides = {
+  mrna: { legacy: 'Compare fundamental research with deployment in the field.' },
+  malaria: { legacy: 'Explore a different path through research and public health.' },
+  alphago: { legacy: 'Explore another kind of computational decision.' },
+  pluton: { milestone: 'Destination Pluto', why: 'The flyby made it possible to compare landscapes and ices on Pluto’s surface.', legacy: 'Two instruments and two ways of observing distant worlds.' },
+  ligo: { milestone: 'A gravitational signal', why: 'A signal measured by two detectors opened another way to study the universe.', legacy: 'How useful is a signal if you do not know where it came from?' },
+  kigali: { milestone: 'The Kigali Amendment', why: 'An international agreement provides for a gradual reduction in hydrofluorocarbons.', legacy: 'Imagine cooling neighbourhoods in a warmer future.' },
+  namib: { milestone: 'Alone in the Namib', why: 'The historical challenge asks visitors to make a decision using outdated information.', legacy: 'An isolated station also needs to check when its last test took place after losing its link.' },
+  surf: { milestone: 'Observe the coast', why: 'A structured log separates what was observed, when it happened and how long the surfer spent in the water.', legacy: 'How can a fictional atlas publish an observation without reading too much into it?' },
+  webb: { milestone: 'Carina in infrared', why: 'NIRCam reveals stars that dust obscured in some observations.', legacy: 'Follow the path from instrument to evidence, from a telescope to a buoy’s readings.' },
+  dart: { milestone: 'An orbit altered', why: 'Measurements taken over time can verify the effect of a deliberate impact.', legacy: 'Compare two ways to make a measurement interpretable.' },
+  refuges: { legacy: 'In the Namib, losing the connection already makes it necessary to check the time of the last reading.' },
+  froid: { legacy: 'The Kigali Amendment informs refrigerant choices. TerraPulse also asks how much cooling is needed.' },
+  rivage: { legacy: 'The surf log shows how to date and locate an observation before comparing it with other evidence.' },
+};
+
+export function localizeGuide(id, locale) {
+  const guide = exhibitsGuide[id];
+  return guide && locale === 'en' ? { ...guide, ...englishGuides[id] } : guide;
+}
+
+const assetEnglish = {
+  carina: ['An orange gas ridge against a blue star field in the Carina Nebula', 'Cosmic Cliffs, NGC 3324 · Webb / NIRCam, 2022'],
+  pluto: ['False-colour view of Pluto with a bright heart-shaped plain', 'Pluto in false colour · New Horizons, 2015'],
+  coast: ['Landsat view of the Arcachon Bay entrance, showing sandbanks and a coastal dune', 'Arcachon Bay · Landsat 8, 2024 · context image'],
+  aquagenesis: ['An imaginary moisture-harvesting tower above the dunes of the Sahel'],
+  terrapulse: ['An imaginary terraced city with hanging gardens, walkways and solar canopies'],
+  oceanguard: ['A futuristic scientific buoy in front of a floating station and underwater robots'],
+  atlas: ['Isometric model of a fictional coastline with three buoys, buildings and depth contours'],
+  cooling: ['Fictional shared cooling facility with a solar roof, a pool and trees in a city block'],
+  dart: ['Artist’s impression of DART approaching Dimorphos in front of Didymos, not to scale'],
+  desert: ['Conceptual reconstruction of an expedition vehicle in the Namib dunes at dusk'],
+  refuge: ['A fictional mountain refuge and three radio beacons linked across the terrain'],
+};
+
+export function localizeArt(name, locale) {
+  const asset = art[name] ?? conceptualScenes[name];
+  const [alt, caption] = assetEnglish[name] ?? [];
+  if (!asset || locale !== 'en') return asset;
+  return { ...asset, alt: alt ?? asset.alt, caption: caption ?? asset.caption,
+    credit: name === 'coast' ? 'NASA Earth Observatory / Wanmei Liang, USGS Landsat data' : asset.credit };
+}
+
 export function exhibitChapter(id) {
   return narrativeChapters.find(chapter => chapter.id === id);
 }

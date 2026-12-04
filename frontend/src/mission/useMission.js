@@ -8,15 +8,16 @@ function moveTo(id) {
   target?.scrollIntoView({ block: 'start' });
 }
 
-export function useMission() {
-  const [state, dispatch] = useReducer(missionReducer, null, () => restoreMission(readStorage(missionKey, null)));
+export function useMission(hideStoredProgress = false, writePermission) {
+  const [state, dispatch] = useReducer(missionReducer, null,
+    () => restoreMission(hideStoredProgress ? null : readStorage(missionKey, null)));
   const [active, setActive] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const navigation = useRef(null);
 
   useEffect(() => {
-    setSaveError(!saveStorage(missionKey, state));
-  }, [state]);
+    if (!writePermission || writePermission.current()) setSaveError(!saveStorage(missionKey, state));
+  }, [state, writePermission]);
 
   useEffect(() => {
     if (navigation.current) {
@@ -42,5 +43,10 @@ export function useMission() {
     dispatch({ type: 'reset' });
   }
 
-  return { state, active, saveError, progress: missionProgress(state), visit, exit, reset, dispatch };
+  function deactivate() {
+    navigation.current = null;
+    setActive(false);
+  }
+
+  return { state, active, saveError, progress: missionProgress(state), visit, exit, reset, dispatch, deactivate };
 }

@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { readStorage, saveStorage } from '../../museum.js';
-import { exhibitsGuide } from './art.js';
+import { localizeGuide } from './art.js';
 import { routeHref } from './navigation.js';
 import { TemporalClock } from './TemporalClock.jsx';
+import { useLocale } from '../i18n/LocaleProvider.jsx';
+import { localizeExhibit } from '../i18n/science.js';
 
 const seenKey = 'horizon2046-vortex-seen';
 // The first crossing is the cinematic one; later crossings are brief.
@@ -17,6 +19,7 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const fallbackStops = [2006, 2016, 2026, 2036, 2046].map(year => ({ id: 'y' + year, year, title: '', kind: year > 2026 ? 'fiction' : 'archive' }));
 
 export function EntranceDepth({ navigate, exhibits = [] }) {
+  const { locale, t } = useLocale();
   const [dive, setDive] = useState(null);
   const finish = useRef(null);
 
@@ -72,8 +75,8 @@ export function EntranceDepth({ navigate, exhibits = [] }) {
 
   const stops = useMemo(() => exhibits.length ? exhibits.map(exhibit => ({
     id: exhibit.id, year: exhibit.year, kind: exhibit.kind,
-    title: exhibitsGuide[exhibit.id]?.milestone ?? exhibit.title,
-  })) : fallbackStops, [exhibits]);
+    title: localizeGuide(exhibit.id, locale)?.milestone ?? localizeExhibit(exhibit, locale).title,
+  })) : fallbackStops, [exhibits, locale]);
   // The instrument rests on the latest dated destination of the collection.
   const resting = stops.reduce((latest, stop) => !latest || stop.year > latest.year ? stop : latest, null);
 
@@ -101,9 +104,9 @@ export function EntranceDepth({ navigate, exhibits = [] }) {
     <a className="portal-entry" href="/?view=map" onClick={enter} onPointerMove={drift}>
       <span className="portal-entry-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </span><span>Entrer dans le musée</span>
+      </span><span>{t('Entrer dans le musée', 'Enter the museum')}</span>
     </a>
     {dive && <div className="vortex-veil" data-phase={dive.phase} data-mode={dive.mode} aria-hidden="true" />}
-    {dive?.mode === 'full' && dive.phase === 'dive' && <button type="button" className="vortex-skip" onClick={() => finish.current?.()}>Passer l’entrée</button>}
+    {dive?.mode === 'full' && dive.phase === 'dive' && <button type="button" className="vortex-skip" onClick={() => finish.current?.()}>{t('Passer l’entrée', 'Skip the entrance')}</button>}
   </>;
 }

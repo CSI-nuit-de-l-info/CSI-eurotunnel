@@ -14,6 +14,10 @@ __pycache__/
 .mypy_cache/
 coverage/
 htmlcov/
+AGENTS.md
+CLAUDE.md
+/frontend/docs/
+/frontend/.claude
 venv/
 *.log
 *.sqlite3

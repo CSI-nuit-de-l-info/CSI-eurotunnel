@@ -1,8 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { museumRooms } from '../museumRooms.js';
+import { localizeRoom, museumRooms } from '../museumRooms.js';
+import { useLocale } from '../i18n/LocaleProvider.jsx';
+import { localizeExhibit } from '../i18n/science.js';
 import { ExhibitLink, MuseumLink } from './Links.jsx';
 import { labels, thumbnailOf } from './art.js';
 import { routeHref } from './navigation.js';
+
+const englishLabels = { archive: 'Documented archive', challenge: 'Historical challenge', fiction: 'Speculative fiction' };
 
 export function RoomIcon({ name }) {
   const icons = {
@@ -239,6 +243,7 @@ function camera(id) {
 }
 
 export function MuseumMap({ roomId, navigate, exhibits, visited }) {
+  const { locale, t } = useLocale();
   const preview = useRef(null);
   const [hovered, setHovered] = useState(null);
   const floor = useRef(null);
@@ -259,18 +264,18 @@ export function MuseumMap({ roomId, navigate, exhibits, visited }) {
   const selected = museumRooms.find(room => room.id === roomId) ?? museumRooms[0];
   // The preview follows the room under the pointer or keyboard focus and
   // stays on it while the visitor moves to its projects.
-  const shown = museumRooms.find(room => room.id === hovered) ?? selected;
+  const shown = localizeRoom(museumRooms.find(room => room.id === hovered) ?? selected, locale);
   const active = hovered ?? (roomId ? selected.id : null);
   const projectsOf = room => room.exhibits.map(id => exhibits.find(exhibit => exhibit.id === id)).filter(Boolean);
-  const available = projectsOf(shown);
+  const available = projectsOf(shown).map(exhibit => localizeExhibit(exhibit, locale));
   const count = available.filter(exhibit => visited.includes(exhibit.id)).length;
   return <section className="wrap museum-section museum-plan" aria-labelledby="map-title">
-    <header className="museum-heading"><p className="eyebrow">Horizon 2046 · Le musée</p>
-      <h1 id="map-title" tabIndex="-1">Plan du musée</h1>
-      <p>Six salles autour du hall. Approchez une salle pour voir ses expositions, puis entrez dans celle de votre choix.</p></header>
+    <header className="museum-heading"><p className="eyebrow">{t('Horizon 2046 · Le musée', 'Horizon 2046 · The museum')}</p>
+      <h1 id="map-title" tabIndex="-1">{t('Plan du musée', 'Museum map')}</h1>
+      <p>{t('Six salles autour du hall. Approchez une salle pour voir ses expositions, puis entrez dans celle de votre choix.', 'Six rooms surround the hall. Preview a room’s exhibits, then enter the room of your choice.')}</p></header>
     <div className="museum-map-layout">
       <div className="museum-scene" data-active={active ?? undefined}>
-        <div className="museum-floor" ref={floor} aria-label="Salles du musée" role="group" style={camera(active)}>
+        <div className="museum-floor" ref={floor} aria-label={t('Salles du musée', 'Museum rooms')} role="group" style={camera(active)}>
           <MuseumScene active={active} onPick={pickRoom} />
           {museumRooms.map(room => {
             const rooms = projectsOf(room);
@@ -283,8 +288,8 @@ export function MuseumMap({ roomId, navigate, exhibits, visited }) {
               onFocus={event => { if (event.target.matches(':focus-visible')) setHovered(room.id); }}
               onClick={() => setHovered(room.id)}
               style={{ '--room-accent': room.accent, ...hotspot(room.id) }}>
-              <span className="floor-room-label"><RoomIcon name={room.icon} /><span>{room.title}</span>
-                <small>{seen} / {rooms.length} visitée{seen > 1 ? 's' : ''}</small></span>
+              <span className="floor-room-label"><RoomIcon name={room.icon} /><span>{localizeRoom(room, locale).title}</span>
+                <small>{seen} / {rooms.length} {t(seen > 1 ? 'visitées' : 'visitée', 'visited')}</small></span>
             </MuseumLink>;
           })}
         </div>
@@ -296,23 +301,23 @@ export function MuseumMap({ roomId, navigate, exhibits, visited }) {
           <p className="map-preview-intro">{shown.intro}</p>
           {available.length > 0 && <p className="museum-visit-count">
             <span className="map-meter" aria-hidden="true"><span style={{ width: (100 * count / available.length) + '%' }} /></span>
-            {count} / {available.length} expositions visitées</p>}
-          {!!available.length && <ul className="map-projects" aria-label={'Expositions de la salle ' + shown.title}>{available.map(exhibit => {
+            {count} / {available.length} {t('expositions visitées', 'exhibits visited')}</p>}
+          {!!available.length && <ul className="map-projects" aria-label={t('Expositions de la salle ', 'Exhibits in ') + shown.title}>{available.map(exhibit => {
             const thumb = thumbnailOf(exhibit.id);
             return <li key={exhibit.id}>
               <ExhibitLink exhibit={exhibit} back={{ page: 'map', id: shown.id }} navigate={navigate} className="map-project">
                 <span className="map-project-thumb" aria-hidden="true">{thumb ? <img src={thumb} alt="" loading="lazy" decoding="async" width="64" height="44" /> : <RoomIcon name={shown.icon} />}</span>
                 <span className="map-project-text">
-                  <span className="map-project-meta">{exhibit.year} · {labels[exhibit.kind]}{visited.includes(exhibit.id) ? ' · Visitée' : ''}</span>
+                  <span className="map-project-meta">{exhibit.year} · {t(labels[exhibit.kind], englishLabels[exhibit.kind])}{visited.includes(exhibit.id) ? t(' · Visitée', ' · Visited') : ''}</span>
                   <span className="map-project-title">{exhibit.title}</span>
                 </span>
               </ExhibitLink>
             </li>;
           })}</ul>}
-          {!available.length && <p className="muted">Aucune exposition dans cette salle pour le moment.</p>}
+          {!available.length && <p className="muted">{t('Aucune exposition dans cette salle pour le moment.', 'There are no exhibits in this room at the moment.')}</p>}
           <div className="map-preview-actions">
-            {shown.open && <MuseumLink className="map-room-link" route={{ page: 'room', id: shown.id }} navigate={navigate}>Entrer dans la salle</MuseumLink>}
-            <MuseumLink route={{ page: 'catalogue' }} navigate={navigate}>Rechercher dans le catalogue</MuseumLink>
+            {shown.open && <MuseumLink className="map-room-link" route={{ page: 'room', id: shown.id }} navigate={navigate}>{t('Entrer dans la salle', 'Enter the room')}</MuseumLink>}
+            <MuseumLink route={{ page: 'catalogue' }} navigate={navigate}>{t('Rechercher dans le catalogue', 'Search the catalogue')}</MuseumLink>
           </div>
         </div>
       </aside>

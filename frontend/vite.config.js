@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
@@ -26,6 +27,39 @@ function demoSnapshot() {
 }
 
 const API = 'http://127.0.0.1:8000';
+
+function offlineWorker() {
+  const worker = fileURLToPath(new URL('./src/sw.js', import.meta.url));
+  return {
+    name: 'horizon-offline-worker',
+    apply: 'build',
+    enforce: 'post',
+    buildStart() {
+      this.emitFile({ type: 'chunk', id: worker, fileName: 'sw.js' });
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const manifest = Object.values(bundle)
+          .filter(file => file.fileName === 'index.html' || file.fileName.startsWith('assets/'))
+          .filter(file => !file.fileName.endsWith('.map'))
+          .map(file => ({
+            url: file.fileName,
+            revision: createHash('sha256').update(file.type === 'chunk' ? file.code : file.source).digest('hex'),
+          }))
+          .sort((a, b) => a.url.localeCompare(b.url));
+        if (!manifest.some(file => file.url === 'index.html') || !manifest.some(file => file.url.endsWith('.js'))) {
+          this.error('Offline manifest is missing the application shell.');
+        }
+        const output = bundle['sw.js'];
+        if (output?.type !== 'chunk' || output.imports.length || !output.code.includes('self.__WB_MANIFEST')) {
+          this.error('Offline worker must be standalone and declare a manifest injection point.');
+        }
+        output.code = output.code.replace('self.__WB_MANIFEST', JSON.stringify(manifest));
+      },
+    },
+  };
+}
 
 // `npm run dev` used to need Django started by hand in a second terminal.
 // Without it the museum silently fell back to the offline demo and accounts
@@ -68,7 +102,7 @@ function djangoDevServer() {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), demoSnapshot(), djangoDevServer()],
+  plugins: [tailwindcss(), demoSnapshot(), djangoDevServer(), offlineWorker()],
   // changeOrigin must stay false: Django's CSRF check compares the browser's
   // Origin with the Host header, and rewriting Host makes every login fail.
   server: { proxy: { '/api': { target: API, changeOrigin: false } } },

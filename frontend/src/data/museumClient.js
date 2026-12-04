@@ -49,17 +49,24 @@ async function requestOnline(fetcher, route, payload, signal, timeoutMs) {
   }
 }
 
-export function createMuseumClient({ fetcher, loadSnapshot, timeoutMs = 4000 }) {
+export function createMuseumClient({ fetcher, loadSnapshot, timeoutMs = 4000, observe }) {
   let snapshot;
 
   async function request(name, { payload, signal, mode = 'auto' } = {}) {
     const route = routes[name];
     signal?.throwIfAborted();
     if (mode !== 'offline') {
+      const started = performance.now();
+      function report(outcome, status) {
+        try { observe?.({ route: name, outcome, status, elapsedMs: performance.now() - started }); }
+        catch { /* A connectivity observer cannot change request behavior. */ }
+      }
       try {
         const data = await requestOnline(fetcher, route, payload, signal, timeoutMs);
+        report('success');
         return { data, source: 'online' };
       } catch (error) {
+        report(signal?.aborted ? 'cancelled' : error.code ?? 'unavailable', error.status);
         signal?.throwIfAborted();
         if (mode === 'online' || !(error instanceof MuseumError) || error.code === 'rejected') throw error;
       }

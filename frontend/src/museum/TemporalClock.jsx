@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useLocale } from '../i18n/LocaleProvider.jsx';
 import { animateNumber, easeOutCubic, jumpProfile, prefersReducedMotion } from './motion.js';
 import './temporalClock.css';
 
@@ -64,11 +65,13 @@ function nearestStop(placed, angle) {
   return best;
 }
 
-const signed = delta => (delta > 0 ? '+' : delta < 0 ? '−' : '±') + Math.abs(delta) + (Math.abs(delta) > 1 ? ' ans' : ' an');
+const signed = (delta, t) => (delta > 0 ? '+' : delta < 0 ? '−' : '±') + Math.abs(delta)
+  + (Math.abs(delta) > 1 ? t(' ans', ' years') : t(' an', ' year'));
 
 // `interactive={false}` draws the same instrument as a pure visual: no links,
 // no drag zone, no tab stops and no live region (used inside the homepage gateway).
-export function TemporalClock({ stops, currentId, onSelect, getHref, compact = false, label = 'Horloge temporelle', announce = true, interactive = true }) {
+export function TemporalClock({ stops, currentId, onSelect, getHref, compact = false, label, announce = true, interactive = true }) {
+  const { t } = useLocale();
   const uid = useId().replace(/:/g, '');
   // Keyed on content, so a parent passing a fresh array each render is harmless.
   const signature = JSON.stringify((stops ?? []).map(stop => [stop.id, stop.year, stop.title, stop.kind]));
@@ -82,7 +85,7 @@ export function TemporalClock({ stops, currentId, onSelect, getHref, compact = f
   const [displayYear, setDisplayYear] = useState(currentYear);
   const [travel, setTravel] = useState({ direction: 'forward', travelling: false, delta: null, duration: 0 });
   const [orbitAngle, setOrbitAngle] = useState(0);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcedStop, setAnnouncedStop] = useState(null);
   const [ghostId, setGhostId] = useState(null);
 
   const shownYear = useRef(currentYear); // last value painted in the readout
@@ -139,7 +142,7 @@ export function TemporalClock({ stops, currentId, onSelect, getHref, compact = f
       shownYear.current = target.year;
       setDisplayYear(target.year);
       setTravel(state => ({ ...state, travelling: false }));
-      setAnnouncement(`Destination : ${target.year} — ${target.title}`);
+      setAnnouncedStop(target.id);
     };
     const timer = duration > 0 ? setTimeout(land, duration) : null;
     if (!timer) land();
@@ -326,15 +329,15 @@ export function TemporalClock({ stops, currentId, onSelect, getHref, compact = f
     </svg>}
 
     <div className="tc-readout" aria-hidden="true">
-      <span className="tc-eyebrow">{ghost ? 'Visée' : 'Escale'}</span>
+      <span className="tc-eyebrow">{ghost ? t('Visée', 'Target') : t('Escale', 'Stop')}</span>
       <strong className="tc-year">{yearShown}</strong>
       {!compact && <span className="tc-title">{readoutStop.title}</span>}
       <span className="tc-delta" data-visible={ghost || travel.delta ? 'true' : 'false'}>
-        {ghost ? `Δ ${signed(ghost.year - current.year)}` : travel.delta ? `Δ ${signed(travel.delta)}` : ' '}
+        {ghost ? `Δ ${signed(ghost.year - current.year, t)}` : travel.delta ? `Δ ${signed(travel.delta, t)}` : ' '}
       </span>
     </div>
 
-    {interactive ? <div className="tc-markers" role="group" aria-label={label} onKeyDown={onKeyDown}>
+    {interactive ? <div className="tc-markers" role="group" aria-label={label ?? t('Horloge temporelle', 'Temporal Clock')} onKeyDown={onKeyDown}>
       {placed.map(stop => {
         const [x, y] = polar(R.marker, stop.angle);
         const isCurrent = stop.id === current.id;
@@ -358,6 +361,8 @@ export function TemporalClock({ stops, currentId, onSelect, getHref, compact = f
           style={{ left: `${x / 4}%`, top: `${y / 4}%` }}><span className="tc-dot" /></span>;
       })}
     </div>}
-    {announce && interactive && <p className="tc-sr" aria-live="polite" aria-atomic="true">{announcement}</p>}
+    {announce && interactive && <p className="tc-sr" aria-live="polite" aria-atomic="true">
+      {announcedStop === current.id && `${t('Destination :', 'Destination:')} ${current.year} — ${current.title}`}
+    </p>}
   </div>;
 }

@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { art, conceptualScenes } from './art.js';
+import { art, localizeArt } from './art.js';
+import { useLocale } from '../i18n/LocaleProvider.jsx';
 
 export function Credit({ asset }) {
   return <figcaption className="museum-credit">{asset.caption} · <a href={asset.url}>{asset.credit}</a></figcaption>;
 }
 
 function Illustration({ kind }) {
+  const { t } = useLocale();
   const shapes = {
     biology: <><path d="M65 229C135 95 214 264 284 127S406 143 446 81" strokeWidth="8" opacity=".75"/><path d="M95 226C165 92 244 261 314 124S436 140 476 78" opacity=".6"/><circle cx="128" cy="152" r="40"/><circle cx="335" cy="224" r="64" fill="currentColor" fillOpacity=".12"/><circle cx="335" cy="224" r="22"/></>,
     compute: <><path d="M105 56h290v228H105z M105 112h290m-290 56h290m-290 56h290M178 56v228m72-228v228m72-228v228"/><circle cx="178" cy="112" r="17" fill="currentColor"/><circle cx="322" cy="224" r="17"/><circle cx="250" cy="168" r="17" fill="currentColor"/></>,
@@ -13,13 +15,14 @@ function Illustration({ kind }) {
     climate: <><circle cx="250" cy="174" r="98"/><ellipse cx="250" cy="174" rx="51" ry="98"/><path d="M152 174h196M177 119h146M177 230h146"/><path d="M64 249h78m216-145h78M105 237l-12 12 12 12m287-169 12 12-12 12"/></>,
     orbit: <><ellipse cx="250" cy="174" rx="164" ry="76" transform="rotate(-19 250 174)"/><ellipse cx="250" cy="174" rx="142" ry="105" transform="rotate(19 250 174)" opacity=".6" strokeDasharray="5 8"/><circle cx="250" cy="174" r="32" fill="currentColor" fillOpacity=".22"/><circle cx="399" cy="106" r="12" fill="currentColor"/></>,
   };
-  return <svg viewBox="0 0 500 340" role="img" aria-label="Schéma original du musée, illustration conceptuelle" fill="none" stroke="currentColor" strokeWidth="2">
+  return <svg viewBox="0 0 500 340" role="img" aria-label={t('Schéma original du musée, illustration conceptuelle', 'Original museum diagram, conceptual illustration')} fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M28 27h32m-32 0v32m444-32h-32m32 0v32M28 313h32m-32 0v-32m444 32h-32m32 0v-32" opacity=".5"/>
     {shapes[kind] ?? shapes.orbit}
   </svg>;
 }
 
 export function Artwork({ name, className = '', deferImage = false, children }) {
+  const { locale, t } = useLocale();
   const figure = useRef(null);
   const [nearViewport, setNearViewport] = useState(false);
   useEffect(() => {
@@ -38,12 +41,12 @@ export function Artwork({ name, className = '', deferImage = false, children }) 
     return () => observer.disconnect();
   }, [deferImage, nearViewport]);
 
-  const asset = art[name] ?? conceptualScenes[name];
+  const asset = localizeArt(name, locale);
   return <figure ref={figure} className={'museum-art museum-art-' + (name ?? 'orbit') + ' ' + className}>
     {asset ? ((!deferImage || nearViewport) && <img src={asset.src} alt={asset.alt} decoding="async" />) : <Illustration kind={name} />}
     {children}
     {art[name] ? <Credit asset={asset} /> : <figcaption className="museum-credit">
-      Illustration conceptuelle · Horizon 2046{name === 'dart' && ' · Échelles non respectées'}
+      {t('Illustration conceptuelle · Horizon 2046', 'Conceptual illustration · Horizon 2046')}{name === 'dart' && t(' · Échelles non respectées', ' · Not to scale')}
     </figcaption>}
   </figure>;
 }

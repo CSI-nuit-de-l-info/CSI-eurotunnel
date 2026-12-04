@@ -1,22 +1,25 @@
 import React from 'react';
+import { useLocale } from '../i18n/LocaleProvider.jsx';
 import { modes } from './deviceSimulation.js';
 
-const parts = [
-  ['antenna', 'Antenne', 'Relie la bouée au port. Une coupure bloque les prochaines réceptions.', [228, 48]],
-  ['solar', 'Panneau solaire', 'Alimente la batterie par temps calme dans ce scénario.', [146, 104]],
-  ['battery', 'Batterie', 'Stocke l’énergie utilisée par le capteur et les transmissions.', [169, 163]],
-  ['sensor', 'Capteur optique', 'Mesure les particules en suspension. Il ne détermine pas si l’eau est sûre.', [201, 261]],
-  ['radio', 'Transmission', 'Envoie le dernier échantillon inédit quand la liaison est active.', [241, 144]],
+const buoyParts = t => [
+  ['antenna', t("Antenne", "Antenna"), t("Relie la bouée au port. Une coupure bloque les prochaines réceptions.", "Connects the buoy to the harbour. If the link drops, no new readings arrive."), [228, 48]],
+  ['solar', t("Panneau solaire", "Solar panel"), t("Alimente la batterie par temps calme dans ce scénario.", "Charges the battery in calm weather in this scenario."), [146, 104]],
+  ['battery', t("Batterie", "Battery"), t("Stocke l’énergie utilisée par le capteur et les transmissions.", "Stores energy for the sensor and transmissions."), [169, 163]],
+  ['sensor', t("Capteur optique", "Optical sensor"), t("Mesure les particules en suspension. Il ne détermine pas si l’eau est sûre.", "Measures suspended particles. It cannot determine whether the water is safe."), [201, 261]],
+  ['radio', t("Transmission", "Transmission"), t("Envoie le dernier échantillon inédit quand la liaison est active.", "Sends the most recent unsent reading while the link is active."), [241, 144]],
 ];
 
 export function DeviceInspection({ state, part, onPart }) {
+  const { t, formatNumber } = useLocale();
+  const parts = buoyParts(t);
   const selected = parts.find(item => item[0] === part) ?? parts[0];
   const status = {
-    antenna: state.connected ? 'Liaison active' : 'Liaison coupée',
-    solar: state.weather === 'calm' ? 'Apport simulé : 2 unités par minute' : 'Averse : aucun apport solaire dans ce scénario',
-    battery: (state.battery / 10).toLocaleString('fr') + ' % de charge',
-    sensor: 'Prélèvement toutes les ' + modes[state.mode].sampleEvery + ' minutes simulées',
-    radio: 'Envoi prévu toutes les ' + state.reportEvery + ' minutes · ' + state.history.length + ' lectures reçues',
+    antenna: state.connected ? t("Liaison active", "Radio link active") : t("Liaison coupée", "Radio link disconnected"),
+    solar: state.weather === 'calm' ? t("Apport simulé : 2 unités par minute", "Simulated input: 2 units per minute") : t("Averse : aucun apport solaire dans ce scénario", "Downpour: no solar input in this scenario"),
+    battery: formatNumber(state.battery / 1000, { style: 'percent', maximumFractionDigits: 1 }) + t(' de charge', ' charged'),
+    sensor: t(`Prélèvement toutes les ${modes[state.mode].sampleEvery} minutes simulées`, `Sampling every ${modes[state.mode].sampleEvery} simulated minutes`),
+    radio: t(`Envoi prévu toutes les ${state.reportEvery} minutes · ${state.history.length} lectures reçues`, `Scheduled to transmit every ${state.reportEvery} minutes · ${state.history.length} readings received`),
   };
   return <section className="device-inspection" aria-labelledby="inspect-title">
     <figure className="device-cutaway">
@@ -39,13 +42,13 @@ export function DeviceInspection({ state, part, onPart }) {
           style={{ left: x / 390 * 100 + '%', top: y / 320 * 100 + '%' }}
           aria-label={label} aria-pressed={id === selected[0]} onClick={() => onPart(id)}>{index + 1}</button>)}
       </div>
-      <figcaption>Coupe de principe · invention fictive</figcaption>
+      <figcaption>{t("Coupe de principe · invention fictive", "Schematic cutaway · fictional invention")}</figcaption>
     </figure>
-    <div><p className="eyebrow">Salle des inventions · OG-2046-01</p><h4 id="inspect-title">Anatomie de la bouée</h4>
-      <div className="device-parts" role="group" aria-label="Composants de la bouée">{parts.map(([id,label], index) =>
+    <div><p className="eyebrow">{t("Salle des inventions · OG-2046-01", "Invention room · OG-2046-01")}</p><h4 id="inspect-title">{t("Anatomie de la bouée", "Buoy anatomy")}</h4>
+      <div className="device-parts" role="group" aria-label={t("Composants de la bouée", "Buoy components")}>{parts.map(([id,label], index) =>
         <button className="component-option" key={id} type="button" aria-pressed={id === selected[0]} onClick={() => onPart(id)}>{index + 1} · {label}</button>)}</div>
       <div className="device-readout" aria-live="polite"><strong>{selected[1]}</strong><p>{selected[2]}</p><p>{status[selected[0]]}</p></div>
-      <a href="#ocean-controls-title">Piloter le jumeau numérique</a>
+      <a href="#ocean-controls-title">{t("Piloter le jumeau numérique", "Operate the digital twin")}</a>
     </div>
   </section>;
 }

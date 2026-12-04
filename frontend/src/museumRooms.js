@@ -19,6 +19,24 @@ export const museumRooms = [
     intro: 'Trois futurs possibles : accéder à l’eau, adapter un quartier et observer le littoral ensemble.', accent: '#e2b87c', point: [80, 77] },
 ];
 
-export function roomKeywords(exhibitId) {
-  return museumRooms.filter(room => room.exhibits.includes(exhibitId)).map(room => room.title + ' ' + room.theme).join(' ');
+const englishRooms = {
+  exploration: ['Beyond the stars', 'Space and exploration', 'Seeing further means learning to read new signals.', 'What can an instrument reveal that our eyes alone cannot see?'],
+  health: ['Reinventing life', 'Medicine and biotechnology', 'Discoveries that change how we understand life and care.', 'How does a fundamental discovery become a tool for healthcare?'],
+  computing: ['Augmented intelligence', 'Computing, AI and robotics', 'Machines that calculate, learn and help us act.', 'How does a system select useful information?'],
+  sustainability: ['A sustainable planet', 'Energy and sustainability', 'Collective choices that change how we produce and live.', 'How can we maintain comfort while reducing the cost to the climate?'],
+  oceans: ['Guardians of the ocean', 'Oceans and environment', 'From surf notebooks to the sensors of the future, learn to read a coastline.', 'How can we turn a report into a useful publication without presenting clues as proof?'],
+  future: ['The world of tomorrow', 'Inventions and innovations of the future', 'Three possible futures: accessing water, adapting a neighbourhood and observing the coast together.', 'How can we share the water, cooling and observations that everyone depends on?'],
+};
+
+export function localizeRoom(room, locale) {
+  if (!room || locale !== 'en' || !Object.hasOwn(englishRooms, room.id)) return room;
+  const [title, theme, intro, question] = englishRooms[room.id];
+  return { ...room, title, theme, intro, question };
+}
+
+export function roomKeywords(exhibitId, locale) {
+  return museumRooms.filter(room => room.exhibits.includes(exhibitId)).map(room => {
+    const { title, theme } = localizeRoom(room, locale);
+    return title + ' ' + theme;
+  }).join(' ');
 }

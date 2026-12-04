@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AccountError, createAccountClient } from '../src/account/accountClient.js';
-import { emptyProgress, hasProgress, mergeProgress, normalizeProgress, progressAfterSignIn } from '../src/account/accountProgress.js';
+import {
+  createAccountQueue, emptyProgress, hasProgress, lockAccountProgress, mergeProgress, normalizeProgress, ownerReleased, progressAfterSignIn,
+} from '../src/account/accountProgress.js';
 import { initialMission, missionReducer } from '../src/mission/missionState.js';
 
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
@@ -86,6 +88,115 @@ test('progress cached for another account is never merged into a new session', (
   assert.deepEqual(progressAfterSignIn({ owner: 'grace', username: 'ada', local, server }).passport.visited, ['webb']);
   assert.deepEqual(progressAfterSignIn({ owner: 'ada', username: 'ada', local, server }).passport.visited, ['dart', 'webb']);
   assert.deepEqual(progressAfterSignIn({ owner: null, username: 'ada', local, server }).passport.visited, ['webb', 'dart']);
+});
+
+test('an expired owner can recover a locked snapshot while other members see only their own and guest progress', () => {
+  const ada = { passport: { visited: ['dart'] }, mission: decided };
+  const guest = { passport: { visited: ['surf'] } };
+  const server = { passport: { visited: ['webb'] } };
+  const locked = lockAccountProgress([{ owner: 'grace', progress: server }], 'ada', ada);
+  assert.deepEqual(progressAfterSignIn({ owner: null, username: 'bob', local: guest, server, locked }).passport.visited,
+    ['webb', 'surf']);
+  const recovered = progressAfterSignIn({ owner: null, username: 'ada', local: guest, server, locked });
+  assert.deepEqual(recovered.passport.visited, ['dart', 'webb', 'surf']);
+  assert.equal(recovered.mission.namibDecision, 'wait');
+  assert.deepEqual(progressAfterSignIn({ owner: 'ada', username: 'bob', local: ada, server, locked }).passport.visited, ['webb']);
+  assert.deepEqual(progressAfterSignIn({ owner: null, username: 'grace', local: emptyProgress(), server, locked }).passport.visited, ['webb']);
+});
+
+test('expiry retains A privately, B never sees it, A recovers it, later guest work still carries', () => {
+  const adaWork = { passport: { visited: ['dart'] }, mission: decided };
+  // 1. A expires: the snapshot is locked under A; the visible journey becomes empty, not guest progress.
+  let locked = lockAccountProgress([], 'ada', adaWork);
+  const afterExpiry = emptyProgress();
+  assert.equal(hasProgress(afterExpiry), false);
+  // 4. A guest then explores; only that post-expiry work is guest progress.
+  const guest = { passport: { visited: ['surf'] } };
+  // 2. B signs in: B gets server + guest work, never A's lock; adopting B keeps A's lock intact.
+  const bob = progressAfterSignIn({ owner: null, username: 'bob', local: guest, server: { passport: { visited: ['webb'] } }, locked });
+  assert.deepEqual(bob.passport.visited, ['webb', 'surf']);
+  assert.equal(bob.mission.namibDecision, initialMission().namibDecision);
+  locked = locked.filter(item => item.owner !== 'bob');
+  // B then expires too: both locks coexist and stay separated.
+  locked = lockAccountProgress(locked, 'bob', bob);
+  assert.deepEqual(locked.map(item => item.owner), ['ada', 'bob']);
+  // 3. A signs back in (server-confirmed): A recovers its own work only.
+  const ada = progressAfterSignIn({ owner: null, username: 'ada', local: emptyProgress(), server: {}, locked });
+  assert.deepEqual(ada.passport.visited, ['dart']);
+  assert.equal(ada.mission.namibDecision, 'wait');
+});
+
+test('re-locking an owner merges snapshots instead of losing earlier retained work', () => {
+  const first = lockAccountProgress([], 'ada', { passport: { visited: ['dart'] } });
+  const second = lockAccountProgress(first, 'ada', { passport: { visited: ['webb'] } });
+  assert.equal(second.length, 1);
+  assert.deepEqual(second[0].progress.passport.visited, ['webb', 'dart']);
+  assert.deepEqual(lockAccountProgress([{ owner: '', progress: {} }, null], null, {}), []);
+});
+
+test('another tab signing out is distinguished from another tab expiring the session', () => {
+  const locked = lockAccountProgress([], 'ada', { passport: { visited: ['dart'] } });
+  assert.equal(ownerReleased({ owner: 'ada', storedOwner: null, locked }), false, 'expiry keeps the lock');
+  assert.equal(ownerReleased({ owner: 'ada', storedOwner: null, locked: [] }), true, 'sign-out drops it');
+  assert.equal(ownerReleased({ owner: 'ada', storedOwner: 'bob', locked: [] }), false, 'a new owner is an expiry for A');
+  assert.equal(ownerReleased({ owner: null, storedOwner: null, locked: [] }), false);
+});
+
+test('a stale save started before expiry cannot commit after the account context changes', async () => {
+  const queue = createAccountQueue();
+  let release;
+  const committed = [];
+  const save = queue.save(async current => {
+    await new Promise(resolve => { release = resolve; });
+    if (current()) committed.push('stale');
+  });
+  await Promise.resolve();
+  queue.invalidate();
+  release();
+  await save;
+  assert.deepEqual(committed, []);
+  await queue.save(current => current() && committed.push('fresh'));
+  assert.deepEqual(committed, ['fresh']);
+});
+
+test('a second account change is refused while one is in flight', async () => {
+  const queue = createAccountQueue();
+  let release;
+  const first = queue.change(() => new Promise(resolve => { release = resolve; }));
+  await assert.rejects(queue.change(() => 'login B'), /already in progress/);
+  await Promise.resolve();
+  release();
+  await first;
+});
+
+test('a change invalidates an old save callback and drops queued work before taking the account mutation slot', async () => {
+  const queue = createAccountQueue();
+  const events = [];
+  let finish;
+  let begin;
+  const running = new Promise(resolve => { begin = resolve; });
+  const save = queue.save(async current => {
+    events.push('write A');
+    begin();
+    await new Promise(resolve => { finish = resolve; });
+    if (current()) events.push('commit A to UI');
+  });
+  await running;
+  const behind = queue.save(() => events.push('stale queued write'));
+  const change = queue.change(() => events.push('sign in B'));
+  const during = queue.save(() => events.push('write during transition'));
+  assert.deepEqual(events, ['write A']);
+  finish();
+  await Promise.all([save, behind, change, during]);
+  await queue.save(() => events.push('write B'));
+  assert.deepEqual(events, ['write A', 'sign in B', 'write B']);
+});
+
+test('failed logout releases the account mutation slot for later authorized saves', async () => {
+  const queue = createAccountQueue();
+  const offline = new AccountError('unavailable');
+  await assert.rejects(queue.change(() => Promise.reject(offline)), { code: 'unavailable' });
+  assert.equal(await queue.save(() => 'next authorized save'), 'next authorized save');
 });
 
 test('the mission reducer restores a saved journey through validation', () => {

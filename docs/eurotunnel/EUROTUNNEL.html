@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Horizon 2046 × Getlink Eurotunnel — Mission sous la Manche</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --navy: #070b16; --navy2: #111b30; --line: #22324f; --blue: #78b9ff; --blue-d: #215ea8; --amber: #ffb56b; --amber-d: #984a0a; --paper: #f2f4f8; --ink: #1b2436; --muted: #4d5d76; --ok: #135c4d; --warn: #75501b; --bad: #9b2539; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 13mm 14mm 12mm; position: relative; overflow: hidden; page-break-after: always; background: var(--paper); }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; margin: 0; color: var(--navy); }
+  h2 { font-size: 21pt; line-height: 1.1; }
+  h3 { font-size: 11.5pt; margin-block: 0 1.5mm; }
+  p { margin: 0 0 2mm; }
+  .eyebrow { font-size: 7.4pt; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-d); font-weight: 600; margin-bottom: 1.5mm; }
+  .lede { font-size: 10.5pt; color: var(--muted); }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; border-radius: 2.2mm; border: .3mm solid #c7d1df; }
+  figcaption { font-size: 7.4pt; color: var(--muted); margin-top: 1.2mm; }
+  .tag { display: inline-block; font-size: 6.8pt; letter-spacing: .08em; text-transform: uppercase; border-radius: 9mm; padding: .4mm 2mm; border: .3mm solid currentColor; }
+  .real { color: var(--bad); } .sim { color: var(--blue-d); } .okc { color: var(--ok); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+  .card { background: #fff; border: .3mm solid #c7d1df; border-left: 1.2mm solid var(--blue-d); border-radius: 2mm; padding: 3mm 3.5mm; }
+  .card.amber { border-left-color: var(--amber-d); }
+  ul { margin: 0; padding-left: 4.2mm; } li { margin-bottom: .9mm; }
+  .footer { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; display: flex; justify-content: space-between; font-size: 7pt; color: var(--muted); border-top: .3mm solid #c7d1df; padding-top: 1.6mm; }
+  .footer b { color: var(--navy); font-weight: 600; }
+  .tick { display: inline-block; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--blue-d); margin-right: 1.4mm; vertical-align: middle; }
+  /* Page 1 */
+  .cover { margin: -13mm -14mm 6mm; padding: 13mm 14mm 9mm; background: radial-gradient(120% 140% at 85% 0%, #1b2d52 0%, var(--navy) 60%); color: #e8eefb; }
+  .cover h1 { color: #fff; font-size: 31pt; line-height: 1.02; margin: 2mm 0 3mm; }
+  .cover h1 em { color: var(--amber); font-style: italic; }
+  .cover .eyebrow { color: var(--blue); }
+  .cover .meta { display: flex; gap: 6mm; flex-wrap: wrap; font-size: 8.4pt; color: #a6b6d0; }
+  .cover .meta b { color: #fff; font-weight: 600; }
+  .instrument { position: absolute; right: 14mm; top: 12mm; width: 34mm; height: 34mm; opacity: .9; }
+  .quote { border-left: 1.2mm solid var(--amber-d); background: #fff7ee; padding: 3mm 4mm; border-radius: 0 2mm 2mm 0; font-family: Georgia, serif; font-size: 10pt; color: #3c2a15; }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; margin-top: 4mm; }
+  .pillars .card h3 { font-size: 10.5pt; }
+  /* Page 2 */
+  .diagram { background: var(--navy); border-radius: 2.5mm; padding: 3mm; }
+  .avail { display: grid; grid-template-columns: 1.35fr 1fr; gap: 4mm; }
+  .avail .card p { font-size: 8.5pt; margin: 0; }
+  /* Page 3 */
+  .events { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 3mm 0 4mm; }
+  .event { background: #fff; border: .3mm solid #c7d1df; border-top: 1.2mm solid var(--blue-d); border-radius: 2mm; padding: 2.4mm; font-size: 8pt; }
+  .event b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 9.6pt; color: var(--navy); margin-bottom: .6mm; }
+  .event .time { font-size: 7pt; color: var(--muted); letter-spacing: .06em; }
+  .event.dark { border-top-color: #070b16; } .event.shake { border-top-color: var(--amber-d); } .event.en { border-top-color: #4a3f8f; } .event.fr { border-top-color: var(--blue-d); } .event.fam { border-top-color: var(--ok); }
+  /* Page 4 */
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; background: #fff; border-radius: 2mm; overflow: hidden; }
+  th, td { text-align: left; padding: 1.05mm 2.2mm; border-bottom: .3mm solid #dde3ec; vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; font-size: 7.6pt; letter-spacing: .04em; }
+  td:first-child { width: 37%; font-weight: 600; color: var(--navy); }
+  .limits { font-size: 7.8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="cover">
+    <svg class="instrument" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#78b9ff" stroke-opacity=".5" stroke-width="1.2"/>
+      <circle cx="50" cy="50" r="34" fill="none" stroke="#78b9ff" stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 3"/>
+      <path d="M50 4v8M50 88v8M4 50h8M88 50h8" stroke="#78b9ff" stroke-width="1.4"/>
+      <path d="M22 58 L32 58 L36 46 L41 66 L46 40 L51 62 L56 50 L60 58 L78 58" fill="none" stroke="#ffb56b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <p class="eyebrow">Horizon 2046 × Getlink Eurotunnel · Mission sous la Manche</p>
+    <h1>Traversée<br>sous la <em>Manche</em></h1>
+    <div class="meta"><span><b>Équipe CSI</b></span><span>Nuit de l’Info 2026</span><span>Thème : Résilience et expérience utilisateur</span></div>
+  </div>
+  <figure>
+    <img src="screenshots/01-accueil.jpg" alt="Accueil d’Horizon 2046 avec l’entrée Traversée sous la Manche">
+    <figcaption>Capture authentique : l’accueil du musée. L’entrée <b>Traversée sous la Manche</b> et le statut réseau réel s’intègrent au-dessus de la visite, sans la remplacer.</figcaption>
+  </figure>
+  <div class="grid2" style="margin-top:5mm">
+    <div>
+      <p class="eyebrow">Le projet principal</p>
+      <h3>Un musée des réussites humaines, 2006 → 2046</h3>
+      <p>Horizon 2046 retrace vingt ans de découvertes réelles et datées et imagine trois futurs prospectifs. Le musée compte six salles et quatorze expositions, une horloge temporelle et un plan interactif. Il propose aussi une enquête sur la valeur des preuves, des ateliers et la simulation OceanGuard.</p>
+      <p>La visite alimente un <b>passeport</b> local, avec un compte facultatif.</p>
+    </div>
+    <div>
+      <p class="eyebrow">Le défi relevé</p>
+      <div class="quote">« Pendant quelques minutes, l’utilisateur doit pouvoir continuer à utiliser votre solution malgré une connexion coupée ou fortement dégradée. »</div>
+      <p style="margin-top:2.5mm">Nous avons ajouté au musée existant un mode de voyage <b>réellement utilisable hors connexion</b>, qui réagit aux événements de la traversée et propose une activité familiale.</p>
+    </div>
+  </div>
+  <div class="pillars">
+    <div class="card"><h3>Archives embarquées</h3><p>Préparation explicite des ressources essentielles, puis navigation et rechargement sans réseau.</p></div>
+    <div class="card amber"><h3>Une traversée vivante</h3><p>Tunnel en mode sombre, remous, contrôle britannique, retour en français, pause en famille.</p></div>
+    <div class="card"><h3>Communications temporelles</h3><p>Des messages créatifs et clairs, fidèles à l’état réel du réseau et des archives.</p></div>
+  </div>
+  <div class="footer"><span><b>Horizon 2046 × Eurotunnel</b> · Équipe CSI</span><span>1 / 4</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <p class="eyebrow">01 · Résilience</p>
+  <h2>Le musée continue sans connexion</h2>
+  <p class="lede" style="margin-top:2mm">Avant le tunnel, le visiteur prépare les <b>Archives embarquées</b>. Un Service Worker natif enregistre alors sur l’appareil tout ce qu’il faut pour visiter le musée hors ligne, y compris des pages jamais ouvertes.</p>
+  <div class="diagram" style="margin:3mm 0 4mm">
+    <svg viewBox="0 0 720 150" width="100%" aria-label="Architecture hors connexion">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#78b9ff"/></marker></defs>
+      <g font-family="Segoe UI, Arial" font-size="11" fill="#e8eefb">
+        <rect x="8" y="18" width="128" height="50" rx="7" fill="#111b30" stroke="#22324f"/><text x="72" y="39" text-anchor="middle" font-weight="600">Build Vite</text><text x="72" y="56" text-anchor="middle" fill="#a6b6d0" font-size="9.5">manifeste généré · SHA-256</text>
+        <rect x="190" y="18" width="150" height="50" rx="7" fill="#111b30" stroke="#78b9ff"/><text x="265" y="39" text-anchor="middle" font-weight="600">Service Worker natif</text><text x="265" y="56" text-anchor="middle" fill="#a6b6d0" font-size="9.5">/sw.js · portée racine</text>
+        <rect x="396" y="18" width="150" height="50" rx="7" fill="#111b30" stroke="#22324f"/><text x="471" y="39" text-anchor="middle" font-weight="600">Cache Storage</text><text x="471" y="56" text-anchor="middle" fill="#a6b6d0" font-size="9.5">HTML · JS · CSS · images publics</text>
+        <rect x="598" y="18" width="114" height="50" rx="7" fill="#111b30" stroke="#ffb56b"/><text x="655" y="39" text-anchor="middle" font-weight="600">Visiteur</text><text x="655" y="56" text-anchor="middle" fill="#a6b6d0" font-size="9.5">hors connexion</text>
+        <line x1="136" y1="43" x2="186" y2="43" stroke="#78b9ff" stroke-width="1.6" marker-end="url(#a)"/>
+        <line x1="340" y1="43" x2="392" y2="43" stroke="#78b9ff" stroke-width="1.6" marker-end="url(#a)"/>
+        <line x1="546" y1="43" x2="594" y2="43" stroke="#78b9ff" stroke-width="1.6" marker-end="url(#a)"/>
+        <text x="569" y="36" text-anchor="middle" fill="#a6b6d0" font-size="9">sert</text>
+        <rect x="190" y="92" width="150" height="46" rx="7" fill="#111b30" stroke="#22324f"/><text x="265" y="111" text-anchor="middle" font-weight="600">Données scientifiques</text><text x="265" y="127" text-anchor="middle" fill="#a6b6d0" font-size="9.5">embarquées et validées</text>
+        <rect x="396" y="92" width="150" height="46" rx="7" fill="#111b30" stroke="#22324f"/><text x="471" y="111" text-anchor="middle" font-weight="600">Sonde no-store</text><text x="471" y="127" text-anchor="middle" fill="#a6b6d0" font-size="9.5">connectivité réelle</text>
+        <rect x="598" y="92" width="114" height="46" rx="7" fill="#1e1420" stroke="#ffadb5"/><text x="655" y="111" text-anchor="middle" font-weight="600">API comptes</text><text x="655" y="127" text-anchor="middle" fill="#ffadb5" font-size="9.5">réseau uniquement</text>
+      </g>
+    </svg>
+  </div>
+  <div class="grid2">
+    <figure><img src="screenshots/04-archives-pretes.jpg" alt="Archives prêtes"><figcaption>Préparation terminée : <b>Archives essentielles prêtes</b>. La scène 3D reste facultative.</figcaption></figure>
+    <figure><img src="screenshots/07-exposition-non-visitee-hors-ligne.jpg" alt="Exposition jamais visitée ouverte hors ligne"><figcaption>Réseau réellement coupé : une exposition <b>jamais visitée</b> s’ouvre depuis les archives.</figcaption></figure>
+  </div>
+  <div class="grid2" style="margin-top:4mm">
+    <div>
+      <h3>Ce que fait l’application</h3>
+      <ul>
+        <li><b>Manifeste généré par Vite</b> : chaque fichier haché est listé automatiquement ; aucune liste manuelle.</li>
+        <li><b>Prêt seulement si c’est vrai</b> : progression réelle (ressources stockées / total), annulation, nouvel essai, essentiel ≠ facultatif.</li>
+        <li><b>Navigation</b> vers les pages visitées et non visitées, retour arrière, liens directs et <b>rechargement</b> hors ligne.</li>
+        <li><b>Réseau dégradé</b> : délais bornés, données locales en secours, état <i>Interférences détectées</i>.</li>
+        <li><b>Détection réelle</b> : événements du navigateur, sonde sans cache, vérification du serveur avant d’annoncer le retour.</li>
+        <li><b>Progression</b> : passeport, mission et partie de jeu conservés sur l’appareil.</li>
+      </ul>
+    </div>
+    <div class="avail" style="grid-template-columns:1fr">
+      <div class="card"><p class="eyebrow okc" style="margin-bottom:1mm">Disponible hors ligne</p><p>Accueil, frise et horloge temporelle, plan, 6 salles, 14 expositions et annotations, catalogue, mission, ateliers, OceanGuard 2D, enquête, passeport, thèmes, FR/EN, traversée, Chrono Express.</p></div>
+      <div class="card amber"><p class="eyebrow real" style="margin-bottom:1mm">Serveur nécessaire</p><p>Inscription, connexion, déconnexion, suppression du compte et synchronisation de sa progression. Ces actions ne sont jamais mises en cache ni rejouées automatiquement.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span><b>Résilience et expérience hors connexion</b></span><span>2 / 4</span></div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <p class="eyebrow">02 · Une traversée interactive</p>
+  <h2>Le musée réagit au voyage</h2>
+  <p class="lede" style="margin-top:2mm">Le contrôleur de traversée simule un trajet de 35 minutes ou une <b>démonstration accélérée de 4 minutes</b>, avec pause, reprise et sortie. Pendant ce temps, la visite du musée continue librement.</p>
+  <div class="events">
+    <div class="event dark"><span class="time">DÉMO 0:25</span><b>Passage dans le tunnel</b>Le mode sombre s’active ; la préférence est restaurée ensuite.</div>
+    <div class="event shake"><span class="time">DÉMO 1:00</span><b>Remous sous la Manche</b>L’écran entier tremble légèrement (420 ms), sans bloquer.</div>
+    <div class="event fam"><span class="time">DÉMO 1:25</span><b>Pause en famille</b>Invitation à jouer à Chrono Express ; le trajet se met en pause.</div>
+    <div class="event en"><span class="time">DÉMO 2:30</span><b>Contrôle britannique</b>L’interface passe en anglais, page et progression intactes.</div>
+    <div class="event fr"><span class="time">DÉMO 3:20</span><b>Retour côté français</b>L’interface revient au français.</div>
+  </div>
+  <div class="grid2">
+    <figure><img src="screenshots/05-controleur-traversee.jpg" alt="Contrôleur de traversée"><figcaption>Le contrôleur affiche l’étape et la progression FR → UK. Trois indicateurs restent visibles : <b>Réseau réel</b>, <b>Hors ligne</b>, <b>Trajet simulé</b>.</figcaption></figure>
+    <figure><img src="screenshots/08-tunnel-mode-sombre.jpg" alt="Mode sombre dans le tunnel"><figcaption>Dans le tunnel, hors connexion réelle : mode sombre et annonce <i>Entrée sous la Manche</i>.</figcaption></figure>
+  </div>
+  <div style="margin-top:4mm">
+    <p class="eyebrow">Communications temporelles</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1.25fr; gap:3mm; align-items:start">
+      <figure><img src="screenshots/detail-hors-ligne.jpg" alt="Liaison temporelle interrompue"><figcaption><span class="tag real">réseau réel</span> Coupure : ce qui reste disponible.</figcaption></figure>
+      <figure><img src="screenshots/detail-invitation-jeu.jpg" alt="Invitation à jouer hors ligne"><figcaption><span class="tag real">réseau réel</span> Invitation <b>Jouer à Chrono Express</b>.</figcaption></figure>
+      <figure><img src="screenshots/detail-connexion-retablie.jpg" alt="Temporal link restored"><figcaption><span class="tag okc">réseau réel</span> Retour vérifié auprès du serveur.</figcaption></figure>
+      <figure><img src="screenshots/detail-anglais.jpg" alt="Interface en anglais"><figcaption><span class="tag sim">trajet simulé</span> Contrôle britannique : interface en anglais, hors connexion.</figcaption></figure>
+    </div>
+  </div>
+  <div class="card" style="margin-top:4mm">
+    <p style="margin:0">Chaque message associe un <b>titre créatif</b> (<i>Interférences détectées</i>, <i>Signal en cours de rétablissement</i>, <i>Archives embarquées</i>…) à une <b>phrase simple</b>. Sa source est toujours indiquée : <span class="tag real">réseau réel</span> ou <span class="tag sim">trajet simulé · fiction</span>. Le trajet simulé ne modifie jamais l’état réseau affiché. Un même état ne déclenche qu’un message, et le plus récent remplace le précédent. Aucun message n’annonce de synchronisation.</p>
+  </div>
+  <div class="footer"><span><b>Une traversée interactive</b> · événements simulés, réseau réel</span><span>3 / 4</span></div>
+</section>
+
+<!-- PAGE 4 -->
+<section class="page">
+  <p class="eyebrow">03 · Pause en famille</p>
+  <h2>Chrono Express — Les Fragments du Temps</h2>
+  <p class="lede" style="margin-top:2mm">Une interférence temporelle a fragmenté les archives du musée. En famille, on discute, on compare les indices et on remet les découvertes dans l’ordre. Le jeu fonctionne entièrement hors connexion.</p>
+  <div class="grid2" style="gap:4mm">
+    <figure><img src="screenshots/11-chrono-express-partie.jpg" alt="Chrono Express en cours"><figcaption>Cartes mémoire tirées des expositions réelles, boutons <b>Plus tôt / Plus tard</b>, indices.</figcaption></figure>
+    <figure><img src="screenshots/12-chrono-express-reussite.jpg" alt="Manche réussie"><figcaption>Manche réussie hors ligne : années vérifiées et explications révélées.</figcaption></figure>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 27mm; gap:5mm; margin-top:3mm; align-items:start">
+    <ul style="font-size:8.9pt">
+      <li><b>Trois niveaux.</b> <i>Découverte</i> : 3 cartes, années visibles. <i>Explorateur</i> : 4 cartes, années cachées et indices. <i>Archiviste</i> : 5 cartes, thèmes mélangés.</li>
+      <li><b>Indices sans pénalité</b> : l’ordre proposé est conservé et le jeu signale la paire mal placée ; ni chronomètre ni vies.</li>
+      <li><b>Rigueur scientifique</b> : dates canoniques du musée ; deux découvertes de la même année sont acceptées dans les deux ordres ; les futurs sont marqués <i>spéculatifs</i>.</li>
+      <li><b>Accessible</b> au clavier et au toucher, sans glisser-déposer ; bilingue, même en pleine manche. <b>Sauvegarde locale</b> versionnée, sans toucher au passeport.</li>
+      <li><b>Toujours à portée</b> : depuis le musée, à la pause en famille, et un bouton <b>Jouer à Chrono Express · hors ligne</b> dès que le réseau tombe (capture mobile ci-contre).</li>
+    </ul>
+    <figure><img src="screenshots/18-hors-ligne-mobile.jpg" alt="Accès hors ligne sur mobile"></figure>
+  </div>
+  <p class="eyebrow" style="margin-top:3mm">Conformité au défi Getlink</p>
+  <table>
+    <tr><th>Exigence officielle</th><th>Réponse implémentée</th></tr>
+    <tr><td>Mode « Traversée sous la Manche »</td><td>Entrée dédiée, embarquement, contrôleur persistant, démonstration de 4 min</td></tr>
+    <tr><td>Connexion coupée ou fortement dégradée</td><td>Service Worker natif, archives préparées, navigation et rechargement hors ligne, états DEGRADED/OFFLINE</td></tr>
+    <tr><td>Remous : l’écran tremble légèrement</td><td>Secousse brève de tout l’écran ; repère statique en mouvement réduit</td></tr>
+    <tr><td>Tunnel : passage en mode sombre</td><td>Thème sombre temporaire, préférence restaurée</td></tr>
+    <tr><td>Contrôle britannique : interface en anglais</td><td>Bascule en anglais avec ressources locales</td></tr>
+    <tr><td>Retour côté français : retour au français</td><td>Bascule en français, état conservé</td></tr>
+    <tr><td>Pause en famille : activité hors connexion</td><td>Chrono Express, chronologie scientifique bilingue</td></tr>
+    <tr><td>Messages clairs, compréhension immédiate</td><td>Communications temporelles et statut en trois parties</td></tr>
+    <tr><td>Intégration au projet principal</td><td>Même musée, mêmes URL, mêmes données scientifiques</td></tr>
+  </table>
+  <p class="limits" style="margin-top:2.5mm"><b>Vérification.</b> Tests automatisés : 85 frontend et 18 Django réussis. Parcours Chrome avec coupure réseau réelle sur le build servi par Django : Service Worker, préparation, pages visitées et non visitées, rechargement hors ligne, tunnel et remous. Contrôle ciblé de l’accès hors ligne à Chrono Express : 8/8. <b>Non vérifié</b> : tests avec des familles, relecture indépendante des traductions, déploiement HTTPS de production, mise à jour entre deux versions publiées.</p>
+  <div class="footer"><span><b>Chrono Express et conformité</b> · Équipe CSI · Nuit de l’Info 2026</span><span>4 / 4</span></div>
+</section>
+</body>
+</html>

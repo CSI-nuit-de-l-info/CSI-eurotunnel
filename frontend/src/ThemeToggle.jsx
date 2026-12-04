@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { readStorage, saveStorage } from '../museum.js';
 
-export function ThemeToggle() {
+export function ThemeToggle({ override = null, locale = 'fr' }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
   useEffect(() => {
@@ -14,19 +14,24 @@ export function ThemeToggle() {
     return () => media.removeEventListener('change', followSystem);
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f2f4f8' : '#070b16';
-  }, [theme]);
+  useLayoutEffect(() => {
+    const effective = override ?? theme;
+    document.documentElement.dataset.theme = effective;
+    document.querySelector('meta[name="theme-color"]').content = effective === 'light' ? '#f2f4f8' : '#070b16';
+  }, [theme, override]);
 
   const next = theme === 'dark' ? 'light' : 'dark';
-  const action = next === 'light' ? 'Activer le thème clair' : 'Activer le thème sombre';
+  const french = locale !== 'en';
+  const label = next === 'light' ? (french ? 'Thème clair' : 'Light theme') : (french ? 'Thème sombre' : 'Dark theme');
+  const action = override ? (french ? `Préférence après le tunnel : ${label}` : `Preference after the tunnel: ${label}`)
+    : french ? `Activer le ${label.toLocaleLowerCase('fr')}` : `Activate ${label.toLocaleLowerCase('en')}`;
 
   return <button className="theme-toggle" type="button" aria-label={action} title={action}
     onClick={() => {
       saveStorage('horizon2046-theme', next);
       setTheme(next);
     }}>
-    <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span> {theme === 'dark' ? 'Thème clair' : 'Thème sombre'}
+    <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>{' '}
+    {override ? action : label}
   </button>;
 }
