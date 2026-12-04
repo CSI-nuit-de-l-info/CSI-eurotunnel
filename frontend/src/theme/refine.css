@@ -15,19 +15,19 @@
   --radius-control: .45rem;
   --radius-card: .8rem;
   --space-section: clamp(2.5rem, 5.5vw, 4.25rem);
-  /* Harmonised accent: the luminous lime, slightly softened to sit with the pastel room tones */
-  --accent: #cfeb9b;
-  --accent-soft: #cfeb9b26;
-  --action-hover: #e0f4bd;
-  --section-glow: #cfeb9b0d;
+  /* Temporal palette accent: instrument blue */
+  --accent: #78b9ff;
+  --accent-soft: #78b9ff24;
+  --action-hover: #a9d2ff;
+  --section-glow: #78b9ff0f;
 }
 :root[data-theme="light"] {
-  --accent: #2b5e3b;
-  --accent-soft: #2b5e3b1f;
-  --action-hover: #1f4a2d;
-  --section-glow: #2b5e3b0a;
+  --accent: #215ea8;
+  --accent-soft: #215ea81a;
+  --action-hover: #174a88;
+  --section-glow: #215ea80a;
 }
-.hero, .card-art, .coast-stage, .labs, .gallery-room-head { --accent: #cfeb9b; --action-hover: #e0f4bd; }
+.hero, .card-art, .coast-stage, .labs, .gallery-room-head { --accent: #78b9ff; --action-hover: #a9d2ff; }
 
 body { font-size: var(--fs-body); line-height: 1.6; }
 .eyebrow { font-size: var(--fs-eyebrow); letter-spacing: .14em; margin-bottom: .5rem; }
@@ -121,7 +121,7 @@ button, .primary, .outline-link { padding: .32rem .62rem; border-radius: var(--r
 .coast-section, .heritage { background: radial-gradient(ellipse at 85% 0%, var(--section-glow), transparent 55%), var(--bg); }
 [data-theme="light"] .workshops, [data-theme="light"] .timeline, [data-theme="light"] .investigation { background: var(--surface-2); }
 [data-theme="light"] .coast-section { background: var(--bg); }
-.labs { background: radial-gradient(ellipse at 15% 0%, #aebcea12, transparent 55%), #0a0d13; }
+.labs { background: radial-gradient(ellipse at 15% 0%, #e6bcff12, transparent 55%), #0c1426; }
 .timeline-preview { background: linear-gradient(125deg, var(--surface) 55%, color-mix(in srgb, var(--tone) 35%, var(--surface))); }
 [data-theme="light"] .timeline-preview { background: linear-gradient(125deg, var(--surface) 50%, color-mix(in srgb, var(--tone) 16%, var(--surface))); }
 .section { padding-block: var(--space-section); }

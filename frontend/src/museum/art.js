@@ -70,3 +70,8 @@ export const narrativeChapters = [
 export function exhibitChapter(id) {
   return narrativeChapters.find(chapter => chapter.id === id);
 }
+
+// Small illustration for a project preview: a real image when the exhibition
+// has one, otherwise undefined (callers show the room's line icon instead).
+const thumbnails = { pluto: art.pluto, carina: art.carina, coast: art.coast, ...conceptualScenes };
+export const thumbnailOf = id => thumbnails[exhibitsGuide[id]?.art]?.src;
