@@ -7,7 +7,7 @@ import dart from '../../assets/scenes/dart.svg?no-inline';
 import desert from '../../assets/scenes/namib.svg?no-inline';
 import refuge from '../../assets/scenes/refuge.svg?no-inline';
 
-import aquagenesis from '../../assets/scenes/aquagenesis-future.webp';
+import aquagenesis from '../../assets/scenes/aquagenesis-future.png';
 import terrapulse from '../../assets/scenes/terrapulse-future.webp';
 import oceanguard from '../../assets/scenes/oceanguard-future.webp';
 
